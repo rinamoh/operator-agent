@@ -12,7 +12,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["operator_agent", "market"]
+packages = ["operator_agent", "market", "evals"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -24,12 +24,15 @@ happened. What the system knows is in a database, never in a chat history.
 
 ## One agent or several
 
+We measured this with one agent that has all five jobs, all tools and the same rules in code (`evals/solo.py`). It played
+the same cases as our five agents. The numbers are in [evals/RESULTS.md](evals/RESULTS.md).
+
 | Choice | Reason | Measured effect |
 |---|---|---|
-| Outside text is read only by agents that face prospects | An instruction hidden in a reply cannot reach the lead's or research's tools | To be measured |
-| Research is separate from conversation | One reads many companies, the other one thread, so each context stays small | To be measured |
-| One agent handles a whole reply | Splitting "answer" from "book a call" could give one person two different messages | To be measured |
-| The lead sees counts, not messages | Planning does not need them, and it cannot be misled by them | To be measured |
+| The lead is separate and sees counts, not messages | Planning does not need them, and a prospect's words cannot mislead it | To be measured: tokens read per call, and lead tools used while reading a prospect's words |
+| Research is separate from conversation | One reads many companies, the other one conversation, so each context stays small | To be measured: tokens read per call |
+| Pilot is separate from conversation | An order needs the signed terms, not the sales talk | To be measured: the two cases with a signed pilot |
+| One agent handles a whole reply | Splitting "answer" from "book a call" could give one person two different messages | To be measured: replies that got more than one message in the run |
 
 ## How runs persist and resume
 

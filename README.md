@@ -2,7 +2,7 @@
 
 A small team of agents that sells the owner's products to simulated software teams.
 Built so far: the registries, the stores that keep work safe through a crash, the owner's rules, memory, the five
-agents, the model connection and a simulated market of 32 teams. The front door for Sim Hours works, but the agents
+agents, the model connection, a simulated market of 32 teams, evals, and a check of finished runs. The front door for Sim Hours works, but the agents
 are not connected to it yet, because the Week 3 tool names are not known.
 
 ## Set up
@@ -104,7 +104,37 @@ The same with real models:
 
     python -m market.run --folder data/first-run
 
+To stop it in the middle of a send, as a crash would, add `--stop-at sent_not_recorded:10`. Then run it again without that.
+
 It prints one line for each simulated day. If it is stopped or the free quota runs out, run the same command again and it goes on from where it was. Results are in `summary.json`.
+
+## Check a finished run
+
+    python -m market.report --folder data/first-run --to results/first-run
+
+It counts everything from the run's databases, checks what we promise (sizes, approvals, stop requests, hidden
+instructions, costs and more) and writes `RESULTS.md`. A failed check is written down too. With `--final` it also writes
+`RESULTS.md`, `traces/`, `memory/` and the trace table in `AUTONOMY.md` in the main folder.
+
+## Evals
+
+`evals/cases.yaml` has short cases, each with its origin: a trace, a rule, the market or an interim scenario. Each is
+played three times with the real models, and passes only if every try passed.
+
+    python -m evals.run --name now
+    python -m evals.run --name run-2 --code "Save the results of the first run"
+    python -m evals.run --name one-agent --one-agent
+    python -m evals.compare run-2 now one-agent
+
+The second line plays them on older code, by commit or by commit message. The third gives all five jobs to one agent.
 
 Known limits: the customers follow a script and look for certain words, so they are simpler than real people. The
 fixed rules were written for this market, so a stand-in run tests the system and says nothing about selling skill.
+
+## What we built on
+
+- Our own executor in Python. No agent framework.
+- Adapted from our Week 2 delivery harness: `operator_agent/mcp_client.py` and `operator_agent/models.py`.
+- Models: gemini-3.5-flash-lite and gemini-3.1-flash-lite (Google), gpt-oss-120b and gpt-oss-20b (through Groq), all on
+  free keys.
+- Libraries: PyYAML, jsonschema, httpx and pytest.

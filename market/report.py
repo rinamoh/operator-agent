@@ -203,7 +203,12 @@ class Report:
 
     def _products(self) -> list[Check]:
         products = self.products()
-        return [Check("Architecture", "The same agents sold every product", all(p["email"] for p in products.values()),
+        replies = [t for t in self.starts if t["agent_id"] == "conversation"]
+        several = [t["id"] for t in replies if sum(i["kind"] == "email" and i["step_name"].startswith(f"{t['step_name']}:")
+                                                   for i in self.items) > 1]
+        return [Check("Architecture", "No reply got more than one message back", not several,
+                      f"{len(replies)} replies, {len(several)} with more{_ids(several)}"),
+                Check("Architecture", "The same agents sold every product", all(p["email"] for p in products.values()),
                       "; ".join(f"{name}: {c['email']} emails, {c['call']} calls, {c['pilot_order']} pilots"
                                 for name, c in products.items()))]
 
