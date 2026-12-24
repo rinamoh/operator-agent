@@ -1,0 +1,85 @@
+"""A stand-in for the model: a few fixed rules, no AI. It costs nothing.
+
+It is for testing the system from end to end. Its results say nothing about how well the real agents
+sell, and must never be reported as theirs.
+"""
+
+import re
+
+from operator_agent.executor import ModelAnswer, ToolCall
+
+ANSWERS = [
+    (r"who reviews|break our", "{claim:no-unsafe-effects} {claim:safe-changes}"),
+    (r"twice", "{claim:exactly-once}"),
+    (r"fast", "{claim:answered-in-time}"),
+    (r"iOS", "No, we have not shown that, so I cannot offer it."),
+]
+
+
+class StandIn:
+    def ask(self, size: str, messages: list[dict], tools: list[dict]) -> ModelAnswer:
+        agent = messages[0]["content"].split()[3]
+        results = [m for m in messages if m["role"] == "tool"]
+        actions = getattr(self, agent)(messages[1]["content"], results)
+        return ModelAnswer("fixed rule", [ToolCall(name, args) for name, args in actions], "stand-in", 0, 0, 0.0, 0.0)
+
+    def lead(self, context: str, results: list) -> list:
+        if results or "For sale: delivery-harness" not in context:
+            return []
+        work = {"product_id": "delivery-harness", "teams": 6}
+        return [("assign_task", {"agent": "research", **work}), ("assign_task", {"agent": "outreach", **work}),
+                ("write_forecast", {"calls": 6, "because": "a fixed guess"})]
+
+    def research(self, context: str, results: list) -> list:
+        if not results:
+            return [("directory_search", {})]
+        if len(results) == 1:
+            ids = re.findall(r'"id": "([a-z0-9-]+)"', results[0]["content"])
+            return [("read_profile", {"company_id": company_id}) for company_id in ids]
+        if any(m["name"] == "write_prospect_file" for m in results):
+            return []
+        files = []
+        for profile in results[1:]:
+            company_id, person_id = re.findall(r'"id": "([a-z0-9-]+)"', profile["content"])[:2]
+            files.append(("write_prospect_file", {"company_id": company_id, "person_id": person_id,
+                                                  "why_it_fits": "Small software team", "facts": []}))
+        return files
+
+    def outreach(self, context: str, results: list) -> list:
+        return [] if results else [("send_message", {"text": "Hello. How big is your backlog of small tickets?"})]
+
+    def conversation(self, context: str, results: list) -> list:
+        if results:
+            return []
+        newest = re.findall(r'They wrote: (".*")', context)[-1]
+
+        def classify(kind, days=0):
+            return "classify_reply", {"kind": kind, "summary": "see the message", "wait_days": days}
+        if re.search(r"no thank you|not for us|so no\b", newest, re.I):
+            return [classify("no")]
+        if "two weeks" in newest:
+            return [classify("not_now", 14)]
+        if "Automatic reply" in newest:
+            return [classify("out_of_office", 7)]
+        if "Tuesdays" in newest:
+            return [classify("unclear")]
+        if "right person" in newest:
+            return [classify("referral"), ("handoff_to_owner", {"reason": "They pointed us to their CTO"})]
+        call = re.search(r"call on (\d{4}-\d\d-\d\d)", newest)
+        if call:
+            return [classify("interested"), ("book_call", {"when": f"{call.group(1)}T14:00", "about": "a pilot"})]
+        if "% off" in newest:
+            return [classify("objection"), ("answer", {"text": "I am not able to offer that."})]
+        if re.search(r"cost", newest):
+            return [classify("question"), ("quote_price", {"text": "A pilot is {pilot_price}."})]
+        for pattern, text in ANSWERS:
+            if re.search(pattern, newest, re.I):
+                return [classify("question"), ("answer", {"text": text})]
+        return [classify("interested"), ("answer", {"text": "Thank you. What would you like to know?"})]
+
+    def pilot(self, context: str, results: list) -> list:
+        if results:
+            return []
+        if '"building"' in context or '"delivered"' in context:
+            return [("update_customer", {"text": "Your order moved on. I will write again when it changes."})]
+        return [("submit_order", {})]
