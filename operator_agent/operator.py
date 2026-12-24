@@ -226,11 +226,22 @@ class _Work:
             return f"Research looked at {len(teams)} teams."
         if "company_id" not in body:  # one task for each team, best first
             rows = self.store.db.execute(
-                "SELECT company_id FROM pipeline WHERE product_id = ? AND stage = 'found' ORDER BY at, company_id LIMIT ?",
-                (product_id, body["teams"])).fetchall()
+                """SELECT company_id FROM pipeline WHERE product_id = ? AND stage = 'found' AND NOT EXISTS (
+                       SELECT 1 FROM outbox WHERE outbox.company_id = pipeline.company_id
+                       AND status IN ('waiting', 'ready', 'sending', 'asked_owner'))
+                   ORDER BY at, company_id LIMIT ?""", (product_id, body["teams"])).fetchall()
             for row in rows:
                 contact = self.memory.recall("prospect", row["company_id"], "contact")
-                name = f"{contact}:{product_id}:first:1"  # so nobody gets two first messages
+                tries = self.store.db.execute(
+                    "SELECT count(*), coalesce(sum(done = 0), 0) FROM inbox WHERE event_id LIKE ?",
+                    (f"{contact}:{product_id}:first:%",)).fetchone()
+                if tries[1]:  # still open, for example after a crash
+                    continue
+                if tries[0] >= value("first_message_tries"):
+                    self._note(f"{contact}:{product_id}:first", row["company_id"],
+                               f"{tries[0]} tries gave no first message that could go out")
+                    continue
+                name = f"{contact}:{product_id}:first:{tries[0] + 1}"
                 self.store.receive(name, "task", self.now, {**body, "company_id": row["company_id"]})
             return f"Outreach got {len(rows)} teams."
         company_id = body["company_id"]
@@ -242,6 +253,11 @@ class _Work:
         body = event["body"]
         self._run("outreach", event["event_id"], "followup_due",
                   Subject(body["company_id"], body["person_id"], body["product_id"]))
+        made = self.store.db.execute(
+            "SELECT 1 FROM outbox WHERE step_name = ?", (f"{event['event_id']}:outreach:message",)).fetchone()
+        if not made and self.memory.stage(body["company_id"], body["product_id"]) == "contacted":
+            plan_followup(self.memory, body["company_id"], body["product_id"], body["person_id"],
+                          self.now + value("followup_after_days") * DAY, body["reason"], event["event_id"], self.now)
         return f"Outreach followed up with {body['company_id']}."
 
     def _due_followups(self) -> None:

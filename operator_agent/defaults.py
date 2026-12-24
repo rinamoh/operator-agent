@@ -30,6 +30,7 @@ DEFAULTS = {
     "unasked_per_company_per_week": Default(3, "the owner", "Stops writing to colleagues instead"),
     "followup_after_days": Default(4, "build", "Gives a busy person most of a working week to answer"),
     "followups_before_silent": Default(2, "build", "After two unanswered follow-ups we stop on our own"),
+    "first_message_tries": Default(3, "build", "Then a person should look at why it fails"),
     "company_wait_seconds": Default(300, "build", "How long one event waits for another about the same company"),
     "prospect_facts": Default(8, "build", "Keeps a prospect file short enough to be read in full"),
     "teams_per_task": Default(6, "build", "One research step can still read every profile it is given"),

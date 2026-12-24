@@ -357,3 +357,25 @@ def test_the_same_work_is_given_once(game):
     game.event("tick")
     tasks = game.store.db.execute("SELECT count(*) FROM inbox WHERE kind = 'task'").fetchone()[0]
     assert tasks == 1
+
+
+def test_a_first_message_that_was_not_written_is_tried_again(game):
+    for day in range(5):
+        game.model.plan("lead", ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1}),
+                        ("assign_task", {"agent": "outreach", "product_id": PRODUCT, "teams": 1}))
+        if day == 0:
+            game.model.plan("research", ("write_prospect_file", {
+                "company_id": "kestrel", "person_id": "tomas", "why_it_fits": "Many small tickets", "facts": []}))
+        game.event("tick")
+        game.now += DAY
+    starts = game.store.db.execute("SELECT count(*) FROM trace WHERE kind = 'start' AND agent_id = 'outreach'")
+    assert starts.fetchone()[0] == 3
+    assert any("no first message" in n["text"] for n in game.memory.about("work", "owner_notes").values())
+
+
+def test_a_followup_that_was_not_written_is_planned_again(game):
+    game.first_message()
+    for _ in range(3):
+        game.now += 4 * DAY
+        game.event("tick")
+    assert game.stage() == "silent"
