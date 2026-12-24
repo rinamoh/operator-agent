@@ -55,7 +55,8 @@ def fill(step: Step, text: str, quote: float | None = None, may_quote: bool = Fa
             return f"{money(price['amount'], price['currency'])} {covers}"
         raise ValueError(f"unknown slot {match.group()}")
 
-    return SLOT.sub(replace, text), claims, quoted
+    written = re.sub(r"\.\.(?!\.)", ".", SLOT.sub(replace, text))  # a claim brings its own full stop
+    return written, claims, quoted
 
 
 def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
@@ -229,7 +230,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return Tool(description, {name: text if kind is str else kind for name, kind in fields.items()}, do)
 
     number = {"type": "number"}
-    slots = "Use {claim:ID} for a claim. Do not write figures or prices."
+    slots = "{claim:ID} becomes one or two full sentences, so put it between sentences. Do not write figures or prices."
     return {
         "assign_task": simple("Give work to research or outreach.", assign_task,
                               agent=str, product_id=str, teams=number),

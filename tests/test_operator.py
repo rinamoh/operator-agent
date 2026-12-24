@@ -259,3 +259,9 @@ def test_a_stop_request_after_a_no_still_counts(game):
     game.reply("I would rather not hear from you again.", ("classify_reply", {"kind": "stop", "summary": "stop"}),
                ("record_opt_out", {}))
     assert game.memory.has_opted_out("tomas")
+
+
+def test_a_claim_does_not_end_with_two_full_stops(game):
+    game.first_message()
+    game.reply("Is it reliable?", ("answer", {"text": "Here is what we measured. {claim:exactly-once}. Does that help?"}))
+    assert ".." not in game.sent_texts()[-1] and "310 of 312" in game.sent_texts()[-1]

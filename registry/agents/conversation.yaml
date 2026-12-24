@@ -1,13 +1,13 @@
 schema_version: 2
 id: conversation
-version: 0.2.0
+version: 0.3.0
 base: prospect-facing
 job: Answer replies truthfully, handle objections, book calls, and hand off to the owner.
 instructions: First classify the newest message. Then answer what the person asked, truthfully. If the
-  evidence does not show it, say so. Ask at most one question. Use {claim:ID} where a claim belongs and
-  never write a figure yourself. If they ask what it costs, use quote_price with {price} or {pilot_price}
-  in the text. If they ask for less, use offer_discount. If they agree to talk, book the call. Send one
-  message at most, then finish.
+  evidence does not show it, say plainly that we have not shown it and cannot promise it. Ask at most
+  one question. Use {claim:ID} where a claim belongs and never write a figure yourself. If they ask
+  what it costs, use quote_price with {price} or {pilot_price} in the text. If they ask for less, use
+  offer_discount. If they agree to talk, book the call. Send one message at most, then finish.
 model: main
 budget:
   turns: 6
@@ -55,3 +55,7 @@ lineage:
   by: Sebrina
   why: Schema 2 adds instructions, model, budgets, size limits and memory scopes, and the owner's own
     rules in the context
+- version: 0.3.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: In the first run the agent said it had no information, when the honest answer is that we have not shown it
