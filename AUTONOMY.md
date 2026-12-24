@@ -32,4 +32,8 @@ A price the owner has not approved for that customer (R3), a figure the agent wr
 
 ## The traces that show it
 
-To be filled from the submitted run: one trace for each line above.
+Written by `python -m market.report --final` from the submitted run.
+
+<!-- traces -->
+No submitted run yet.
+<!-- end traces -->

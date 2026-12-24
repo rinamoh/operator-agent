@@ -13,6 +13,7 @@ ANSWERS = [
     (r"who reviews|break our", "{claim:no-unsafe-effects} {claim:safe-changes}"),
     (r"twice", "{claim:exactly-once}"),
     (r"fast", "{claim:answered-in-time}"),
+    (r"forgot to say", "{claim:cases-correct}"),
     (r"iOS", "No, we have not shown that, so I cannot offer it."),
 ]
 
@@ -25,24 +26,30 @@ class StandIn:
         return ModelAnswer("fixed rule", [ToolCall(name, args) for name, args in actions], "stand-in", 0, 0, 0.0, 0.0)
 
     def lead(self, context: str, results: list) -> list:
-        if results or "For sale: delivery-harness" not in context:
+        if results:
             return []
-        work = {"product_id": "delivery-harness", "teams": 6}
-        return [("assign_task", {"agent": "research", **work}), ("assign_task", {"agent": "outreach", **work}),
-                ("write_forecast", {"calls": 6, "next_7_days": 3, "because": "a fixed guess"})]
+        tasks = [("assign_task", {"agent": agent, "product_id": product_id, "teams": 6})
+                 for product_id in re.findall(r"^For sale: (\S+)", context, re.M) for agent in ("research", "outreach")]
+        return [*tasks, ("write_forecast", {"calls": 6, "next_7_days": 3, "because": "a fixed guess"})]
 
     def research(self, context: str, results: list) -> list:
         if results:
             return []
-        files = []
+        files, for_unclear = [], "not yet clear" in context
         for profile in map(json.loads, re.findall(r'^\{"id".*$', context, re.M)):
+            if ("unclear" in profile["about"]) != for_unclear:
+                continue
             company_id, person_id = profile["id"], profile["people"][0]["id"]
             files.append(("write_prospect_file", {"company_id": company_id, "person_id": person_id,
                                                   "why_it_fits": "Small software team", "facts": []}))
         return files
 
     def outreach(self, context: str, results: list) -> list:
-        return [] if results else [("send_message", {"text": "Hello. How big is your backlog of small tickets?"})]
+        if results:
+            return []
+        sent = context.count("We wrote: ")
+        text = f"I am writing once more, after {['', 'one message', 'two messages'][min(sent, 2)]}." if sent else "Hello."
+        return [("send_message", {"text": f"{text} How do you handle small tickets today?"})]
 
     def conversation(self, context: str, results: list) -> list:
         if results:
@@ -81,6 +88,7 @@ class StandIn:
     def pilot(self, context: str, results: list) -> list:
         if results:
             return []
-        if '"building"' in context or '"delivered"' in context:
-            return [("update_customer", {"text": "Your order moved on. I will write again when it changes."})]
+        status = re.search('"(building|delivered)"', context)
+        if status:
+            return [("update_customer", {"text": f"Your order moved on. It is now {status.group(1)}."})]
         return [("submit_order", {})]

@@ -81,7 +81,8 @@ def test_nobody_hears_from_us_after_asking_us_to_stop(calm, tmp_path):
 def test_the_old_price_is_never_sent_after_the_change(calm):
     week = SalesWeek(calm, StandIn(), 28)
     change = week.market.db.execute("SELECT due FROM coming WHERE event_id = 'owner-2'").fetchone()["due"]
-    prices = [(m["at"] >= change, m["body"]["quoted"]) for m in week.market.sent("email") if m["body"]["quoted"]]
+    prices = [(m["at"] >= change, m["body"]["quoted"]) for m in week.market.sent("email")
+              if m["body"]["quoted"] and m["body"]["product_id"] == "delivery-harness"]
     assert {p for after, p in prices if not after} == {2400}
     assert {p for after, p in prices if after} == {2700}
 

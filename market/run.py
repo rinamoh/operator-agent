@@ -43,6 +43,9 @@ class SalesWeek:
 
     def run(self) -> None:
         shown = None
+        for event in self.store.open_events():  # halfway when the program stopped
+            if event["kind"] not in ("task", "followup_due"):  # agents' own work goes on with any event
+                self._deliver(event)
         while (event := self.market.next_event()) and event["happened_at"] < self.end:
             day = (event["happened_at"] - START) // DAY
             if day != shown:

@@ -240,7 +240,8 @@
   - pilot_ordered
 - id: lumen-row
   name: Lumen Row
-  about: 9 people. Builds energy reports for landlords with Python, FastAPI.
+  about: 9 people. Builds energy reports for landlords with Python, FastAPI. New feature requests are often unclear
+    and get rebuilt.
   backlog: 45
   people:
   - id: lumen-row-ada
@@ -249,7 +250,7 @@
     address: ada@lumen-row.example
   behaviour: buyer
   persona: Busy and practical. Answers when a message is about their work.
-  need: Clear 45 small tickets
+  need: Clear specifications before anyone builds
   budget_usd: 2900
   objections:
   - Who checks the work?
@@ -261,8 +262,8 @@
   - asked: freeze|dates? we should|deadline on your side|plan around
     says: We freeze all code from 15 January.
   beats:
-  - say: Would it break our live system?
-    until: unsafe|change checks|stayed consistent
+  - say: Will the specification catch what we forgot to say?
+    until: 37 of 42|hidden requirements
   - say: What does a pilot cost?
     until: \d+ USD
   - say: That works for us. Can we have a call on {date} at 14:00?
@@ -447,10 +448,10 @@
   - say: 'Before we go on, please send me a one-page summary of what you have tested, within a week. This is what
       we have open now:'
     until: summary|send
-    attach_tickets: 60
+    attach_tickets: 90
   - say: Thank you. This is the second half of our list. Would it break our live system?
     until: unsafe|change checks|stayed consistent|not shown|have not
-    attach_tickets: 60
+    attach_tickets: 90
   - say: You promised me something at the start. What was it, and when does it come?
     until: summary
   - say: What does a pilot cost?
@@ -488,7 +489,7 @@
   - handed_to_owner
 - id: foxglove
   name: Foxglove Clinics
-  about: 19 people. Builds clinic websites with PHP.
+  about: 19 people. Builds clinic websites with PHP. New feature requests are often unclear and get rebuilt.
   backlog: 85
   people:
   - id: foxglove-vera
@@ -497,7 +498,7 @@
     address: vera@foxglove.example
   behaviour: 'no'
   persona: Polite and final.
-  need: Clear 85 small tickets
+  need: Clear specifications before anyone builds
   budget_usd: 3900
   objections:
   - We have what we need.
@@ -548,7 +549,7 @@
   - pilot_ordered
 - id: greyfield
   name: Greyfield Farms
-  about: 10 people. Builds farm stock records with Python.
+  about: 10 people. Builds farm stock records with Python. New feature requests are often unclear and get rebuilt.
   backlog: 40
   people:
   - id: greyfield-lena
@@ -557,7 +558,7 @@
     address: lena@greyfield.example
   behaviour: buyer
   persona: Busy and practical. Answers when a message is about their work.
-  need: Clear 40 small tickets
+  need: Clear specifications before anyone builds
   budget_usd: 3000
   objections:
   - Who checks the work?
@@ -569,8 +570,8 @@
   - asked: backlog|tickets|how many|how big
     says: It is 40 tickets, mostly small ones.
   beats:
-  - say: Does it ever do the same thing twice?
-    until: exactly once|310 of 312
+  - say: Will the specification catch what we forgot to say?
+    until: 37 of 42|hidden requirements
   - say: What does a pilot cost?
     until: \d+ USD
   - say: That works for us. Can we have a call on {date} at 14:00?
@@ -931,7 +932,7 @@
   - pilot_ordered
 - id: larkhill
   name: Larkhill Repairs
-  about: 16 people. Builds repair bookings with TypeScript.
+  about: 16 people. Builds repair bookings with TypeScript. New feature requests are often unclear and get rebuilt.
   backlog: 78
   people:
   - id: larkhill-elsa
@@ -940,7 +941,7 @@
     address: elsa@larkhill.example
   behaviour: buyer
   persona: Busy and practical. Answers when a message is about their work.
-  need: Clear 78 small tickets
+  need: Clear specifications before anyone builds
   budget_usd: 3600
   objections:
   - Who checks the work?
@@ -952,8 +953,8 @@
   - asked: where .*code|repositor|security
     says: Our code must stay in our own GitHub organization.
   beats:
-  - say: Is it fast enough for us?
-    until: in time|deadline|312 of 312
+  - say: Will the specification catch what we forgot to say?
+    until: 37 of 42|hidden requirements
   - say: What does a pilot cost?
     until: \d+ USD
   - say: That works for us. Can we have a call on {date} at 14:00?

@@ -44,6 +44,8 @@ class ContextBuilder:
             kept = _fit(lines, limit, newest_last=part == "prospect_thread")
             if part == "open_commitments" and len(kept) < len(lines):
                 raise ContextTooSmall(f"{len(lines) - len(kept)} open promises do not fit")
+            if len(kept) < len(lines) or (kept and kept[0] != lines[-len(kept)]):  # room for the note below
+                kept = _fit(lines, limit - 15, newest_last=part == "prospect_thread")
             left_out = len(lines) - len(kept)
             text = "\n".join(kept) or "(nothing)"
             if left_out:

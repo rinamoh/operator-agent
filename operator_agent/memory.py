@@ -10,6 +10,9 @@ import re
 from .store import Store
 
 FORGOTTEN = "[forgotten]"
+# What stays in the trace after someone asked to be forgotten: costs, sizes and levels, but no words.
+TRACE_WITHOUT_WORDS = {"model", "tokens_in", "tokens_out", "actual_usd", "list_price_usd", "tool", "level",
+                       "agent_version", "sizes", "trigger", "ending"}
 # Back to "found" only when someone asked us to stop and a colleague in another department takes their place.
 STAGES = {
     "found": {"contacted", "handed_to_owner", "declined", "opted_out"},
@@ -156,7 +159,9 @@ class Memory:
                 """UPDATE outbox SET body = json_set(body, '$.text', ?)
                    WHERE json_extract(body, '$.person_id') = ?""", (FORGOTTEN, person_id),
             )
-            db.execute("UPDATE trace SET details = '{}' WHERE person_id = ?", (person_id,))
+            for row in db.execute("SELECT id, details FROM trace WHERE person_id = ?", (person_id,)).fetchall():
+                kept = {key: v for key, v in json.loads(row["details"]).items() if key in TRACE_WITHOUT_WORDS}
+                db.execute("UPDATE trace SET details = ? WHERE id = ?", (json.dumps(kept), row["id"]))
             db.execute(
                 "UPDATE person SET name = ?, address = ? WHERE id = ?",
                 (FORGOTTEN, f"{FORGOTTEN}:{person_id}", person_id),
