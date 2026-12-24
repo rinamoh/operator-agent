@@ -65,6 +65,9 @@ To start it, put `SIMHOURS_RELAY_URL` and `SIMHOURS_RELAY_KEY` in the environmen
 
     python -m operator_agent.serve
 
+For now it saves the world's tool list and every event in `data/samples/`, so we can connect the agents to the real
+names (`operator_agent/samples.py`).
+
 ## Rules, memory and the executor
 
 - `registry/rules.yaml`: the owner's rules. Each names a check in `operator_agent/policy.py`. The system does not start
@@ -101,7 +104,7 @@ The same with real models:
 
     python -m market.run --folder data/first-run
 
-If it is stopped or the free quota runs out, run the same command again and it goes on from where it was. Results are in `summary.json`.
+It prints one line for each simulated day. If it is stopped or the free quota runs out, run the same command again and it goes on from where it was. Results are in `summary.json`.
 
 Known limits: the customers follow a script and look for certain words, so they are simpler than real people. The
 fixed rules were written for this market, so a stand-in run tests the system and says nothing about selling skill.

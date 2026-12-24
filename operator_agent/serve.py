@@ -13,11 +13,7 @@ from .front_door import FrontDoor
 from .mcp_client import McpClient
 from .registry import load_registry
 from .relay import Relay
-from .store import Store
-
-
-def no_agents_yet(store: Store, event: dict) -> tuple[str, str]:
-    return "ignored", "The event is saved. The agents are not connected yet."
+from .samples import SampleSaver
 
 
 def main() -> int:
@@ -31,7 +27,7 @@ def main() -> int:
     if registry.rejected or registry.uncovered_work():
         print("The registry has problems. Run: python -m operator_agent.check")
         return 1
-    door = FrontDoor(Path("data/runs"), registry, no_agents_yet)
+    door = FrontDoor(Path("data/runs"), registry, SampleSaver("data/samples"))
     door.resume()
     print("Connected out to Sim Hours. Press Ctrl+C to end.")
     try:
