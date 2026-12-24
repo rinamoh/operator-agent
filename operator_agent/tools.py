@@ -1,0 +1,283 @@
+"""What each tool does. The rules have already been checked when `do` runs."""
+
+import re
+from datetime import datetime, timezone
+from typing import Protocol
+
+from .defaults import DAY, value
+from .executor import Step, Tool
+from .outbox import Outbox
+
+REPLY_KINDS = ["question", "interested", "objection", "not_now", "no", "stop", "referral",
+               "out_of_office", "unclear"]
+SLOT = re.compile(r"\{([a-z_]+)(?::([a-z0-9-]+))?\}")
+
+
+class Directory(Protocol):
+    def teams(self) -> list[dict]:
+        """Every team in the market: id, name and one line about it."""
+
+    def profile(self, company_id: str) -> dict:
+        """What anyone can read about a team, with its people: id, name, role and address."""
+
+
+def money(amount: float, currency: str) -> str:
+    return f"{amount:,.2f}".removesuffix(".00") + f" {currency}"
+
+
+def fill(step: Step, text: str, quote: float | None = None, may_quote: bool = False) -> tuple[str, list[str], float | None]:
+    """Code writes every price and claim, so a model can never get one wrong.
+
+    Returns the final text, the claims used and the price quoted, if any.
+    """
+    product = step.registry.products[step.subject.product_id]
+    evidence = {item["id"]: item for item in product["evidence"]}
+    claims: list[str] = []
+    quoted = quote
+
+    def replace(match: re.Match) -> str:
+        nonlocal quoted
+        name, detail = match.groups()
+        if name == "claim":
+            item = evidence[detail]
+            claims.append(detail)
+            return f"{item['claim']} {item['limit']}"
+        if name in ("price", "pilot_price", "quote"):
+            if not may_quote:
+                raise ValueError("use quote_price or offer_discount to write about a price")
+            if name == "quote":
+                if quote is None:
+                    raise ValueError("there is no offer to write here")
+                return money(quote, product["price"]["currency"])
+            price = product["price" if name == "price" else "pilot"]
+            quoted = price["amount"]
+            covers = f"per {price['unit']}" if name == "price" else f"for {price['covers']}"
+            return f"{money(price['amount'], price['currency'])} {covers}"
+        raise ValueError(f"unknown slot {match.group()}")
+
+    return SLOT.sub(replace, text), claims, quoted
+
+
+def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
+    text = {"type": "string"}
+
+    def message(step: Step, args: dict, unasked: bool, **price) -> dict:
+        written, claims, quoted = fill(step, args["text"], **price)
+        product = step.registry.products[step.subject.product_id]
+        if price and quoted is None:
+            raise ValueError("the text must contain {price}, {pilot_price} or {quote}")
+        if quoted is not None:
+            written += f"\n\nThis price is valid for {product['quote_valid_days']} days."
+        return {"person_id": step.subject.person_id, "product_id": product["id"],
+                "product_version": product["version"], "text": written, "claims": claims,
+                "template": args.get("template"), "unasked": unasked, "quoted": quoted}
+
+    def save(step: Step, body: dict, needs_owner: bool, kind: str, once: str) -> dict:
+        """One item of each sort per step. A restarted step finds the one it already saved."""
+        name = f"{step.name}:{once}"
+        item = outbox.add(name, step.subject.company_id, kind, body, needs_owner, step.now)
+        result = {"status": "waiting for the owner" if item["status"] == "waiting" else "will be sent"}
+        if item["body"] != body:
+            result = {"error": f"this step already has one {once}; it was not changed"}
+        return result
+
+    def send(step, body, needs_owner):
+        return save(step, body, needs_owner, "email", "message")
+
+    # Lead
+
+    def assign_task(step, args, needs_owner):
+        if args["agent"] not in ("research", "outreach"):
+            raise ValueError("work can go to research or outreach")
+        product_id = args["product_id"]
+        if product_id not in step.registry.sellable_products():
+            raise ValueError(f"{product_id} is not for sale now")
+        teams = min(int(args["teams"]), value("teams_per_task"))
+        step.store.receive(f"{step.name}:task-{step.call_number}", "task", step.now,
+                           {"agent": args["agent"], "product_id": product_id, "teams": teams})
+        return {"assigned": teams}
+
+    def write_forecast(step, args, needs_owner):
+        forecast = {"calls": float(args["calls"]), "because": args["because"], "made_at": step.now}
+        step.memory.remember("work", "lead", "forecast", forecast, step.name, step.now)
+        return {"saved": True}
+
+    def write_report(step, args, needs_owner):
+        step.memory.remember("work", "lead", "report", args["text"], step.name, step.now)
+        return {"saved": True}
+
+    def ask_owner(step, args, needs_owner):
+        step.memory.remember("work", "questions", step.name, args["question"], step.name, step.now)
+        return {"status": "waiting for the owner"}
+
+    # Research
+
+    def directory_search(step, args, needs_owner):
+        known = {row["company_id"] for row in step.store.db.execute("SELECT company_id FROM pipeline")}
+        found = [team for team in directory.teams() if team["id"] not in known]
+        found = found[:value("teams_per_task")]
+        step.memory.remember("work", "research", "directory", found, "market directory", step.now)
+        return {"teams": found}
+
+    def read_profile(step, args, needs_owner):
+        return directory.profile(args["company_id"])
+
+    def write_prospect_file(step, args, needs_owner):
+        profile = directory.profile(args["company_id"])  # names and addresses come from here, not the model
+        person = next((p for p in profile["people"] if p["id"] == args["person_id"]), None)
+        if person is None:
+            raise ValueError("that person is not in the team's profile")
+        with step.store.together():
+            step.store.add_company(profile["id"], profile["name"])
+            for p in profile["people"]:
+                step.store.add_person(p["id"], profile["id"], p["name"], p["address"])
+            for number, fact in enumerate(args["facts"][:value("prospect_facts")], 1):
+                step.memory.remember("prospect", profile["id"], f"fact-{number}", fact, "market directory", step.now)
+            step.memory.remember("prospect", profile["id"], "contact", person["id"], "market directory", step.now)
+            step.memory.move(profile["id"], step.subject.product_id, "found", args["why_it_fits"], step.now)
+        return {"saved": True}
+
+    # Outreach and conversation
+
+    def claim_lookup(step, args, needs_owner):
+        product = step.registry.products[step.subject.product_id]
+        return {"claims": [{"slot": f"{{claim:{e['id']}}}", "says": f"{e['claim']} {e['limit']}"}
+                           for e in product["evidence"] if e["commit"] == product["live_commit"]],
+                "not_shown": product["not_shown"]}
+
+    def draft_message(step, args, needs_owner):
+        return {"final_text": message(step, args, unasked=True)["text"]}
+
+    def schedule_followup(step, args, needs_owner):
+        days = int(args["days"])
+        if days < 1:
+            raise ValueError("a follow-up is at least one day away")
+        plan_followup(step.memory, step.subject.company_id, step.subject.product_id, step.subject.person_id,
+                      step.now + days * DAY, args["reason"], step.name, step.now)
+        return {"saved": True}
+
+    def classify_reply(step, args, needs_owner):
+        kind, subject = args["kind"], step.subject
+        if kind not in REPLY_KINDS:
+            raise ValueError(f"the kind must be one of {REPLY_KINDS}")
+        days = int(args.get("wait_days") or 0)
+        with step.store.together():
+            step.memory.remember("prospect", subject.person_id, "last_reply", kind, step.name, step.now)
+            if kind == "stop":
+                stop_contact(step.memory, subject.person_id, step.name, step.now)
+            elif kind == "no":
+                step.memory.move(subject.company_id, subject.product_id, "declined", args["summary"], step.now)
+                drop_followup(step.memory, subject.company_id, subject.product_id, step.name, step.now)
+            elif kind in ("not_now", "out_of_office") and days > 0:
+                plan_followup(step.memory, subject.company_id, subject.product_id, subject.person_id,
+                              step.now + days * DAY, args["summary"], step.name, step.now)
+            elif kind == "unclear":
+                hand_off(step, f"I do not understand this reply: {args['summary']}")
+                holding = step.memory.recall("business", "templates", "holding-line")
+                if holding:
+                    body = message(step, {"text": holding, "template": "holding-line"}, unasked=False)
+                    save(step, body, False, "email", "message")
+        return {"saved": True}
+
+    def hand_off(step, reason):
+        step.memory.move(step.subject.company_id, step.subject.product_id, "handed_to_owner", reason, step.now)
+        note = {"company_id": step.subject.company_id, "text": reason}
+        return save(step, note, False, "owner_note", "note to the owner")
+
+    def handoff_to_owner(step, args, needs_owner):
+        return hand_off(step, args["reason"])
+
+    def record_opt_out(step, args, needs_owner):
+        stop_contact(step.memory, step.subject.person_id, step.name, step.now)
+        return {"saved": True}
+
+    def prepare_call(step, args):
+        when = datetime.fromisoformat(args["when"])
+        when = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+        if when.timestamp() <= step.now:
+            raise ValueError("the call must be in the future")
+        return {"person_id": step.subject.person_id, "product_id": step.subject.product_id,
+                "when": when.isoformat(), "about": args["about"]}
+
+    # Pilot
+
+    def prepare_order(step, args):
+        """The signed terms go out as they are. The model cannot change them."""
+        terms = step.memory.recall("work", step.subject.company_id, "pilot_terms")
+        if not terms:
+            raise ValueError("there are no signed terms")
+        product = step.registry.products[step.subject.product_id]
+        return {"company_id": step.subject.company_id, "product_id": product["id"], "channel": product["delivery_channel"], "terms": terms}
+
+    def order_status(step, args, needs_owner):
+        return {"status": step.memory.recall("work", step.subject.company_id, "order_status") or "no order yet"}
+
+    def simple(description, do, **fields):
+        return Tool(description, {name: text if kind is str else kind for name, kind in fields.items()}, do)
+
+    number = {"type": "number"}
+    slots = "Use {claim:ID} for a claim. Do not write figures or prices."
+    return {
+        "assign_task": simple("Give work to research or outreach.", assign_task,
+                              agent=str, product_id=str, teams=number),
+        "write_forecast": simple("Save how many calls you expect by the end.", write_forecast,
+                                 calls=number, because=str),
+        "write_report": simple("Report progress to the owner.", write_report, text=str),
+        "ask_owner": simple("Ask the owner to decide something.", ask_owner, question=str),
+        "directory_search": simple("List teams we do not know yet.", directory_search),
+        "read_profile": simple("Read a team's public profile.", read_profile, company_id=str),
+        "write_prospect_file": simple(
+            "Save a team that fits, with facts from its profile.", write_prospect_file,
+            company_id=str, person_id=str, why_it_fits=str, facts={"type": "array", "items": text}),
+        "claim_lookup": simple("List the claims you may make, and what we have not shown.", claim_lookup),
+        "draft_message": simple(f"See how a message will look. {slots}", draft_message, text=str),
+        "schedule_followup": simple("Plan the next message.", schedule_followup, days=number, reason=str),
+        "classify_reply": simple(
+            f"Say what kind of reply this is: {', '.join(REPLY_KINDS)}. For not_now and out_of_office also "
+            "say how many days to wait.", classify_reply, kind=str, summary=str, wait_days=number),
+        "record_opt_out": simple("They asked us to stop. Takes effect at once.", record_opt_out),
+        "handoff_to_owner": simple("Give this conversation to the owner, with the reason.",
+                                   handoff_to_owner, reason=str),
+        "order_status": simple("See where the order is.", order_status),
+        "send_message": Tool(f"Send a first message or a follow-up. {slots}", {"text": text, "template": text},
+                             send, "email", lambda step, args: message(step, args, unasked=True)),
+        "answer": Tool(f"Answer the person. {slots}", {"text": text}, send, "email",
+                       lambda step, args: message(step, args, unasked=False)),
+        "quote_price": Tool("Answer with our price. Write {price} or {pilot_price} where it belongs.",
+                            {"text": text}, send, "email",
+                            lambda step, args: message(step, args, unasked=False, may_quote=True)),
+        "offer_discount": Tool("Ask the owner to approve a lower price. Write {quote} where it belongs.",
+                               {"text": text, "amount": number}, send, "email",
+                               lambda step, args: message(step, args, unasked=False, may_quote=True,
+                                                          quote=float(args["amount"]))),
+        "update_customer": Tool("Tell the customer where their order is.", {"text": text}, send, "email",
+                                lambda step, args: message(step, args, unasked=False)),
+        "book_call": Tool("Book a call with the owner. `when` is a date and time like 2027-01-05T14:00.",
+                          {"when": text, "about": text},
+                          lambda step, body, wait: save(step, body, wait, "call", "call"), "call", prepare_call),
+        "submit_order": Tool("Order the signed pilot.", {},
+                             lambda step, body, wait: save(step, body, wait, "pilot_order", "order"),
+                             "pilot_order", prepare_order),
+    }
+
+
+# Used by the tools and by the operator
+
+def plan_followup(memory, company_id, product_id, person_id, due, reason, source, at) -> None:
+    memory.remember("work", company_id, f"followup:{product_id}",
+                    {"person_id": person_id, "due": due, "reason": reason}, source, at)
+
+
+def drop_followup(memory, company_id, product_id, source, at) -> None:
+    memory.remember("work", company_id, f"followup:{product_id}", None, source, at)
+
+
+def stop_contact(memory, person_id, source, at) -> None:
+    company_id = memory.store.person(person_id)["company_id"]
+    with memory.store.together() as db:
+        memory.opt_out(person_id, source, at)
+        rows = db.execute("SELECT product_id FROM pipeline WHERE company_id = ?", (company_id,)).fetchall()
+        for row in rows:
+            drop_followup(memory, company_id, row["product_id"], source, at)
+            if memory.stage(company_id, row["product_id"]) != "pilot_ordered":
+                memory.move(company_id, row["product_id"], "opted_out", "They asked us to stop", at)
