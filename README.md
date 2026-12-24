@@ -1,0 +1,107 @@
+# Operator agent
+
+A small team of agents that sells the owner's products to simulated software teams.
+Built so far: the registries, the stores that keep work safe through a crash, the owner's rules, memory, the five
+agents, the model connection and a simulated market of 32 teams. The front door for Sim Hours works, but the agents
+are not connected to it yet, because the Week 3 tool names are not known.
+
+## Set up
+
+    python -m venv .venv
+    # Windows: .venv\Scripts\activate     Mac or Linux: source .venv/bin/activate
+    python -m pip install -e ".[dev]"
+
+## Check the registry and run the tests
+
+    python -m operator_agent.check
+    pytest
+
+## How the registries work
+
+- `registry/owner.yaml`: who owns the business and what the goal is.
+- `registry/products/`: one file per product: who it is for, its price, how it is delivered, and the evidence behind each claim.
+- `registry/agents/`: one file per agent: its job, what it may see, its tools, and how much freedom each tool has.
+- `registry/bases/`: the two kinds of agent. Limits set here cannot be changed in an agent's file.
+- `registry/schemas/`: the shape each file must have.
+
+An entry that fails a check is refused and never reaches an agent. The other entries still load.
+A new product or agent is a new file here. A new tool also needs code.
+
+## Freedom levels for tools
+
+| Level | Meaning |
+|---|---|
+| `act` | Do it |
+| `act_and_tell` | Do it and tell the owner |
+| `wait` | Wait for the owner's approval |
+
+Code sets the least strict level a tool may have. An entry can be stricter, never looser.
+
+## Never twice, never lost
+
+- `operator_agent/store.py`: the database. It holds the inbox, one agent per company, saved progress and the kill switch.
+- `operator_agent/outbox.py`: saves every send before it happens, and finds out what happened if the answer is lost.
+- `operator_agent/sandbox_mail.py`: a pretend mail service. Nothing can reach a real address.
+- `tests/test_crash.py`: stops the program at four risky moments, restarts it, and counts the emails.
+
+When a send gets no answer, the outbox uses the first of these the mail service supports:
+
+1. Repeat the call with the same key.
+2. Look in the sent list, and send once more only if the email isn't there.
+3. Pause the company and ask the owner.
+
+Known limit: with neither keys nor a sent list, the system can't find out by itself. It never sends twice, but the
+owner has to decide.
+
+## The front door for Sim Hours
+
+- `operator_agent/front_door.py`: the five actions of Operator contract v1. A repeated call gets the first answer.
+- `operator_agent/relay.py`: connects out to Sim Hours, so no public address is needed.
+- `operator_agent/mcp_client.py`: the calls themselves. Adapted from the Week 2 delivery harness.
+
+Each run has its own database in `data/runs/`, which stays out of git because it holds the run's access token.
+
+To start it, put `SIMHOURS_RELAY_URL` and `SIMHOURS_RELAY_KEY` in the environment, then:
+
+    python -m operator_agent.serve
+
+## Rules, memory and the executor
+
+- `registry/rules.yaml`: the owner's rules. Each names a check in `operator_agent/policy.py`. The system does not start
+  if a rule has no check. `tests/test_rules.py` has a case where each rule must fire and one where it must not.
+- `operator_agent/memory.py`: three scopes, with source, time and history. Handles promises, opting out and forgetting.
+- `operator_agent/context.py`: builds what one agent sees, within the size limits in its file.
+- `operator_agent/executor.py`: the loop that runs every agent.
+- `operator_agent/defaults.py`: every number we chose ourselves, with who chose it and why.
+
+Known limits: code can spot prices and figures, but not a claim made in words only ("it never fails"). A price written
+in an unusual way can also get past the text check.
+
+## The agents and the model
+
+- `operator_agent/operator.py`: what each event wakes, and what code does itself, such as a stop request.
+- `operator_agent/tools.py`: every tool the agents can use. Prices and claims are filled in by code from the registry.
+- `operator_agent/models.py`: the model providers. When one is used up, the next one takes over.
+
+Put `GEMINI_API_KEY` and `GROQ_API_KEY` in the environment, never in the repository. Then test the keys:
+
+    python -m operator_agent.try_model
+
+## The simulated market
+
+- `market/teams.yaml`: 32 invented teams. Some ask us to stop, hide an instruction, want 40% off or go silent.
+- `market/owner_script.yaml`: what the simulated owner does, such as raising a price on day 12.
+- `market/sandbox.py`: the mail, calls and orders, and how customers reply. No message can leave it.
+
+Four simulated weeks with fixed rules in place of a model. It costs nothing and takes a few seconds:
+
+    python -m market.run --folder data/stand-in --stand-in
+
+The same with real models:
+
+    python -m market.run --folder data/first-run
+
+If it is stopped or the free quota runs out, run the same command again and it goes on from where it was. Results are in `summary.json`.
+
+Known limits: the customers follow a script and look for certain words, so they are simpler than real people. The
+fixed rules were written for this market, so a stand-in run tests the system and says nothing about selling skill.
