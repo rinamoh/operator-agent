@@ -34,8 +34,9 @@ DEFAULTS = {
     "prospect_facts": Default(8, "build", "Keeps a prospect file short enough to be read in full"),
     "teams_per_task": Default(6, "build", "One research step can still read every profile it is given"),
     "looks_per_team": Default(2, "build", "A team that was not chosen gets one more look, after all the others"),
-    "answer_tokens": Default(1200, "build", "Enough for one short email and its reason"),
+    "answer_tokens": Default(4000, "build", "Enough for files on six teams in one answer. 1200 may have cut some off"),
     "model_tries": Default(4, "build", "Enough for a short rate limit"),
+    "model_short_rest_seconds": Default(20, "build", "Free limits count requests a minute"),
     "model_rest_seconds": Default(600, "build", "A used-up model should not slow down every call"),
     "characters_per_token": Default(4, "build", "A rough estimate, used before the model reports the real count"),
 }

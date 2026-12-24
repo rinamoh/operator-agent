@@ -76,3 +76,24 @@ def test_no_model_at_all_is_an_error_not_an_empty_answer(ask):
 
 def test_every_model_we_may_use_has_a_price():
     assert all(choice.partition(":")[2] in LIST_PRICES for choices in CHOICES.values() for choice in choices)
+
+
+def test_a_busy_model_is_not_waited_for(ask):
+    answer, seen = ask(httpx.Response(503), said(GOOD))
+    assert answer.model == "groq:openai/gpt-oss-120b" and len(seen) == 2
+
+
+def test_when_all_are_busy_it_tries_them_again(ask):
+    answer, seen = ask(httpx.Response(503), httpx.Response(429), said(GOOD))
+    assert answer.calls and len(seen) == 3
+
+
+def test_only_the_first_of_two_objects_is_used(ask):
+    answer, _ = ask(said(GOOD + "\n" + GOOD))
+    assert len(answer.calls) == 1
+
+
+def test_a_cut_off_answer_is_never_used(ask):
+    cut = httpx.Response(200, json={"choices": [{"message": {"content": GOOD}, "finish_reason": "length"}]})
+    answer, seen = ask(cut, said(GOOD))
+    assert len(seen) == 2 and answer.calls

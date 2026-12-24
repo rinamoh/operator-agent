@@ -54,32 +54,36 @@ class ChatModel:
         self.choices = choices
         self.http = httpx.Client(timeout=60, transport=transport)
         self.pause = pause
-        self.resting: dict[str, float] = {}  # models that just failed, and until when they go last
+        self.resting: dict[str, float] = {}  # models that failed, and until when they go last
 
     def ask(self, size: str, messages: list[dict], tools: list[dict]) -> ModelAnswer:
+        """Goes on to the next model at once when one fails. Waits only when all of them failed."""
         chat = _as_chat(messages, tools)
-        problems = []
-        now = time.monotonic()
-        for choice in sorted(self.choices[size], key=lambda c: self.resting.get(c, 0) > now):
-            provider, _, model = choice.partition(":")
-            key = os.environ.get(PROVIDERS[provider][1])
-            if not key:
-                problems.append(f"{choice}: no key")
-                continue
-            for attempt in range(1, value("model_tries") + 1):
+        problems = {}
+        left = [c for c in self.choices[size] if os.environ.get(PROVIDERS[c.partition(":")[0]][1])]
+        for attempt in range(1, value("model_tries") + 1):
+            for choice in sorted(left, key=self._rests_until):
+                provider, _, model = choice.partition(":")
                 try:
-                    return self._ask_one(provider, model, key, chat)
+                    return self._ask_one(provider, model, os.environ[PROVIDERS[provider][1]], chat)
                 except _TryAgain as problem:
-                    problems.append(f"{choice}: {problem}")
-                    if attempt < value("model_tries"):
-                        log.warning("%s: %s. Trying again in %d s", choice, problem, self.pause * attempt)
-                        time.sleep(self.pause * attempt)
+                    problems[choice] = problem
+                    self.resting[choice] = time.monotonic() + value("model_short_rest_seconds")
                 except _TryAnother as problem:
-                    problems.append(f"{choice}: {problem}")
-                    break
-            log.warning("%s. It goes last for a while", problems[-1])
-            self.resting[choice] = time.monotonic() + value("model_rest_seconds")
-        raise ModelUnavailable("; ".join(problems))
+                    problems[choice] = problem
+                    self.resting[choice] = time.monotonic() + value("model_rest_seconds")
+                    left.remove(choice)
+                    log.warning("%s: %s. Using other models for a while", choice, problem)
+            if not left:
+                break
+            if attempt < value("model_tries"):
+                log.warning("All models are busy. Trying again in %d s", self.pause * attempt)
+                time.sleep(self.pause * attempt)
+        raise ModelUnavailable("; ".join(f"{c}: {problems.get(c, 'no key')}" for c in self.choices[size]))
+
+    def _rests_until(self, choice: str) -> float:
+        until = self.resting.get(choice, 0)
+        return until if until > time.monotonic() else 0  # equal numbers keep the order of CHOICES
 
     def _ask_one(self, provider: str, model: str, key: str, chat: list[dict]) -> ModelAnswer:
         try:
@@ -98,7 +102,10 @@ class ChatModel:
         if response.status_code >= 400:
             raise _TryAnother(f"HTTP {response.status_code}")
         data = response.json()
-        reason, calls = _read_answer(data["choices"][0]["message"].get("content") or "")
+        choice = data["choices"][0]
+        if choice.get("finish_reason") == "length":
+            raise _TryAgain("the answer was cut off")
+        reason, calls = _read_answer(choice["message"].get("content") or "")
         usage = data.get("usage") or {}
         tokens_in, tokens_out = usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
         price_in, price_out = LIST_PRICES[model.removeprefix("google/")]
@@ -135,9 +142,8 @@ def _as_chat(messages: list[dict], tools: list[dict]) -> list[dict]:
 
 def _read_answer(text: str) -> tuple[str, list[ToolCall]]:
     """An answer we cannot read is asked for again. It is never treated as "finished"."""
-    start, end = text.find("{"), text.rfind("}")
     try:
-        answer = json.loads(text[start:end + 1])
+        answer, _ = json.JSONDecoder().raw_decode(text, text.index("{"))  # the first object, if there are more
         calls = [ToolCall(str(action["tool"]), dict(action.get("args") or {}))
                  for action in answer.get("actions") or []]
         return str(answer.get("reason", "")), calls
