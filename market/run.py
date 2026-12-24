@@ -25,15 +25,15 @@ TICK_HOURS = 6
 
 
 class SalesWeek:
-    def __init__(self, folder: Path, model, days: int):
+    def __init__(self, folder: Path, model, days: int, stop_at: str | None = None):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.end = START + days * DAY
         self.market = SandboxMarket(self.folder / "market.sqlite", START)
         self.store = Store(self.folder / "operator.sqlite")
-        self.store.release_all()
+        self.store.program_started(self.market.now)
         self.operator = Operator(load_registry(), model, self.market, self.market)
-        self._watch_outbox()
+        self._watch_outbox(stop_at)
         schedule_script(self.market, START)
         for hour in range(8, days * 24, TICK_HOURS):
             self.market.schedule(f"tick-{hour:04}", START + hour * HOUR, "tick", {})
@@ -95,9 +95,8 @@ class SalesWeek:
             path.parent.mkdir(exist_ok=True)
             path.write_text(json.dumps(Memory(self.store).everything(), indent=1, ensure_ascii=False), encoding="utf-8")
 
-    def _watch_outbox(self) -> None:
-        """For the crash test: STOP_AT=sent_not_recorded:3 stops the program at the third such moment."""
-        plan = os.environ.get("STOP_AT")
+    def _watch_outbox(self, plan: str | None) -> None:
+        """For a real crash: "sent_not_recorded:3" kills the program at the third such moment."""
         if not plan:
             return
         wanted, _, count = plan.partition(":")
@@ -106,6 +105,7 @@ class SalesWeek:
         def at_point(point: str) -> None:
             seen["n"] += point == wanted
             if point == wanted and seen["n"] == int(count or 1):
+                print(f"Killed on purpose at {plan}. Run the same command without --stop-at to go on.", flush=True)
                 os._exit(9)  # ends at once, with no clean-up, on Windows too
         self.operator.at_point = at_point
 
@@ -136,9 +136,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--folder", type=Path, required=True)
     parser.add_argument("--days", type=int, default=28)
+    parser.add_argument("--stop-at", help="kill the program at a risky moment, such as sent_not_recorded:10")
     parser.add_argument("--stand-in", action="store_true", help="use fixed rules in place of a model")
     args = parser.parse_args()
-    week = SalesWeek(args.folder, StandIn() if args.stand_in else ChatModel(), args.days)
+    week = SalesWeek(args.folder, StandIn() if args.stand_in else ChatModel(), args.days, args.stop_at)
     try:
         week.run()
     except ModelUnavailable as problem:

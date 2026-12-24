@@ -221,9 +221,23 @@ class Store:
             (company_id, ticket),
         )
 
-    def release_all(self) -> None:
-        """Only at start-up: whoever held a company is gone. One program works on a run at a time."""
+    def latest_time(self) -> int:
+        return self.db.execute("SELECT coalesce(max(happened_at), 0) FROM inbox").fetchone()[0]
+
+    def program_started(self, now: int) -> None:
+        """Only at start-up: whoever held a company is gone. One program works on a run at a time.
+        A restart is written in the trace, with everything that was halfway."""
         self.db.execute("UPDATE company_hold SET holder = NULL")
+        if self.db.execute("SELECT 1 FROM inbox LIMIT 1").fetchone() is None:
+            return
+        halfway = {
+            "events": [row[0] for row in self.db.execute("SELECT event_id FROM inbox WHERE done = 0 ORDER BY event_id")],
+            "sending": [row[0] for row in self.db.execute("SELECT step_name FROM outbox WHERE status = 'sending'")],
+            "steps": [row[0] for row in self.db.execute("SELECT step_name FROM checkpoint WHERE done = 0 AND step_name LIKE '%:%'")],
+        }
+        self.db.execute(
+            "INSERT INTO trace (at, step_name, agent_id, kind, details) VALUES (?, 'program', 'program', 'restart', ?)",
+            (now, json.dumps(halfway)))
 
     # Inbox
 

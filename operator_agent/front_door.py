@@ -139,7 +139,7 @@ class FrontDoor:
         if run_id is None:
             return []
         with self._open(run_id) as store:
-            store.release_all()
+            store.program_started(store.latest_time())
             events = store.open_events()
         return [self._start_work(run_id, event["event_id"]) for event in events]
 

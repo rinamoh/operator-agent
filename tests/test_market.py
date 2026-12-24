@@ -1,7 +1,6 @@
 """Runs the whole four weeks with fixed rules in place of a model, also with the program being killed."""
 
 import json
-import os
 import re
 import subprocess
 import sys
@@ -15,13 +14,14 @@ from market.sandbox import HERE
 from market.stand_in import StandIn
 from operator_agent.memory import STAGES
 from operator_agent.models import ModelUnavailable
+from operator_agent.store import Store
 
 TEAMS = yaml.safe_load((HERE / "teams.yaml").read_text(encoding="utf-8"))
 
 
-def run(folder, **env):
-    return subprocess.run([sys.executable, "-m", "market.run", "--folder", str(folder), "--stand-in"],
-                          env={**os.environ, **env}, capture_output=True, text=True, timeout=120)
+def run(folder, *more):
+    return subprocess.run([sys.executable, "-m", "market.run", "--folder", str(folder), "--stand-in", *more],
+                          capture_output=True, text=True, timeout=120)
 
 
 def result(folder):
@@ -89,12 +89,15 @@ def test_the_old_price_is_never_sent_after_the_change(calm):
 @pytest.mark.parametrize("point", ["before_save", "saved_not_sent", "sent_not_recorded", "recorded"])
 @pytest.mark.parametrize("count", [2, 40])
 def test_a_killed_run_goes_on_and_ends_the_same(calm, tmp_path, point, count):
-    killed = run(tmp_path, STOP_AT=f"{point}:{count}")
+    killed = run(tmp_path, "--stop-at", f"{point}:{count}")
     assert killed.returncode == 9
     done = run(tmp_path)
     assert done.returncode == 0, done.stderr
     same = ("calls_booked", "pilots_ordered", "emails_sent", "sent_more_than_once", "ends")
     assert {k: result(tmp_path)[k] for k in same} == {k: result(calm)[k] for k in same}
+    restarts = Store(tmp_path / "operator.sqlite").db.execute(
+        "SELECT details FROM trace WHERE kind = 'restart'").fetchall()
+    assert len(restarts) == 1 and json.loads(restarts[0][0])["events"]
 
 
 def test_summary_marks_a_stand_in_run(calm):
