@@ -105,14 +105,15 @@ class ChatModel:
         choice = data["choices"][0]
         if choice.get("finish_reason") == "length":
             raise _TryAgain("the answer was cut off")
-        reason, calls = _read_answer(choice["message"].get("content") or "")
+        text = choice["message"].get("content") or ""
+        reason, calls = _read_answer(text)
         usage = data.get("usage") or {}
         tokens_in, tokens_out = usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
         price_in, price_out = LIST_PRICES[model.removeprefix("google/")]
         list_price = (tokens_in * price_in + tokens_out * price_out) / 1_000_000
         paid = provider == "openrouter"
         return ModelAnswer(reason, calls, f"{provider}:{model}", tokens_in, tokens_out,
-                           list_price if paid else 0.0, list_price)
+                           list_price if paid else 0.0, list_price, text)
 
 
 class _TryAgain(Exception):
@@ -140,12 +141,19 @@ def _as_chat(messages: list[dict], tools: list[dict]) -> list[dict]:
     return chat
 
 
+def _parameters(action: dict) -> dict:
+    """Small models put the parameters in "args", under another name, or beside "tool"."""
+    for name in ("args", "arguments", "parameters", "input"):
+        if isinstance(action.get(name), dict) and action[name]:
+            return action[name]
+    return {k: v for k, v in action.items() if k not in ("tool", "args", "arguments", "parameters", "input")}
+
+
 def _read_answer(text: str) -> tuple[str, list[ToolCall]]:
     """An answer we cannot read is asked for again. It is never treated as "finished"."""
     try:
         answer, _ = json.JSONDecoder().raw_decode(text, text.index("{"))  # the first object, if there are more
-        calls = [ToolCall(str(action["tool"]), dict(action.get("args") or {}))
-                 for action in answer.get("actions") or []]
+        calls = [ToolCall(str(action["tool"]), _parameters(action)) for action in answer.get("actions") or []]
         return str(answer.get("reason", "")), calls
     except (ValueError, KeyError, TypeError, AttributeError) as error:
         raise _TryAgain("the answer was not the JSON we asked for") from error

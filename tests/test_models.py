@@ -97,3 +97,12 @@ def test_a_cut_off_answer_is_never_used(ask):
     cut = httpx.Response(200, json={"choices": [{"message": {"content": GOOD}, "finish_reason": "length"}]})
     answer, seen = ask(cut, said(GOOD))
     assert len(seen) == 2 and answer.calls
+
+
+@pytest.mark.parametrize("action", [
+    '{"tool": "answer", "args": {"text": "Yes"}}', '{"tool": "answer", "parameters": {"text": "Yes"}}',
+    '{"tool": "answer", "args": {}, "text": "Yes"}', '{"tool": "answer", "text": "Yes"}',
+])
+def test_parameters_are_read_wherever_they_are(ask, action):
+    answer, _ = ask(said(f'{{"reason": "r", "actions": [{action}]}}'))
+    assert answer.calls[0].args == {"text": "Yes"} and action in answer.raw

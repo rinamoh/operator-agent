@@ -32,6 +32,7 @@ class ModelAnswer:
     tokens_out: int
     actual_usd: float
     list_price_usd: float
+    raw: str = ""  # the answer exactly as it came
 
 
 class Model(Protocol):
@@ -121,7 +122,7 @@ class Executor:
                 self.trace(step, "model", {
                     "model": answer.model, "tokens_in": answer.tokens_in, "tokens_out": answer.tokens_out,
                     "actual_usd": answer.actual_usd, "list_price_usd": answer.list_price_usd,
-                    "reason": answer.text})
+                    "reason": answer.text, "raw": answer.raw})
                 self.store.save_checkpoint(step_name, state)
 
     def cost_today(self, agent_id: str, now: int) -> float:
