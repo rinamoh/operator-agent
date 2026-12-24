@@ -148,8 +148,10 @@ def too_many_to_company(s: Situation) -> str | None:
 
 
 def said_no(s: Situation) -> str | None:
-    stage = s.memory.stage(s.company_id, s.body.get("product_id"))
-    return "never" if s.unasked and stage == "declined" else None
+    """A no covers everything we sell."""
+    declined = s.memory.store.db.execute(
+        "SELECT 1 FROM pipeline WHERE company_id = ? AND stage = 'declined'", (s.company_id,)).fetchone()
+    return "never" if s.unasked and declined else None
 
 
 def unclear_reply(s: Situation) -> str | None:

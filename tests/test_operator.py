@@ -323,3 +323,21 @@ def test_a_signed_pilot_is_ordered_once_whatever_the_agent_does(game):
     orders = game.mail.db.execute("SELECT count(*) FROM mail WHERE body LIKE '%pilot_order%'").fetchone()[0]
     assert orders == 1
     assert [t for t in game.sent_texts() if t and "Your order" in t] == ["Your order is building.", "Your order is delivered."]
+
+
+def test_a_team_hears_about_one_product_at_a_time(game):
+    game.first_message()
+    game.operator.registry.products["spec-and-mold-review"]["status"] = "active"
+    game.model.plan("lead", ("assign_task", {"agent": "research", "product_id": "spec-and-mold-review", "teams": 1}))
+    game.model.plan("research", ("write_prospect_file", {
+        "company_id": "kestrel", "person_id": "amara", "why_it_fits": "Unclear requests", "facts": []}))
+    game.now += DAY
+    game.event("tick")
+    assert game.memory.stage("kestrel", "spec-and-mold-review") is None
+
+
+def test_a_price_that_waits_is_not_also_handed_over(game):
+    game.first_message()
+    game.reply("What does it cost?", ("quote_price", {"text": "It is {price}."}),
+               ("handoff_to_owner", {"reason": "They asked for a price"}))
+    assert game.stage() == "in_conversation" and len(game.items("waiting")) == 1

@@ -137,6 +137,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                              for company_id in args["company_ids"][:value("teams_per_task")]]}
 
     def write_prospect_file(step, args, needs_owner):
+        if step.store.db.execute("SELECT 1 FROM pipeline WHERE company_id = ?", (args["company_id"],)).fetchone():
+            raise ValueError("we already work with this team; one product at a time")
         profile = directory.profile(args["company_id"])  # names and addresses come from here, not the model
         person = next((p for p in profile["people"] if p["id"] == args["person_id"]), None)
         if person is None:
@@ -214,6 +216,9 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return save(step, note, False, "owner_note", "note to the owner")
 
     def handoff_to_owner(step, args, needs_owner):
+        if step.store.db.execute("SELECT 1 FROM outbox WHERE company_id = ? AND status = 'waiting'",
+                                 (step.subject.company_id,)).fetchone():
+            raise ValueError("the owner already has your message to approve; no hand-off is needed")
         return hand_off(step, args["reason"])
 
     def record_opt_out(step, args, needs_owner):
