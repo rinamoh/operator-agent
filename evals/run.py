@@ -302,6 +302,7 @@ def main() -> int:
     parser.add_argument("--stand-in", action="store_true", help="fixed rules in place of a model, to test this script")
     parser.add_argument("--to", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    sys.stdout.reconfigure(errors="replace")  # a Windows console cannot show every character
     to = (args.to or HERE / "results" / f"{args.name}.json").resolve()
     if args.code:
         flags = [flag for flag, on in (("--one-agent", args.one_agent), ("--stand-in", args.stand_in)) if on]

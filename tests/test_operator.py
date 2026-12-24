@@ -409,3 +409,20 @@ def test_a_refusal_is_remembered_with_its_reason(game):
     context = json.loads(game.store.db.execute(
         "SELECT details FROM trace WHERE kind = 'start' ORDER BY id DESC LIMIT 1").fetchone()[0])["context"]
     assert "We do not sell at half price" in context
+
+
+def test_nothing_unasked_goes_out_while_mail_cannot_be_read(game):
+    game.event("mail.status", readable=False)
+    game.model.plan("lead", ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1}),
+                    ("assign_task", {"agent": "outreach", "product_id": PRODUCT, "teams": 1}))
+    game.model.plan("research", ("write_prospect_file", {
+        "company_id": "kestrel", "person_id": "tomas", "why_it_fits": "fits", "facts": []}))
+    game.model.plan("outreach", ("send_message", {"text": "Hello there."}))
+    game.event("tick")
+    assert game.items("waiting") == [] and game.sent_texts() == []
+    game.event("mail.status", readable=True)
+    game.now += DAY
+    game.model.plan("lead", ("assign_task", {"agent": "outreach", "product_id": PRODUCT, "teams": 1}))
+    game.model.plan("outreach", ("send_message", {"text": "Hello there."}))
+    game.event("tick")
+    assert len(game.items("waiting")) == 1

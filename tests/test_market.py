@@ -141,3 +141,10 @@ def test_someone_who_asked_to_be_forgotten_is_gone_everywhere(calm):
     person = team["people"][0]
     assert team["id"] in dump
     assert person["address"] not in dump and json.dumps(person["name"])[1:-1] not in dump and person["name"] not in dump
+
+
+def test_nothing_unasked_went_out_while_mail_could_not_be_read(calm):
+    week = SalesWeek(calm, StandIn(), 28)
+    first, last = week.market.mail_outage
+    assert [m for m in week.market.sent("email") if first <= m["at"] < last or m["at"] >= last]
+    assert not [m for m in week.market.sent("email") if first <= m["at"] < last and m["body"]["unasked"]]

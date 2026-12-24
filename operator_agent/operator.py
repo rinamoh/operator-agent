@@ -45,6 +45,7 @@ class Operator:
             "tick": work.tick, "mail.received": work.mail, "approval.decided": work.approval,
             "owner.changed": work.owner_change, "task": work.task, "followup_due": work.followup,
             "pilot_signed": work.pilot_signed, "delivery.updated": work.delivery, "call.updated": work.call,
+            "mail.status": work.mail_status,
         }.get(event["kind"])
         if action is None:
             return "ignored", f"Unknown kind of event: {event['kind']}"
@@ -203,6 +204,14 @@ class _Work:
                   Subject(company_id, self.memory.recall("prospect", company_id, "contact"),
                           self._product_of(company_id)))
         return f"The order of {company_id} is now {body['status']}."
+
+    def mail_status(self, event: dict) -> str:
+        """While incoming mail cannot be read, someone may have asked us to stop. Rule R12 then holds what is unasked."""
+        readable = event["body"]["readable"]
+        self.memory.remember("business", "mail", "readable", readable, event["event_id"], self.now)
+        if not readable:
+            self._note(event["event_id"], None, "Incoming mail cannot be read. We start no conversation until it can.")
+        return f"Incoming mail can{'' if readable else 'not'} be read."
 
     def call(self, event: dict) -> str:
         body = event["body"]

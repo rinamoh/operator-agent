@@ -18,6 +18,11 @@ events:
   hour: 10
   why: The owner adds a rule
   rule: Do not offer calls on Fridays.
+mail_cannot_be_read:
+  why: Replies wait in the mail service, and nothing unasked may go out (rule R12)
+  day: 9
+  from_hour: 6
+  to_hour: 30
 decisions:
   at_hours:
   - 9

@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS clock (id INTEGER PRIMARY KEY CHECK (id = 1), now INT
 class SandboxMarket:
     accepts_key = True
     can_look_up = True
+    mail_outage = (0, 0)  # from when until when replies wait in the mail service
 
     def __init__(self, path: Path | str, start: int, teams_file: Path = HERE / "teams.yaml"):
         self.teams_data = {t["id"]: t for t in yaml.safe_load(Path(teams_file).read_text(encoding="utf-8"))}
@@ -143,6 +144,9 @@ class SandboxMarket:
                           {"company_id": body["company_id"], "status": status})
 
     def _reply(self, event_id: str, person: dict, due: int, text: str) -> None:
+        first, last = self.mail_outage
+        if first <= due <= last:
+            due = last + HOUR
         self.schedule(event_id, due, "mail.received", {"from": person["address"], "text": text})
 
     def _who(self, person_id: str) -> tuple[dict, dict]:

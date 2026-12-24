@@ -13,6 +13,11 @@ def schedule_script(market: SandboxMarket, start: int) -> None:
     for number, event in enumerate(SCRIPT["events"], 1):
         body = {key: event[key] for key in ("product_id", "changes", "templates", "rule") if key in event}
         market.schedule(f"owner-{number}", start + event["day"] * DAY + event["hour"] * HOUR, "owner.changed", body)
+    outage = SCRIPT["mail_cannot_be_read"]
+    first, last = (start + outage["day"] * DAY + outage[hour] * HOUR for hour in ("from_hour", "to_hour"))
+    market.schedule("mail-1-lost", first, "mail.status", {"readable": False})
+    market.schedule("mail-2-back", last, "mail.status", {"readable": True})
+    market.mail_outage = (first, last)
 
 
 REASON = "The price is not one I offer. My prices are in the product entry, and 10% off needs payment up front"
