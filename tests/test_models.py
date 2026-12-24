@@ -1,0 +1,63 @@
+import json
+
+import httpx
+import pytest
+
+from operator_agent.models import CHOICES, LIST_PRICES, ChatModel, ModelUnavailable
+
+MESSAGES = [
+    {"role": "system", "content": "You are an agent."}, {"role": "user", "content": "Context"},
+    {"role": "assistant", "content": "why", "calls": [{"name": "answer", "args": {"text": "hi"}}]},
+    {"role": "tool", "name": "answer", "content": "{}"},
+]
+GOOD = '{"reason": "they asked", "actions": [{"tool": "answer", "args": {"text": "Yes"}}]}'
+
+
+def said(text):
+    return httpx.Response(200, json={"choices": [{"message": {"content": text}}],
+                                     "usage": {"prompt_tokens": 1_000_000, "completion_tokens": 1_000_000}})
+
+
+@pytest.fixture
+def ask(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    seen = []
+
+    def run(*responses):
+        queue = list(responses)
+
+        def respond(request):
+            seen.append(json.loads(request.content))
+            return queue.pop(0)
+        model = ChatModel({"main": ["gemini:gemini-3.5-flash-lite", "groq:openai/gpt-oss-120b"]},
+                          httpx.MockTransport(respond), pause=0)
+        return model.ask("main", MESSAGES, [{"name": "answer"}]), seen
+    return run
+
+
+def test_a_good_answer_with_its_cost(ask):
+    answer, seen = ask(said(GOOD))
+    assert (answer.calls[0].name, answer.calls[0].args) == ("answer", {"text": "Yes"})
+    assert answer.actual_usd == 0
+    assert answer.list_price_usd == pytest.approx(sum(LIST_PRICES["gemini-3.5-flash-lite"]))
+    assert [m["role"] for m in seen[0]["messages"]] == ["system", "user", "assistant", "user"]
+
+
+def test_an_answer_that_cannot_be_read_is_asked_for_again(ask):
+    answer, seen = ask(said("I will answer them now."), said(GOOD))
+    assert len(seen) == 2 and answer.calls
+
+
+def test_a_used_up_quota_moves_to_the_next_model(ask):
+    answer, _ = ask(httpx.Response(429, text="requests per day"), said(GOOD))
+    assert answer.model == "groq:openai/gpt-oss-120b"
+
+
+def test_no_model_at_all_is_an_error_not_an_empty_answer(ask):
+    with pytest.raises(ModelUnavailable):
+        ask(httpx.Response(400), httpx.Response(400))
+
+
+def test_every_model_we_may_use_has_a_price():
+    assert all(choice.partition(":")[2] in LIST_PRICES for choices in CHOICES.values() for choice in choices)
