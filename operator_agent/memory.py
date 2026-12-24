@@ -13,8 +13,8 @@ FORGOTTEN = "[forgotten]"
 # Back to "found" only when someone asked us to stop and a colleague in another department takes their place.
 STAGES = {
     "found": {"contacted", "handed_to_owner", "declined", "opted_out"},
-    "contacted": {"found", "in_conversation", "silent", "handed_to_owner", "declined", "opted_out"},
-    "silent": {"found", "in_conversation", "handed_to_owner", "declined", "opted_out"},
+    "contacted": {"found", "in_conversation", "pilot_ordered", "silent", "handed_to_owner", "declined", "opted_out"},
+    "silent": {"found", "in_conversation", "pilot_ordered", "handed_to_owner", "declined", "opted_out"},
     "in_conversation": {"found", "call_booked", "pilot_ordered", "silent", "handed_to_owner", "declined", "opted_out"},
     "call_booked": {"in_conversation", "pilot_ordered", "handed_to_owner", "declined", "opted_out"},
     "handed_to_owner": {"in_conversation", "call_booked", "pilot_ordered", "declined", "opted_out"},

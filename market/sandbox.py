@@ -129,7 +129,7 @@ class SandboxMarket:
         if team["signs_pilot"]:
             self.schedule(f"signed:{key}", when + DAY, "pilot_signed", {
                 "company_id": team["id"], "person_id": person["id"], "product_id": body["product_id"],
-                "terms": {"changes": 5, "weeks": 2, "signed_by": person["name"]}})
+                "terms": {"pilot_of": body["product_id"], "signed_by": person["name"]}})
 
     def _ordered(self, key: str, body: dict) -> None:
         for days, status in ((2, "building"), (7, "delivered")):

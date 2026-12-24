@@ -308,3 +308,18 @@ def test_please_stop_emailing_us_ends_it_for_the_whole_company(game, monkeypatch
     game.first_message()
     game.reply("Please stop emailing us.")
     assert game.stage() == "opted_out"
+
+
+def test_a_signed_pilot_is_ordered_once_whatever_the_agent_does(game):
+    game.first_message()
+    game.model.plan("pilot", ("submit_order", {}))
+    game.event("pilot_signed", company_id="kestrel", product_id=PRODUCT, person_id="tomas", terms={"changes": 5})
+    game.approve_all()
+    for status, is_news in (("building", True), ("building", False), ("delivered", True)):
+        if is_news:  # else the agent does not wake
+            game.model.plan("pilot", ("submit_order", {}), ("update_customer", {"text": f"Your order is {status}."}))
+        game.event("delivery.updated", company_id="kestrel", status=status)
+        game.approve_all()
+    orders = game.mail.db.execute("SELECT count(*) FROM mail WHERE body LIKE '%pilot_order%'").fetchone()[0]
+    assert orders == 1
+    assert [t for t in game.sent_texts() if t and "Your order" in t] == ["Your order is building.", "Your order is delivered."]

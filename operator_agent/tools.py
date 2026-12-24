@@ -75,11 +75,13 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
 
     def save(step: Step, body: dict, needs_owner: bool, kind: str, once: str) -> dict:
         """One item of each sort per step. A restarted step finds the one it already saved."""
-        name = f"{step.name}:{once}"
+        return save_as(f"{step.name}:{once}", step, body, needs_owner, kind, once)
+
+    def save_as(name: str, step: Step, body: dict, needs_owner: bool, kind: str, once: str) -> dict:
         item = outbox.add(name, step.subject.company_id, kind, body, needs_owner, step.now)
         result = {"status": "waiting for the owner" if item["status"] == "waiting" else "will be sent"}
         if item["body"] != body:
-            result = {"error": f"this step already has one {once}; it was not changed"}
+            result = {"error": f"there is already one {once}; it was not changed"}
         return result
 
     def send(step, body, needs_owner):
@@ -236,6 +238,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         if not terms:
             raise ValueError("there are no signed terms")
         product = step.registry.products[step.subject.product_id]
+        if step.memory.recall("work", step.subject.company_id, "order_status"):
+            raise ValueError("this pilot is already ordered; use order_status and tell the customer")
         return {"company_id": step.subject.company_id, "product_id": product["id"], "channel": product["delivery_channel"], "terms": terms}
 
     def order_status(step, args, needs_owner):
@@ -287,9 +291,14 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                                 lambda step, args: message(step, args, unasked=False)),
         "book_call": Tool("Book a call with the owner. `when` is a date and time like 2027-01-05T14:00.",
                           {"when": text, "about": text},
-                          lambda step, body, wait: save(step, body, wait, "call", "call"), "call", prepare_call),
+                          lambda step, body, wait: save_as(
+                              f"{step.subject.company_id}:{step.subject.product_id}:call:{body['when']}",
+                              step, body, wait, "call", "call"), "call", prepare_call),
         "submit_order": Tool("Order the signed pilot.", {},
-                             lambda step, body, wait: save(step, body, wait, "pilot_order", "order"),
+                             # Named after the company, not the step: a company's pilot is ordered once.
+                             lambda step, body, wait: save_as(
+                                 f"{step.subject.company_id}:{step.subject.product_id}:pilot-order",
+                                 step, body, wait, "pilot_order", "order"),
                              "pilot_order", prepare_order),
     }
 

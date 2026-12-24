@@ -177,6 +177,11 @@ class _Work:
     def delivery(self, event: dict) -> str:
         body = event["body"]
         company_id = body["company_id"]
+        last = self.memory.recall("work", company_id, "last_delivery") or {}
+        if last.get("status") == body["status"] and last["event"] != event["event_id"]:
+            return "Nothing changed for this order."
+        self.memory.remember("work", company_id, "last_delivery",
+                             {"status": body["status"], "event": event["event_id"]}, event["event_id"], self.now)
         self.memory.remember("work", company_id, "order_status", body["status"], event["event_id"], self.now)
         self._run("pilot", event["event_id"], "order_status",
                   Subject(company_id, self.memory.recall("prospect", company_id, "contact"),
