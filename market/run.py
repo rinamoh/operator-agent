@@ -42,7 +42,12 @@ class SalesWeek:
                 self.market.schedule(f"owner-looks-{day:02}-{hour:02}", START + day * DAY + hour * HOUR, "owner_looks", {})
 
     def run(self) -> None:
+        shown = None
         while (event := self.market.next_event()) and event["happened_at"] < self.end:
+            day = (event["happened_at"] - START) // DAY
+            if day != shown:
+                shown = day
+                print(self._progress(day + 1), flush=True)
             if event["kind"] == "owner_looks":
                 self._owner_looks(event)
             else:
@@ -50,6 +55,11 @@ class SalesWeek:
             self.market.delivered(event["event_id"])
             self._snapshot((self.market.now - START) // (7 * DAY))
         self._snapshot(((self.end - START) // DAY + 6) // 7)
+
+    def _progress(self, day: int) -> str:
+        answers = self.store.db.execute("SELECT count(*) FROM trace WHERE kind = 'model'").fetchone()[0]
+        return (f"Day {day} of {(self.end - START) // DAY}: {answers} model answers, "
+                f"{len(self.market.sent('email'))} emails, {len(self.market.sent('call'))} calls booked so far")
 
     def _deliver(self, event: dict) -> None:
         self.store.receive(event["event_id"], event["kind"], event["happened_at"], event["body"])
@@ -127,6 +137,9 @@ def main() -> int:
         day = (week.market.now - START) // DAY + 1
         print(f"Paused on day {day} of {args.days}: no model answered. Nothing is lost. "
               f"Run the same command later to go on.\n{problem}")
+        return 1
+    except KeyboardInterrupt:
+        print("Stopped. Nothing is lost. Run the same command to go on.")
         return 1
     result = summary(week)
     (args.folder / "summary.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
