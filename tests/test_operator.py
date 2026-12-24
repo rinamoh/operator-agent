@@ -379,3 +379,13 @@ def test_a_followup_that_was_not_written_is_planned_again(game):
         game.now += 4 * DAY
         game.event("tick")
     assert game.stage() == "silent"
+
+
+def test_a_followup_sees_the_message_before_it(game):
+    game.first_message()
+    game.now += 4 * DAY
+    game.event("tick")
+    context = json.loads(game.store.db.execute(
+        "SELECT details FROM trace WHERE kind = 'start' AND agent_id = 'outreach' ORDER BY id DESC LIMIT 1"
+    ).fetchone()[0])["context"]
+    assert "How big is your backlog?" in context

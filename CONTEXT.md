@@ -44,6 +44,7 @@ Base `prospect-facing`: may read text written by a prospect.
 
 | What enters | Source | Size limit (tokens) |
 |---|---|---|
+| `prospect_thread` | inbox and sent messages, marked as outside text | 800 |
 | `prospect_file` | prospect memory | 600 |
 | `open_commitments` | promises in own-work memory | 300 |
 | `product_entry` | product entry and what the owner changed | 800 |

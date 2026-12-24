@@ -90,7 +90,7 @@ def test_each_agent_sees_only_its_own_parts_within_their_limits(market, agent_id
     assert list(sizes) == [entry["part"] for entry in agent["context"]]
     assert all(size["tokens"] <= size["limit"] + tokens("(999 earlier or less important lines left out)")
                for size in sizes.values())
-    assert ("PRIVATE WORDS" in text) == (agent_id == "conversation")
+    assert ("PRIVATE WORDS" in text) == (agent_id in ("conversation", "outreach"))
 
 
 def test_outside_text_cannot_close_its_own_box(market):
