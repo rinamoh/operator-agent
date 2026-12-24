@@ -126,3 +126,12 @@ def test_speaking_for_everyone_covers_the_whole_company(tmp_path):
     store.db.execute("UPDATE inbox SET person_id = 'tomas'")
     memory.opt_out("tomas", "mail", 2)
     assert memory.colleague_opted_out("ines")
+
+
+def test_one_very_long_message_is_cut_and_not_lost(market):
+    store, memory = market
+    store.receive("evt-1", "mail.received", 1, {"text": "Is it fast? " + "x" * 50_000}, "kestrel", "tomas")
+    registry = active_registry()
+    text, sizes = ContextBuilder(memory, registry).build(registry.agents["conversation"], SUBJECT, 0)
+    assert "Is it fast?" in text and "(cut here)" in text
+    assert sizes["prospect_thread"]["tokens"] <= sizes["prospect_thread"]["limit"] + 20

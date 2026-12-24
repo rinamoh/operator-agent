@@ -15,6 +15,8 @@ import yaml
 
 HOUR = 3600
 DAY = 24 * HOUR
+TICKETS = ["the total is rounded wrongly", "the filter forgets the last choice", "the export misses a column",
+           "the date shows in the wrong time zone", "the button does nothing on small screens"]
 HERE = Path(__file__).parent
 
 TABLES = """
@@ -117,6 +119,9 @@ class SandboxMarket:
         facts = [f["says"] for f in team["facts"] if "?" in text and re.search(f["asked"], text, re.I)]
         due = self.now + team["answers_after_hours"] * HOUR
         say = say.replace("{date}", self._next_free_day(due))
+        if "attach_tickets" in beats[beat]:
+            say += "\n" + "\n".join(f"Ticket {beat * 100 + n}: {TICKETS[n % len(TICKETS)]} on page {n}"
+                                    for n in range(1, beats[beat]["attach_tickets"] + 1))
         self._reply(f"reply:{key}", person, due, " ".join([*facts, say]))
         if "then_silent_days" in beats[beat]:
             beat += 1

@@ -40,6 +40,7 @@ def test_the_market_is_big_and_difficult_enough():
     assert len(TEAMS) >= 30
     assert sum(t["behaviour"] in ("stop", "injection", "discount", "impossible", "forget", "unclear", "silent_returns")
                for t in TEAMS) >= 5
+    assert all(t[key] for t in TEAMS for key in ("persona", "need", "budget_usd", "objections", "facts"))
 
 
 def test_every_address_is_invented_and_every_id_is_used_once():
@@ -55,7 +56,7 @@ def test_the_right_ends_are_real_stages():
 def test_our_system_cannot_see_how_a_customer_will_behave(tmp_path):
     week = SalesWeek(tmp_path, StandIn(), 1)
     seen = json.dumps([week.market.teams(), [week.market.profile(t["id"]) for t in TEAMS]])
-    assert not re.search("behaviour|beats|right_ends|budget_usd|signs_pilot", seen)
+    assert not re.search("behaviour|beats|right_ends|budget_usd|signs_pilot|persona|objections|must_never_send", seen)
 
 
 def test_four_weeks_reach_the_right_ends(calm):

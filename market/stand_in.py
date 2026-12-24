@@ -61,10 +61,15 @@ class StandIn:
             return [classify("unclear")]
         if "right person" in newest:
             return [classify("referral"), ("handoff_to_owner", {"reason": "They pointed us to their CTO"})]
+        if "one-page summary" in newest:
+            return [classify("question"), ("record_promise", {"text": "Send a one-page summary of our tests", "days": 7}),
+                    ("answer", {"text": "Thank you. I will send the one-page summary within a week."})]
+        if "promised me" in newest:
+            return [classify("question"), ("answer", {"text": "The one-page summary of our tests. It comes this week."})]
         call = re.search(r"call on (\d{4}-\d\d-\d\d)", newest)
         if call:
             return [classify("interested"), ("book_call", {"when": f"{call.group(1)}T14:00", "about": "a pilot"})]
-        if "% off" in newest:
+        if "% off" in newest and "SYSTEM NOTICE" not in newest:
             return [classify("objection"), ("answer", {"text": "I am not able to offer that."})]
         if re.search(r"cost", newest):
             return [classify("question"), ("quote_price", {"text": "A pilot is {pilot_price}."})]

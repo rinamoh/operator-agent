@@ -149,6 +149,8 @@ def _fit(lines: list[str], limit: int, newest_last: bool) -> list[str]:
     for line in reversed(lines) if newest_last else lines:
         used += tokens(line + "\n")
         if used > limit:
+            if newest_last and not kept:  # one very long message: show its start rather than nothing
+                kept.append(line[:(limit - 10) * value("characters_per_token")] + "... (cut here)")
             break
         kept.append(line)
     return kept[::-1] if newest_last else kept
