@@ -1,0 +1,18 @@
+[project]
+name = "operator-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["PyYAML>=6.0", "jsonschema>=4.18", "httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["operator_agent", "market"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
