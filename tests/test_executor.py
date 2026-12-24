@@ -126,3 +126,12 @@ def test_a_wrongly_used_tool_does_not_end_the_step(make):
     build, _, store, _ = make
     assert run(build(ScriptedModel([("answer", {"wrong": 1})]))) == "done"
     assert "KeyError" in actions(store)[0]["result"]["error"]
+
+
+def test_a_call_without_its_parameters_is_told_which_are_missing(make):
+    build, done, store, _ = make
+    executor = build(ScriptedModel([("answer", {})]))
+    executor.tools["answer"].parameters["text"] = {"type": "string"}
+    run(executor)
+    assert done == []
+    assert actions(store)[-1]["result"]["missing_parameters"] == ["text"]

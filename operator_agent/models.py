@@ -39,8 +39,8 @@ CHOICES = {
 log = logging.getLogger(__name__)
 
 ANSWER_FORMAT = """Answer with one JSON object and nothing else:
-{"reason": "one short sentence", "actions": [{"tool": "name", "args": {}}]}
-An empty list of actions means you are finished. Your tools:
+{"reason": "one short sentence", "actions": [{"tool": "tool_name", "args": {"parameter": "value"}}]}
+Fill in every parameter a tool lists. You can put several actions in one answer. An empty list of actions means you are finished. Your tools:
 """
 
 

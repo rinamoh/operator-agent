@@ -159,7 +159,8 @@ class Executor:
         except NotAllowed as problem:
             result = {"refused": str(problem)}
         except (KeyError, TypeError, ValueError) as problem:  # the model used the tool wrongly
-            result = {"error": f"{type(problem).__name__}: {problem}"}
+            missing = [name for name in tool.parameters if name not in args]
+            result = {"error": f"{type(problem).__name__}: {problem}", "missing_parameters": missing}
         self.trace(step, "action", {"tool": name, "args": args, "level": level, "reasons": reasons,
                                     "tell_owner": level == "act_and_tell", "result": result})
         return result
