@@ -106,6 +106,12 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         product_id = args["product_id"]
         if product_id not in step.registry.sellable_products():
             raise ValueError(f"{product_id} is not for sale now")
+        if args["agent"] == "research" and not teams_to_look_at(step.store, step.memory, directory, product_id, ""):
+            raise ValueError("no teams are left to look at for this product")
+        same = [e for e in step.store.open_events() if e["kind"] == "task" and "company_id" not in e["body"]
+                and (e["body"]["agent"], e["body"]["product_id"]) == (args["agent"], product_id)]
+        if same:
+            raise ValueError("this work is already given; it starts when you finish")
         teams = min(int(args["teams"]), value("teams_per_task"))
         step.store.receive(f"{step.name}:task-{step.call_number}", "task", step.now,
                            {"agent": args["agent"], "product_id": product_id, "teams": teams})

@@ -349,3 +349,11 @@ def test_a_price_that_waits_is_not_also_handed_over(game):
     game.reply("What does it cost?", ("quote_price", {"text": "It is {price}."}),
                ("handoff_to_owner", {"reason": "They asked for a price"}))
     assert game.stage() == "in_conversation" and len(game.items("waiting")) == 1
+
+
+def test_the_same_work_is_given_once(game):
+    work = ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1})
+    game.model.plan("lead", work, work, work)
+    game.event("tick")
+    tasks = game.store.db.execute("SELECT count(*) FROM inbox WHERE kind = 'task'").fetchone()[0]
+    assert tasks == 1
