@@ -114,6 +114,7 @@ class ContextBuilder:
     def product_entry(self, subject: Subject, now: int) -> list[str]:
         product = self.registry.products[subject.product_id]
         return [f"{product['name']}: {product['summary']}",
+                *(f"Price terms: {x}" for x in product.get("price_terms", [])),
                 *(f"We have not shown: {x}" for x in product["not_shown"]),
                 *(f"{{claim:{e['id']}}} = {e['claim']} {e['limit']}" for e in product["evidence"]),
                 *(f"If they ask \"{o['objection']}\" use {', '.join(o['evidence'])}" for o in product["objections"])]

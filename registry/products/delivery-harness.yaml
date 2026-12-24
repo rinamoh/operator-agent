@@ -1,15 +1,23 @@
 schema_version: 1
 id: delivery-harness
-version: 0.1.0
-status: draft
+version: 0.2.0
+status: active
 name: Delivery harness
 summary: Turns a small, clearly described software order into a tested and released app.
 who_for:
 - Small software teams with a backlog of small, clearly described work
 not_shown:
 - Changes to an existing codebase. The evidence covers new small apps built from an order.
-price: null
-pilot: null
+price:
+  amount: 500
+  currency: USD
+  unit: accepted change
+pilot:
+  amount: 2400
+  currency: USD
+  covers: 5 accepted changes in 2 weeks
+price_terms:
+- 10% off a pilot that is paid up front. The owner approves each one.
 quote_valid_days: 7
 delivery_channel: factory_contract_v1
 live_commit: 72fbe973
@@ -67,3 +75,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: The owner chose the prices and opened the product for sale

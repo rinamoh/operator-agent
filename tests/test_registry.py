@@ -41,19 +41,13 @@ def test_a_broken_product_is_refused_and_the_rest_still_load(root):
 
 
 def test_a_product_without_a_price_cannot_be_active(root):
-    change(root / "products/delivery-harness.yaml", lambda e: e.update(status="active"))
+    change(root / "products/delivery-harness.yaml", lambda e: e.update(price=None, pilot=None))
     problem = only_problem(load_registry(root), "products/delivery-harness.yaml")
     assert "needs a price" in problem and "needs a pilot" in problem
 
 
 def test_only_active_products_are_sellable(root):
-    def activate(entry):
-        entry.update(
-            status="active",
-            price={"amount": 1, "currency": "USD", "unit": "test"},
-            pilot={"amount": 1, "currency": "USD", "covers": "test"},
-        )
-    change(root / "products/delivery-harness.yaml", activate)
+    change(root / "products/spec-and-mold-review.yaml", lambda e: e.update(status="draft"))
     assert set(load_registry(root).sellable_products()) == {"delivery-harness"}
 
 

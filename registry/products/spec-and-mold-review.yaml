@@ -1,15 +1,21 @@
 schema_version: 1
 id: spec-and-mold-review
-version: 0.1.0
-status: draft
+version: 0.2.0
+status: active
 name: Spec and mold review
 summary: Turns a team's request into a reviewed specification document.
 who_for:
 - Small software teams whose requests are not yet clear enough to build from
 not_shown:
 - A review sold on its own. The evidence comes from specifications written inside a full harness order.
-price: null
-pilot: null
+price:
+  amount: 600
+  currency: USD
+  unit: review
+pilot:
+  amount: 300
+  currency: USD
+  covers: one review
 quote_valid_days: 7
 delivery_channel: document
 live_commit: 72fbe973
@@ -30,3 +36,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: The owner chose the prices and opened the product for sale

@@ -240,6 +240,13 @@
         }
       },
       "minItems": 1
+    },
+    "price_terms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

@@ -8,9 +8,10 @@ TEST_PILOT = {"amount": 222, "currency": "USD", "covers": "test pilot"}
 
 
 def active_registry():
-    """The real registry with one product switched on. The prices are for tests only."""
+    """The real registry with one product for sale. Its version and prices are for tests only."""
     registry = load_registry()
-    registry.products[PRODUCT].update(status="active", price=TEST_PRICE, pilot=TEST_PILOT)
+    registry.products[PRODUCT].update(version="0.1.0", price=TEST_PRICE, pilot=TEST_PILOT)
+    registry.products["spec-and-mold-review"]["status"] = "draft"
     return registry
 
 

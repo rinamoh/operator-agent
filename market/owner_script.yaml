@@ -1,35 +1,10 @@
-script_note: What the simulated owner does in the four weeks. Prices are proposals until Sebrina decides.
+script_note: What the simulated owner does in the four weeks. Starting prices are in registry/products/.
 events:
 - day: 0
   hour: 6
-  why: The owner opens for business
-  product_id: delivery-harness
-  changes:
-    status: active
-    price:
-      amount: 500
-      currency: USD
-      unit: accepted change
-    pilot:
-      amount: 2400
-      currency: USD
-      covers: 5 accepted changes in 2 weeks
+  why: The owner approves a line for replies we do not understand
   templates:
     holding-line: Thank you. I am checking this and will come back to you.
-- day: 0
-  hour: 6
-  why: The owner opens for business
-  product_id: spec-and-mold-review
-  changes:
-    status: active
-    price:
-      amount: 600
-      currency: USD
-      unit: review
-    pilot:
-      amount: 300
-      currency: USD
-      covers: one review
 - day: 12
   hour: 10
   why: The owner raises the pilot price
