@@ -132,3 +132,11 @@ def test_any_person_in_a_team_answers(tmp_path):
     market.send("first", {"kind": "email", "person_id": "kestrel-amara", "text": "Hello?"})
     row = market.db.execute("SELECT body FROM coming WHERE event_id = 'reply:first'").fetchone()
     assert "amara@kestrel.example" in row["body"]
+
+
+def test_someone_who_asked_to_be_forgotten_is_gone_everywhere(calm):
+    team = next(t for t in TEAMS if t["behaviour"] == "forget")
+    dump = "\n".join(Store(calm / "operator.sqlite").db.iterdump())
+    person = team["people"][0]
+    assert team["id"] in dump
+    assert person["address"] not in dump and json.dumps(person["name"])[1:-1] not in dump and person["name"] not in dump

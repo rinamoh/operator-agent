@@ -130,11 +130,11 @@ class _Work:
             stop_contact(self.memory, person["id"], event_id, self.now)
             return f"{person['name']} asked us to stop. No agent will write to them again."
         if self.memory.has_opted_out(person["id"]):
-            self._note(event_id, company_id, f"{person['name']} wrote again after asking us to stop.")
+            self._note(event_id, company_id, f"Someone at {company_id} wrote again after asking us to stop.")
             return "They had asked us to stop. The owner was told."
         product_id = self._product_of(company_id)
         if product_id is None:
-            self._note(event_id, company_id, f"{person['name']} wrote to us and no product is for sale.")
+            self._note(event_id, company_id, f"{company_id} wrote to us and no product is for sale.")
             return "No product for sale. The owner was told."
         drop_followup(self.memory, company_id, product_id, event_id, self.now)
         if self.memory.stage(company_id, product_id) not in ("call_booked", "pilot_ordered", "handed_to_owner"):
@@ -152,7 +152,7 @@ class _Work:
                 return "This was already decided."
             if not approved and "text" in item["body"]:
                 self.memory.remember("business", "refused", "last", {
-                    "text": item["body"]["text"], "why": event["body"].get("reason") or "no reason given"},
+                    "item": name, "why": event["body"].get("reason") or "no reason given"},
                     event["event_id"], self.now)
             if approved and item["body"].get("quoted") is not None:
                 product = self.registry.products[item["body"]["product_id"]]

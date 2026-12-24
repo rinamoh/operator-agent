@@ -140,7 +140,12 @@ class Memory:
 
     def forget(self, person_id: str, at: int) -> None:
         """Remove what we know about a person. A stop request stays, as a code that hides the address."""
+        person = self.store.person(person_id)
         with self.store.together() as db:
+            for word in (person["name"], person["address"]):  # also where an agent looked at many teams at once
+                for table, column in (("memory", "value"), ("trace", "details")):
+                    db.execute(f"UPDATE {table} SET {column} = replace({column}, ?, ?)",
+                               (json.dumps(word)[1:-1], FORGOTTEN))
             db.execute(
                 "UPDATE memory SET value = NULL, forgotten_at = ? WHERE subject = ? AND forgotten_at IS NULL",
                 (at, person_id),
