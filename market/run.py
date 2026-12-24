@@ -67,6 +67,7 @@ class SalesWeek:
         self.store.finish_event(event["event_id"])
 
     def _owner_looks(self, event: dict) -> None:
+        self._answer_questions(event)
         products = current_registry(self.operator.registry, Memory(self.store)).products
         rows = self.store.db.execute(
             "SELECT step_name FROM outbox WHERE status = 'waiting' ORDER BY created_at, step_name").fetchall()
@@ -75,6 +76,13 @@ class SalesWeek:
             decision = {"item": item["step_name"], "approved": approves(item, products.get(item["body"].get("product_id")))}
             self._deliver({"event_id": f"decision:{item['step_name']}", "kind": "approval.decided",
                            "happened_at": event["happened_at"], "body": decision})
+
+    def _answer_questions(self, event: dict) -> None:
+        questions = Memory(self.store).about("work", "questions")
+        answers = {name: SCRIPT["decisions"]["answer_to_questions"] for name, q in questions.items() if not q["answer"]}
+        if answers:
+            self._deliver({"event_id": f"answers:{event['event_id']}", "kind": "owner.changed",
+                           "happened_at": event["happened_at"], "body": {"answers": answers}})
 
     def _item(self, name: str) -> dict:
         row = self.store.db.execute("SELECT * FROM outbox WHERE step_name = ?", (name,)).fetchone()

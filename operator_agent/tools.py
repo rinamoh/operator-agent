@@ -107,7 +107,10 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return {"saved": True}
 
     def ask_owner(step, args, needs_owner):
-        step.memory.remember("work", "questions", step.name, args["question"], step.name, step.now)
+        if any(not q["answer"] for q in step.memory.about("work", "questions").values()):
+            raise ValueError("the owner has not answered your last question yet; go on with other work")
+        step.memory.remember("work", "questions", step.name, {"question": args["question"], "answer": None},
+                             step.name, step.now)
         return {"status": "waiting for the owner"}
 
     # Research

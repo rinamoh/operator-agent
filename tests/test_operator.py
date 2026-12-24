@@ -211,3 +211,25 @@ def test_mail_waits_while_the_service_is_down(game):
 ])
 def test_stop_words(text, stop):
     assert bool(STOP_WORDS.search(text)) is stop
+
+
+def test_the_lead_sees_the_days_and_the_work_that_is_left(game):
+    game.event("tick")
+    game.now += DAY
+    game.event("tick")
+    seen = json.loads(game.store.db.execute(
+        "SELECT details FROM trace WHERE kind = 'start' ORDER BY id DESC LIMIT 1").fetchone()[0])["context"]
+    assert "Today is day 2 of 28" in seen and "Teams nobody has looked at: 1" in seen
+    assert '"target": 6' in seen
+
+
+def test_the_owner_is_asked_one_question_at_a_time(game):
+    game.model.plan("lead", ("ask_owner", {"question": "Which week?"}), ("ask_owner", {"question": "Which week?"}))
+    game.event("tick")
+    questions = game.memory.about("work", "questions")
+    assert len(questions) == 1
+    game.event("owner.changed", answers={next(iter(questions)): "The second."})
+    game.now += DAY
+    game.model.plan("lead", ("ask_owner", {"question": "Which month?"}))
+    game.event("tick")
+    assert [q["answer"] for q in game.memory.about("work", "questions").values()] == ["The second.", None]

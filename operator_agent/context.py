@@ -57,12 +57,23 @@ class ContextBuilder:
                 *(f"For sale: {p['id']} ({p['name']})" for p in self.registry.sellable_products().values())]
 
     def pipeline_counts(self, subject: Subject, now: int) -> list[str]:
-        return [f"{stage}: {count}" for stage, count in self.memory.stage_counts().items()]
+        lines = [f"{stage}: {count}" for stage, count in self.memory.stage_counts().items()]
+        started = self.store.db.execute("SELECT min(happened_at) FROM inbox").fetchone()[0]
+        if started is not None:
+            weeks = self.registry.owner["goal"]["simulated_weeks"]
+            lines.insert(0, f"Today is day {(now - started) // DAY + 1} of {weeks * 7}")
+        unseen = self.memory.recall("work", "market", "teams_not_looked_at")
+        if unseen is not None:
+            lines.append(f"Teams nobody has looked at: {unseen}")
+        return [*lines, f"One task can cover at most {value('teams_per_task')} teams"]
 
     def open_approvals(self, subject: Subject, now: int) -> list[str]:
         rows = self.store.db.execute(
             "SELECT step_name, kind FROM outbox WHERE status IN ('waiting', 'asked_owner') ORDER BY created_at")
-        return [f"{row['step_name']} ({row['kind']})" for row in rows]
+        questions = self.memory.about("work", "questions").values()
+        return [*(f"{row['step_name']} ({row['kind']})" for row in rows),
+                *(f"You asked: {q['question']} " + (f"The owner answered: {q['answer']}" if q["answer"] else "No answer yet.")
+                  for q in questions)]
 
     def last_forecast(self, subject: Subject, now: int) -> list[str]:
         forecast = self.memory.recall("work", "lead", "forecast")

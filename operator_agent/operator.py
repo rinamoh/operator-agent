@@ -74,6 +74,7 @@ class _Work:
     def tick(self, event: dict) -> str:
         """The heartbeat. The lead wakes only once a day, or when a company has moved."""
         self._due_followups()
+        self._count_market(event["event_id"])
         counts = self.memory.stage_counts()
         last = self.memory.recall("work", "lead", "last_look")
         if last and last["counts"] == counts and self.now - last["at"] < DAY:
@@ -82,6 +83,15 @@ class _Work:
         self.memory.remember("work", "lead", "last_look", {"counts": counts, "at": self.now},
                              event["event_id"], self.now)
         return "The lead looked at the pipeline."
+
+    def _count_market(self, source: str) -> None:
+        """So the lead knows how much work is left."""
+        known = {row["company_id"] for row in self.store.db.execute("SELECT company_id FROM pipeline")}
+        for shown in self.memory.about("work", "shown_to_research").values():
+            known |= set(shown)
+        count = sum(team["id"] not in known for team in self.op.directory.teams())
+        if count != self.memory.recall("work", "market", "teams_not_looked_at"):
+            self.memory.remember("work", "market", "teams_not_looked_at", count, source, self.now)
 
     def mail(self, event: dict) -> str:
         body, event_id = event["body"], event["event_id"]
@@ -140,6 +150,9 @@ class _Work:
             self.memory.remember("business", "limits", name, limit, source, self.now)
         if "rule" in body:
             self.memory.remember("business", "owner_rules", source, body["rule"], source, self.now)
+        for question_id, answer in body.get("answers", {}).items():
+            question = self.memory.recall("work", "questions", question_id)
+            self.memory.remember("work", "questions", question_id, {**question, "answer": answer}, source, self.now)
         for template, text in body.get("templates", {}).items():
             self.memory.remember("business", "templates", template, text, source, self.now)
         self.__init__(self.op, self.store, self.now)  # everything after this uses the new values

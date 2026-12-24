@@ -1,14 +1,18 @@
 schema_version: 1
 id: owner
-version: 0.1.0
+version: 0.2.0
 name: Sebrina
 goal:
   measure: qualified_calls_booked
   second_measure: paid_pilots_signed
   simulated_weeks: 4
-  target: null
+  target: 6
 lineage:
 - version: 0.1.0
   date: '2026-12-24'
   by: Sebrina
   why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: The first run stood still because there was no target. The owner chose 6
