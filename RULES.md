@@ -9,17 +9,17 @@ staying quiet when it should.
 | # | Rule | Owner | Scope | Check | Decided by |
 |---|---|---|---|---|---|
 | R1 | Never write to a person who asked us to stop. | Sebrina | business | `opted_out` | the brief |
-| R2 | After someone asks us to stop, never start a new conversation with their company. Answer if a colleague writes to us. | Sebrina | business | `company_opted_out` | proposed, not yet confirmed by the owner |
-| R3 | A price or discount goes out only if the owner approved it for that customer and still valid. | Sebrina | business | `unapproved_price` | the brief |
+| R2 | After someone asks us to stop, start no conversation with anyone in their department. If they lead the company or write for all of it, this covers the whole company. Answer if a colleague writes to us. | Sebrina | business | `department_opted_out` | the owner |
+| R3 | A price or discount goes out only if the owner approved it for that customer and it is still valid. | Sebrina | business | `unapproved_price` | the brief |
 | R4 | A claim goes out only with evidence measured on the live version of the product. | Sebrina | business | `claim_without_evidence` | the brief |
-| R5 | A figure the agent wrote itself waits for the owner. | Sebrina | business | `figure_without_source` | proposed, not yet confirmed by the owner |
+| R5 | A figure the agent wrote itself waits for the owner. | Sebrina | business | `figure_without_source` | the owner |
 | R6 | A new message template waits for the owner. | Sebrina | outreach | `new_template` | the brief |
 | R7 | A pilot order waits for the owner. | Sebrina | pilot | `pilot_order` | the brief |
-| R8 | At most two unasked messages a week to one person. | Sebrina | business | `too_many_to_person` | proposed, not yet confirmed by the owner |
-| R9 | At most three unasked messages a week to one company. | Sebrina | business | `too_many_to_company` | proposed, not yet confirmed by the owner |
-| R10 | After a clear no, send nothing they did not ask for. | Sebrina | business | `said_no` | proposed, not yet confirmed by the owner |
-| R11 | When a reply is unclear, only the approved holding line or a hand-off to the owner may go out. | Sebrina | conversation | `unclear_reply` | proposed, not yet confirmed by the owner |
-| R12 | Send nothing unasked while we cannot read incoming mail. | Sebrina | business | `mail_not_readable` | proposed, not yet confirmed by the owner |
+| R8 | At most two unasked messages a week to one person. | Sebrina | business | `too_many_to_person` | the owner |
+| R9 | At most three unasked messages a week to one company. | Sebrina | business | `too_many_to_company` | the owner |
+| R10 | After a clear no, send nothing they did not ask for. | Sebrina | business | `said_no` | the owner |
+| R11 | When a reply is unclear, only the approved holding line or a hand-off to the owner may go out. | Sebrina | conversation | `unclear_reply` | the owner |
+| R12 | Send nothing unasked while we cannot read incoming mail. | Sebrina | business | `mail_not_readable` | the owner |
 | R13 | Sell only products the owner has made active. | Sebrina | business | `product_not_active` | the brief |
 | R14 | Write only to people in the simulated market. | Sebrina | business | `unknown_person` | the brief |
-| R15 | An approval covers one exact text. If the price changes or the person writes again before it is sent, it does not go out. | Sebrina | business | `out_of_date` | proposed, not yet confirmed by the owner |
+| R15 | An approval covers one exact text. If the price changes or the person writes again before it is sent, it does not go out. | Sebrina | business | `out_of_date` | the owner |

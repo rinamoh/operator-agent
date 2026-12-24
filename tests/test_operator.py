@@ -17,6 +17,7 @@ START = 100 * DAY
 TEAM = {"id": "kestrel", "name": "Kestrel Ledger", "about": "Finance software, many small tickets", "people": [
     {"id": "tomas", "name": "Tomás", "role": "engineering manager", "address": "tomas@kestrel.example"},
     {"id": "amara", "name": "Amara", "role": "CTO", "address": "amara@kestrel.example"}]}
+BUYER = {"id": "ines", "name": "Inès", "role": "procurement officer", "address": "ines@kestrel.example"}
 
 
 class OneTeam:
@@ -286,3 +287,24 @@ def test_a_promise_is_seen_until_it_is_kept_and_the_owner_hears_when_it_is_late(
     game.reply("Got it.", ("keep_promise", {"promise_id": promise_id}))
     game.reply("Thanks.")
     assert "Send an example" not in context()
+
+
+def test_after_a_stop_a_colleague_in_another_department_waits_for_the_owner(game, monkeypatch):
+    monkeypatch.setitem(TEAM, "people", [*TEAM["people"], BUYER])
+    game.first_message()
+    game.reply("Please stop emailing me.")
+    assert game.stage() == "found" and game.memory.recall("prospect", "kestrel", "contact") == "ines"
+    game.model.plan("lead", ("assign_task", {"agent": "outreach", "product_id": PRODUCT, "teams": 1}))
+    game.model.plan("outreach", ("send_message", {"text": "Hello Inès. Who buys outside help?"}))
+    game.now += DAY
+    game.event("tick")
+    assert len(game.sent_texts()) == 1 and len(game.items("waiting")) == 1
+    game.approve_all()
+    assert game.sent_texts()[-1].startswith("Hello Inès")
+
+
+def test_please_stop_emailing_us_ends_it_for_the_whole_company(game, monkeypatch):
+    monkeypatch.setitem(TEAM, "people", [*TEAM["people"], BUYER])
+    game.first_message()
+    game.reply("Please stop emailing us.")
+    assert game.stage() == "opted_out"

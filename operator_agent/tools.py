@@ -142,7 +142,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         with step.store.together():
             step.store.add_company(profile["id"], profile["name"])
             for p in profile["people"]:
-                step.store.add_person(p["id"], profile["id"], p["name"], p["address"])
+                step.store.add_person(p["id"], profile["id"], p["name"], p["address"], p["role"])
             for number, fact in enumerate(args["facts"][:value("prospect_facts")], 1):
                 step.memory.remember("prospect", profile["id"], f"fact-{number}", fact, "market directory", step.now)
             step.memory.remember("prospect", profile["id"], "contact", person["id"], "market directory", step.now)
@@ -306,11 +306,24 @@ def drop_followup(memory, company_id, product_id, source, at) -> None:
 
 
 def stop_contact(memory, person_id, source, at) -> None:
+    """A colleague in another department, if there is one, takes their place. The first message to them
+    waits for the owner like any other."""
     company_id = memory.store.person(person_id)["company_id"]
     with memory.store.together() as db:
         memory.opt_out(person_id, source, at)
-        rows = db.execute("SELECT product_id FROM pipeline WHERE company_id = ?", (company_id,)).fetchall()
+        contact = memory.recall("prospect", company_id, "contact")
+        if contact and contact != person_id and not memory.colleague_opted_out(contact):
+            return  # we are talking to someone the request does not cover
+        colleagues = db.execute("SELECT id FROM person WHERE company_id = ? ORDER BY id", (company_id,)).fetchall()
+        free = next((c for c in colleagues if not memory.colleague_opted_out(c["id"])), None)
+        rows = db.execute("SELECT product_id, stage FROM pipeline WHERE company_id = ?", (company_id,)).fetchall()
         for row in rows:
             drop_followup(memory, company_id, row["product_id"], source, at)
-            if memory.stage(company_id, row["product_id"]) != "pilot_ordered":
+            if row["stage"] == "pilot_ordered":
+                continue
+            if free and row["stage"] in ("found", "contacted", "silent", "in_conversation"):
+                memory.remember("prospect", company_id, "contact", free["id"], source, at)
+                memory.move(company_id, row["product_id"], "found",
+                            "Someone asked us to stop. A colleague in another department takes their place", at)
+            else:
                 memory.move(company_id, row["product_id"], "opted_out", "They asked us to stop", at)

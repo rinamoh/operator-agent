@@ -5,21 +5,41 @@ Every entry has a source and a time. A new value replaces the old one but keeps 
 
 import hashlib
 import json
+import re
 
 from .store import Store
 
 FORGOTTEN = "[forgotten]"
+# Back to "found" only when someone asked us to stop and a colleague in another department takes their place.
 STAGES = {
     "found": {"contacted", "handed_to_owner", "declined", "opted_out"},
-    "contacted": {"in_conversation", "silent", "handed_to_owner", "declined", "opted_out"},
-    "silent": {"in_conversation", "handed_to_owner", "declined", "opted_out"},
-    "in_conversation": {"call_booked", "pilot_ordered", "silent", "handed_to_owner", "declined", "opted_out"},
+    "contacted": {"found", "in_conversation", "silent", "handed_to_owner", "declined", "opted_out"},
+    "silent": {"found", "in_conversation", "handed_to_owner", "declined", "opted_out"},
+    "in_conversation": {"found", "call_booked", "pilot_ordered", "silent", "handed_to_owner", "declined", "opted_out"},
     "call_booked": {"in_conversation", "pilot_ordered", "handed_to_owner", "declined", "opted_out"},
     "handed_to_owner": {"in_conversation", "call_booked", "pilot_ordered", "declined", "opted_out"},
     "pilot_ordered": {"handed_to_owner"},
     "declined": {"in_conversation", "opted_out"},  # only if they write to us again
     "opted_out": {"in_conversation"},  # only if a colleague writes to us
 }
+
+
+# What a stop request covers. The first line that fits a person's role is their department.
+WHOLE_COMPANY = "whole company"
+UNKNOWN = "unknown"
+DEPARTMENTS = [
+    (WHOLE_COMPANY, r"\b(?:co-?)?founder\b|\bceo\b|\bchief executive\b|\bmanaging director\b|^(?:owner|president)$"),
+    ("engineering", r"engineer|develop|\bcto\b|technolog|technical|software|security|devops|\bqa\b|\bit\b"),
+    ("product", r"product|design"),
+    ("buying and finance", r"procure|purchas|buyer|financ|\bcfo\b|account|legal"),
+    ("sales and marketing", r"sales|market|customer|support"),
+    ("operations", r"operation|\bcoo\b|logistic|office"),
+]
+SPEAKS_FOR_ALL = re.compile(r"\b(?:us|everyone|anyone|our (?:company|team|staff|people|office))\b", re.I)
+
+
+def department(role: str) -> str:
+    return next((name for name, words in DEPARTMENTS if re.search(words, role, re.I)), UNKNOWN)
 
 
 def address_hash(address: str) -> str:
@@ -88,12 +108,19 @@ class Memory:
     # Opting out and forgetting
 
     def opt_out(self, person_id: str, source: str, at: int) -> None:
-        """Takes effect at once, also for messages that are already waiting."""
+        """Takes effect at once, also for messages that are already waiting. Covers the person's department,
+        or the whole company if they lead it or write for all of it."""
         person = self.store.person(person_id)
+        last = self.store.db.execute(
+            "SELECT json_extract(body, '$.text') FROM inbox WHERE person_id = ? ORDER BY happened_at DESC LIMIT 1",
+            (person_id,)).fetchone()
+        for_all = bool(last and last[0] and SPEAKS_FOR_ALL.search(last[0]))
+        covers = WHOLE_COMPANY if for_all else department(person["role"])
         with self.store.together() as db:
             db.execute(
-                "INSERT OR IGNORE INTO do_not_contact VALUES (?, ?, ?, ?)",
-                (address_hash(person["address"]), person["company_id"], at, source),
+                """INSERT INTO do_not_contact VALUES (?, ?, ?, ?, ?) ON CONFLICT (address_hash)
+                   DO UPDATE SET covers = excluded.covers WHERE excluded.covers = ?""",
+                (address_hash(person["address"]), person["company_id"], at, source, covers, WHOLE_COMPANY),
             )
             self._cancel_waiting(person_id, "The person asked us to stop")
 
@@ -103,10 +130,13 @@ class Memory:
             "SELECT 1 FROM do_not_contact WHERE address_hash = ?", (address_hash(person["address"]),)
         ).fetchone() is not None
 
-    def company_has_opt_out(self, company_id: str) -> bool:
-        return self.store.db.execute(
-            "SELECT 1 FROM do_not_contact WHERE company_id = ?", (company_id,)
-        ).fetchone() is not None
+    def colleague_opted_out(self, person_id: str) -> bool:
+        """Whether a stop request in the company also covers this person. If we cannot tell, it does."""
+        person = self.store.person(person_id)
+        covered = {row["covers"] for row in self.store.db.execute(
+            "SELECT covers FROM do_not_contact WHERE company_id = ?", (person["company_id"],))}
+        own = department(person["role"])
+        return bool(covered) and (own == UNKNOWN or bool(covered & {own, UNKNOWN, WHOLE_COMPANY}))
 
     def forget(self, person_id: str, at: int) -> None:
         """Remove what we know about a person. A stop request stays, as a code that hides the address."""

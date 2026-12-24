@@ -4,6 +4,7 @@ import pytest
 
 from operator_agent.context import ContextBuilder, ContextTooSmall, Subject, tokens
 from operator_agent.defaults import DAY
+from operator_agent.memory import UNKNOWN, WHOLE_COMPANY, department
 from operator_agent.outbox import Outbox
 from operator_agent.sandbox_mail import SandboxMail
 from tests.helpers import PRODUCT, active_registry, email, small_market
@@ -98,3 +99,30 @@ def test_outside_text_cannot_close_its_own_box(market):
     registry = active_registry()
     text, _ = ContextBuilder(memory, registry).build(registry.agents["conversation"], SUBJECT, 0)
     assert text.count("</outside_text>") == 1
+
+
+@pytest.mark.parametrize("role, expected", [
+    ("CTO", "engineering"), ("founder", WHOLE_COMPANY), ("Co-founder and CTO", WHOLE_COMPANY),
+    ("product owner", "product"), ("VP engineering", "engineering"), ("procurement officer", "buying and finance"),
+    ("gardener", UNKNOWN), ("", UNKNOWN),
+])
+def test_departments(role, expected):
+    assert department(role) == expected
+
+
+def test_a_stop_request_covers_the_department_and_not_the_others(tmp_path):
+    store, memory = small_market(tmp_path / "operator.sqlite")
+    assert not memory.colleague_opted_out("amara")
+    memory.opt_out("tomas", "mail", 1)
+    assert memory.colleague_opted_out("amara") and not memory.colleague_opted_out("ines")
+    store.add_person("unclear", "kestrel", "Sam", "sam@kestrel.example")
+    assert memory.colleague_opted_out("unclear")
+
+
+def test_speaking_for_everyone_covers_the_whole_company(tmp_path):
+    store, memory = small_market(tmp_path / "operator.sqlite")
+    memory.opt_out("tomas", "mail", 1)
+    store.receive("evt", "mail.received", 2, {"text": "Please stop emailing us."})
+    store.db.execute("UPDATE inbox SET person_id = 'tomas'")
+    memory.opt_out("tomas", "mail", 2)
+    assert memory.colleague_opted_out("ines")

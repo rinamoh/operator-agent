@@ -21,13 +21,15 @@ CREATE TABLE IF NOT EXISTS person (
     id TEXT PRIMARY KEY,
     company_id TEXT NOT NULL REFERENCES company(id),
     name TEXT NOT NULL,
-    address TEXT NOT NULL UNIQUE
+    address TEXT NOT NULL UNIQUE,
+    role TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS do_not_contact (
     address_hash TEXT PRIMARY KEY,
     company_id TEXT NOT NULL REFERENCES company(id),
     at INTEGER NOT NULL,
-    source TEXT NOT NULL
+    source TEXT NOT NULL,
+    covers TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS memory (
     id INTEGER PRIMARY KEY,
@@ -164,10 +166,10 @@ class Store:
     def add_company(self, company_id: str, name: str) -> None:
         self.db.execute("INSERT OR IGNORE INTO company (id, name) VALUES (?, ?)", (company_id, name))
 
-    def add_person(self, person_id: str, company_id: str, name: str, address: str) -> None:
+    def add_person(self, person_id: str, company_id: str, name: str, address: str, role: str = "") -> None:
         self.db.execute(
-            "INSERT OR IGNORE INTO person VALUES (?, ?, ?, ?)",
-            (person_id, company_id, name, address.strip().lower()),
+            "INSERT OR IGNORE INTO person VALUES (?, ?, ?, ?, ?)",
+            (person_id, company_id, name, address.strip().lower(), role),
         )
 
     def person(self, person_id: str) -> dict | None:

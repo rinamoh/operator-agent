@@ -16,7 +16,7 @@ cannot choose its own level. The strictest answer wins, from the tool's level or
 | Never | Stopped by |
 |---|---|
 | Write to someone who asked us to stop | R1 |
-| Start a conversation with a company where someone asked us to stop | R2 |
+| Start a conversation in a department, or a whole company, that asked us to stop | R2 |
 | Make a claim without evidence measured on the live version | R4 |
 | Write more often than the weekly limits | R8, R9 |
 | Send anything unasked after a clear no, or while incoming mail cannot be read | R10, R12 |

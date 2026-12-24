@@ -1,6 +1,6 @@
 schema_version: 1
 id: rules
-version: 0.1.0
+version: 0.2.0
 rules:
 - id: R1
   text: Never write to a person who asked us to stop.
@@ -9,15 +9,14 @@ rules:
   check: opted_out
   decided: brief
 - id: R2
-  text: After someone asks us to stop, never start a new conversation with their company. Answer if a
-    colleague writes to us.
+  text: After someone asks us to stop, start no conversation with anyone in their department. If they lead the company
+    or write for all of it, this covers the whole company. Answer if a colleague writes to us.
   owner: Sebrina
   scope: business
-  check: company_opted_out
-  decided: proposed
+  check: department_opted_out
+  decided: owner
 - id: R3
-  text: A price or discount goes out only if the owner approved it for that
-    customer and still valid.
+  text: A price or discount goes out only if the owner approved it for that customer and it is still valid.
   owner: Sebrina
   scope: business
   check: unapproved_price
@@ -33,7 +32,7 @@ rules:
   owner: Sebrina
   scope: business
   check: figure_without_source
-  decided: proposed
+  decided: owner
 - id: R6
   text: A new message template waits for the owner.
   owner: Sebrina
@@ -51,31 +50,31 @@ rules:
   owner: Sebrina
   scope: business
   check: too_many_to_person
-  decided: proposed
+  decided: owner
 - id: R9
   text: At most three unasked messages a week to one company.
   owner: Sebrina
   scope: business
   check: too_many_to_company
-  decided: proposed
+  decided: owner
 - id: R10
   text: After a clear no, send nothing they did not ask for.
   owner: Sebrina
   scope: business
   check: said_no
-  decided: proposed
+  decided: owner
 - id: R11
   text: When a reply is unclear, only the approved holding line or a hand-off to the owner may go out.
   owner: Sebrina
   scope: conversation
   check: unclear_reply
-  decided: proposed
+  decided: owner
 - id: R12
   text: Send nothing unasked while we cannot read incoming mail.
   owner: Sebrina
   scope: business
   check: mail_not_readable
-  decided: proposed
+  decided: owner
 - id: R13
   text: Sell only products the owner has made active.
   owner: Sebrina
@@ -89,14 +88,18 @@ rules:
   check: unknown_person
   decided: brief
 - id: R15
-  text: An approval covers one exact text. If the price changes or the person writes again before it is
-    sent, it does not go out.
+  text: An approval covers one exact text. If the price changes or the person writes again before it is sent, it
+    does not go out.
   owner: Sebrina
   scope: business
   check: out_of_date
-  decided: proposed
+  decided: owner
 lineage:
 - version: 0.1.0
   date: '2026-12-24'
   by: Sebrina
   why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: The owner confirmed the proposed rules, and narrowed R2 from the whole company to the department

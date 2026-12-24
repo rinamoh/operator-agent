@@ -96,7 +96,7 @@ were left out. Before the call, size is estimated at 4 characters a token. The t
 | A price for one customer | `quote` table, with its end date | Code, when the owner approves the message |
 | What we may claim | Evidence list in the product entry | The owner |
 | Rules | `registry/rules.yaml`, plus rules the owner added during the run | The owner |
-| Who asked us to stop | `do_not_contact` table | Code |
+| Who asked us to stop, and which department or company it covers | `do_not_contact` table | Code |
 | What we promised | Promises in own-work memory | Conversation and pilot agents |
 | Where a company stands | `pipeline` table | Code, with a reason for every move |
 

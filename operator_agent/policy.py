@@ -101,8 +101,10 @@ def opted_out(s: Situation) -> str | None:
     return "never" if s.is_message and s.memory.has_opted_out(s.body["person_id"]) else None
 
 
-def company_opted_out(s: Situation) -> str | None:
-    return "never" if s.unasked and s.memory.company_has_opt_out(s.company_id) else None
+def department_opted_out(s: Situation) -> str | None:
+    if not s.unasked or s.memory.store.person(s.body["person_id"]) is None:
+        return None  # rule R14 refuses someone we do not know
+    return "never" if s.memory.colleague_opted_out(s.body["person_id"]) else None
 
 
 def unapproved_price(s: Situation) -> str | None:
@@ -185,7 +187,7 @@ def out_of_date(s: Situation) -> str | None:
 
 CHECKS: dict[str, Callable[[Situation], str | None]] = {
     check.__name__: check for check in (
-        opted_out, company_opted_out, unapproved_price, claim_without_evidence, figure_without_source,
+        opted_out, department_opted_out, unapproved_price, claim_without_evidence, figure_without_source,
         new_template, pilot_order, too_many_to_person, too_many_to_company, said_no, unclear_reply,
         mail_not_readable, product_not_active, unknown_person, out_of_date,
     )

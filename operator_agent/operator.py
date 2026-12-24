@@ -214,7 +214,8 @@ class _Work:
                 "SELECT company_id FROM pipeline WHERE product_id = ? AND stage = 'found' ORDER BY at, company_id LIMIT ?",
                 (product_id, body["teams"])).fetchall()
             for row in rows:
-                name = f"{row['company_id']}:{product_id}:first:1"  # so a team never gets two first messages
+                contact = self.memory.recall("prospect", row["company_id"], "contact")
+                name = f"{contact}:{product_id}:first:1"  # so nobody gets two first messages
                 self.store.receive(name, "task", self.now, {**body, "company_id": row["company_id"]})
             return f"Outreach got {len(rows)} teams."
         company_id = body["company_id"]
@@ -237,13 +238,13 @@ class _Work:
                 continue
             number = 1 + self.store.db.execute(
                 "SELECT count(*) FROM inbox WHERE kind = 'followup_due' AND event_id LIKE ?",
-                (f"{company_id}:{product_id}:followup:%",)).fetchone()[0]
+                (f"{plan['person_id']}:{product_id}:followup:%",)).fetchone()[0]
             with self.store.together():
                 if row["stage"] == "contacted" and number > value("followups_before_silent"):
                     self.memory.move(company_id, product_id, "silent",
                                      f"No answer to {number} messages", self.now)
                 else:
-                    self.store.receive(f"{company_id}:{product_id}:followup:{number}", "followup_due", self.now,
+                    self.store.receive(f"{plan['person_id']}:{product_id}:followup:{number}", "followup_due", self.now,
                                        {"company_id": company_id, "product_id": product_id,
                                         "person_id": plan["person_id"], "reason": plan["reason"]})
                 drop_followup(self.memory, company_id, product_id, "heartbeat", self.now)

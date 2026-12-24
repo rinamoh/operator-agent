@@ -18,8 +18,9 @@ def active_registry():
 def small_market(path):
     store = Store(path)
     store.add_company("kestrel", "Kestrel Ledger")
-    store.add_person("tomas", "kestrel", "Tomás", "tomas@kestrel.example")
-    store.add_person("amara", "kestrel", "Amara", "amara@kestrel.example")
+    store.add_person("tomas", "kestrel", "Tomás", "tomas@kestrel.example", "engineering manager")
+    store.add_person("amara", "kestrel", "Amara", "amara@kestrel.example", "CTO")
+    store.add_person("ines", "kestrel", "Inès", "ines@kestrel.example", "procurement officer")
     return store, Memory(store)
 
 
