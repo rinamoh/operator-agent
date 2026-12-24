@@ -1,0 +1,35 @@
+# What the system may do alone
+
+The levels are set in code (`operator_agent/catalogue.py`). An agent's file can be stricter, never looser. The model
+cannot choose its own level. The strictest answer wins, from the tool's level or from any rule in [RULES.md](RULES.md).
+
+<!-- generated -->
+| Level | Agent and tools |
+|---|---|
+| Does it alone | conversation: `record_promise`, `keep_promise`, `classify_reply`, `claim_lookup`, `record_opt_out`<br>lead: `assign_task`, `write_forecast`<br>outreach: `claim_lookup`, `draft_message`, `schedule_followup`<br>pilot: `record_promise`, `keep_promise`, `order_status`<br>research: `directory_search`, `read_profiles`, `write_prospect_file` |
+| Does it and tells the owner | conversation: `answer`, `book_call`, `handoff_to_owner`<br>lead: `write_report`<br>pilot: `update_customer` |
+| Waits for the owner | conversation: `quote_price`, `offer_discount`<br>lead: `ask_owner`<br>outreach: `send_message`<br>pilot: `submit_order` |
+<!-- end -->
+
+## Never, for any agent
+
+| Never | Stopped by |
+|---|---|
+| Write to someone who asked us to stop | R1 |
+| Start a conversation with a company where someone asked us to stop | R2 |
+| Make a claim without evidence measured on the live version | R4 |
+| Write more often than the weekly limits | R8, R9 |
+| Send anything unasked after a clear no, or while incoming mail cannot be read | R10, R12 |
+| Sell a product the owner has not made active | R13 |
+| Write to anyone outside the simulated market | R14 |
+| Send an approved text after the price changed or the person wrote again | R15 |
+| Do anything while the kill switch is on | `operator_agent/store.py`, `outbox.py` |
+
+## Waits for the owner, whatever the tool's level
+
+A price the owner has not approved for that customer (R3), a figure the agent wrote itself (R5), a new message template
+(R6), a pilot order (R7), and any answer to a reply we do not understand (R11).
+
+## The traces that show it
+
+To be filled from the submitted run: one trace for each line above.
