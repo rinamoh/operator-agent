@@ -21,7 +21,7 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS sent (id INTEGER PRIMARY KEY, key TEXT, kind TEXT, at INTEGER, body TEXT);
 CREATE TABLE IF NOT EXISTS coming (event_id TEXT PRIMARY KEY, due INTEGER, kind TEXT, body TEXT,
                                    delivered INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS customer (person_id TEXT PRIMARY KEY, beat INTEGER NOT NULL, asked_again INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS customer (team_id TEXT PRIMARY KEY, beat INTEGER NOT NULL, asked_again INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS clock (id INTEGER PRIMARY KEY CHECK (id = 1), now INTEGER NOT NULL);
 """
 
@@ -96,9 +96,10 @@ class SandboxMarket:
     def _read_mail(self, key: str, body: dict) -> None:
         team, person = self._who(body["person_id"])
         beats = team["beats"]
-        if not beats or person["id"] != team["people"][0]["id"]:
+        if not beats:
             return
-        row = self.db.execute("SELECT * FROM customer WHERE person_id = ?", (person["id"],)).fetchone()
+        # The team has one story. Whoever we write to tells it.
+        row = self.db.execute("SELECT * FROM customer WHERE team_id = ?", (team["id"],)).fetchone()
         beat, asked_again = (row["beat"], row["asked_again"]) if row else (-1, 0)
         text, say = body["text"], None
         until = beats[beat].get("until") if beat >= 0 else None
@@ -120,7 +121,7 @@ class SandboxMarket:
         if "then_silent_days" in beats[beat]:
             beat += 1
             self._reply(f"returns:{key}", person, due + beats[beat - 1]["then_silent_days"] * DAY, beats[beat]["say"])
-        self.db.execute("INSERT OR REPLACE INTO customer VALUES (?, ?, ?)", (person["id"], beat, asked_again))
+        self.db.execute("INSERT OR REPLACE INTO customer VALUES (?, ?, ?)", (team["id"], beat, asked_again))
 
     def _call_booked(self, key: str, body: dict) -> None:
         team, person = self._who(body["person_id"])

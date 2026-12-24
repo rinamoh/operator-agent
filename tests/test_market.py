@@ -121,3 +121,10 @@ def test_a_used_up_free_quota_pauses_the_run_and_loses_nothing(calm, tmp_path):
     before = result(calm)
     assert (got["emails_sent"], got["sent_more_than_once"]) == (before["emails_sent"], 0)
     assert {c: e["stage"] for c, e in got["ends"].items()} == {c: e["stage"] for c, e in before["ends"].items()}
+
+
+def test_any_person_in_a_team_answers(tmp_path):
+    market = SalesWeek(tmp_path, StandIn(), 1).market
+    market.send("first", {"kind": "email", "person_id": "kestrel-amara", "text": "Hello?"})
+    row = market.db.execute("SELECT body FROM coming WHERE event_id = 'reply:first'").fetchone()
+    assert "amara@kestrel.example" in row["body"]
