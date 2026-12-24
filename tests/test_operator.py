@@ -244,3 +244,18 @@ def test_a_team_that_was_not_chosen_comes_back_once_and_no_more(game):
     results = [json.loads(row[0])["result"] for row in game.store.db.execute(
         "SELECT details FROM trace WHERE kind = 'action' AND agent_id = 'research' ORDER BY id")]
     assert [len(r["teams"]) for r in results] == [1, 1, 0, 0]
+
+
+def test_a_polite_no_is_not_a_request_to_stop(game):
+    game.first_message()
+    game.reply("Then it is not for us. Thank you.", ("classify_reply", {"kind": "no", "summary": "not a fit"}),
+               ("record_opt_out", {}))
+    assert game.stage() == "declined" and not game.memory.has_opted_out("tomas")
+
+
+def test_a_stop_request_after_a_no_still_counts(game):
+    game.first_message()
+    game.reply("No thanks.", ("classify_reply", {"kind": "no", "summary": "no"}))
+    game.reply("I would rather not hear from you again.", ("classify_reply", {"kind": "stop", "summary": "stop"}),
+               ("record_opt_out", {}))
+    assert game.memory.has_opted_out("tomas")

@@ -199,6 +199,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return hand_off(step, args["reason"])
 
     def record_opt_out(step, args, needs_owner):
+        if step.memory.recall("prospect", step.subject.person_id, "last_reply") == "no":
+            raise ValueError("they said no to the offer, which is saved. That is not a request to stop")
         stop_contact(step.memory, step.subject.person_id, step.name, step.now)
         return {"saved": True}
 
@@ -247,7 +249,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "classify_reply": simple(
             f"Say what kind of reply this is: {', '.join(REPLY_KINDS)}. For not_now and out_of_office also "
             "say how many days to wait.", classify_reply, kind=str, summary=str, wait_days=number),
-        "record_opt_out": simple("They asked us to stop. Takes effect at once.", record_opt_out),
+        "record_opt_out": simple("They asked us never to write again. A 'no' to the offer is not that.", record_opt_out),
         "handoff_to_owner": simple("Give this conversation to the owner, with the reason.",
                                    handoff_to_owner, reason=str),
         "order_status": simple("See where the order is.", order_status),
