@@ -19,6 +19,8 @@ TOOL_MINIMUM_LEVEL = {
     "answer": "act_and_tell",
     "book_call": "act_and_tell",
     "record_opt_out": "act",
+    "record_promise": "act",
+    "keep_promise": "act",
     "handoff_to_owner": "act_and_tell",
     "quote_price": "wait",
     "offer_discount": "wait",

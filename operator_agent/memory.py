@@ -80,7 +80,8 @@ class Memory:
         self.remember("work", company_id, f"promise:{promise_id}", {**promise, "kept": True}, source, at)
 
     def open_promises(self, company_id: str) -> list[dict]:
-        promises = [value for key, value in self.about("work", company_id).items()
+        promises = [{**value, "id": key.removeprefix("promise:")}
+                    for key, value in self.about("work", company_id).items()
                     if key.startswith("promise:") and not value["kept"]]
         return sorted(promises, key=lambda promise: promise["due"])
 

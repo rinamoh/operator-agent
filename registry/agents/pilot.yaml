@@ -1,10 +1,11 @@
 schema_version: 2
 id: pilot
-version: 0.2.0
+version: 0.3.0
 base: prospect-facing
 job: Turn a signed pilot into an order, track it, and keep the customer informed.
 instructions: Turn the signed terms into an order without changing them. Tell the customer what happens
-  next and when. Report the order's real status, also when it is late.
+  next and when. Report the order's real status, also when it is late. If you
+  promise something, save it with record_promise. Never promise what is not yours to decide.
 model: main
 budget:
   turns: 5
@@ -24,6 +25,8 @@ kept_out:
 - Other prospects
 - Prices offered to other customers
 tools:
+  record_promise: act
+  keep_promise: act
   submit_order: wait
   order_status: act
   update_customer: act_and_tell
@@ -47,3 +50,7 @@ lineage:
   by: Sebrina
   why: Schema 2 adds instructions, model, budgets, size limits and memory scopes, and the owner's own
     rules in the context
+- version: 0.3.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: No agent could save a promise, although memory and the context had a place for one

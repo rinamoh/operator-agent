@@ -75,6 +75,7 @@ class _Work:
         """The heartbeat. The lead wakes only once a day, or when a company has moved."""
         self._due_followups()
         self._count_market(event["event_id"])
+        self._late_promises()
         counts = self.memory.stage_counts()
         last = self.memory.recall("work", "lead", "last_look")
         if last and last["counts"] == counts and self.now - last["at"] < DAY:
@@ -92,6 +93,13 @@ class _Work:
         count = sum(team["id"] not in known for team in self.op.directory.teams())
         if count != self.memory.recall("work", "market", "teams_not_looked_at"):
             self.memory.remember("work", "market", "teams_not_looked_at", count, source, self.now)
+
+    def _late_promises(self) -> None:
+        """A late promise is never dropped quietly. The owner hears about it, once."""
+        for row in self.store.db.execute("SELECT DISTINCT company_id FROM pipeline").fetchall():
+            for promise in self.memory.open_promises(row["company_id"]):
+                if promise["due"] < self.now:
+                    self._note(f"late:{promise['id']}", row["company_id"], f"Late promise: {promise['text']}")
 
     def mail(self, event: dict) -> str:
         body, event_id = event["body"], event["event_id"]

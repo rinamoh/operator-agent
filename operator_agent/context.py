@@ -108,7 +108,7 @@ class ContextBuilder:
         return [f"{who}: {json.dumps(text)}" for _, who, text in sorted(messages)]
 
     def open_commitments(self, subject: Subject, now: int) -> list[str]:
-        return [f"{p['text']} (due in {(p['due'] - now) // DAY} days)"
+        return [f"{p['id']}: {p['text']} (due in {(p['due'] - now) // DAY} days)"
                 for p in self.memory.open_promises(subject.company_id)]
 
     def product_entry(self, subject: Subject, now: int) -> list[str]:

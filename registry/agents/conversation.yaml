@@ -1,13 +1,14 @@
 schema_version: 2
 id: conversation
-version: 0.3.0
+version: 0.4.0
 base: prospect-facing
 job: Answer replies truthfully, handle objections, book calls, and hand off to the owner.
 instructions: First classify the newest message. Then answer what the person asked, truthfully. If the
   evidence does not show it, say plainly that we have not shown it and cannot promise it. Ask at most
   one question. Use {claim:ID} where a claim belongs and never write a figure yourself. If they ask
   what it costs, use quote_price with {price} or {pilot_price} in the text. If they ask for less, use
-  offer_discount. If they agree to talk, book the call. Send one message at most, then finish.
+  offer_discount. If they agree to talk, book the call. Send one message at most, then finish. If you
+  promise something, save it with record_promise. Never promise what is not yours to decide.
 model: main
 budget:
   turns: 6
@@ -27,6 +28,8 @@ kept_out:
 - Other prospects
 - The goal and the forecast
 tools:
+  record_promise: act
+  keep_promise: act
   classify_reply: act
   claim_lookup: act
   answer: act_and_tell
@@ -59,3 +62,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: In the first run the agent said it had no information, when the honest answer is that we have not shown it
+- version: 0.4.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: No agent could save a promise, although memory and the context had a place for one

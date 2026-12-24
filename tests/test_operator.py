@@ -265,3 +265,24 @@ def test_a_claim_does_not_end_with_two_full_stops(game):
     game.first_message()
     game.reply("Is it reliable?", ("answer", {"text": "Here is what we measured. {claim:exactly-once}. Does that help?"}))
     assert ".." not in game.sent_texts()[-1] and "310 of 312" in game.sent_texts()[-1]
+
+
+def test_a_promise_is_seen_until_it_is_kept_and_the_owner_hears_when_it_is_late(game):
+    def context():
+        return json.loads(game.store.db.execute(
+            "SELECT details FROM trace WHERE kind = 'start' AND agent_id = 'conversation' ORDER BY id DESC LIMIT 1"
+        ).fetchone()[0])["context"]
+    game.first_message()
+    game.reply("Can you send an example?", ("record_promise", {"text": "Send an example", "days": 2}))
+    game.reply("And?")
+    assert "Send an example (due in 1 days)" in context()
+    game.now += 3 * DAY
+    game.event("tick")
+    game.now += DAY
+    game.event("tick")
+    late = [n for n in game.memory.about("work", "owner_notes").values() if "Late promise" in n["text"]]
+    assert len(late) == 1
+    promise_id = game.memory.open_promises("kestrel")[0]["id"]
+    game.reply("Got it.", ("keep_promise", {"promise_id": promise_id}))
+    game.reply("Thanks.")
+    assert "Send an example" not in context()

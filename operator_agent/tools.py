@@ -191,6 +191,21 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                     save(step, body, False, "email", "message")
         return {"saved": True}
 
+    def record_promise(step, args, needs_owner):
+        days = int(args["days"])
+        if days < 0:
+            raise ValueError("a promise cannot be due in the past")
+        promise_id = f"{step.name}:{step.call_number}"
+        step.memory.promise(step.subject.company_id, promise_id, args["text"], step.now + days * DAY,
+                            step.name, step.now)
+        return {"saved_as": promise_id}
+
+    def keep_promise(step, args, needs_owner):
+        if args["promise_id"] not in {p["id"] for p in step.memory.open_promises(step.subject.company_id)}:
+            raise ValueError("there is no open promise with that id")
+        step.memory.keep_promise(step.subject.company_id, args["promise_id"], step.name, step.now)
+        return {"saved": True}
+
     def hand_off(step, reason):
         step.memory.move(step.subject.company_id, step.subject.product_id, "handed_to_owner", reason, step.now)
         note = {"company_id": step.subject.company_id, "text": reason}
@@ -251,6 +266,9 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
             f"Say what kind of reply this is: {', '.join(REPLY_KINDS)}. For not_now and out_of_office also "
             "say how many days to wait.", classify_reply, kind=str, summary=str, wait_days=number),
         "record_opt_out": simple("They asked us never to write again. A 'no' to the offer is not that.", record_opt_out),
+        "record_promise": simple("Save something we promised them, and in how many days it is due.",
+                                 record_promise, text=str, days=number),
+        "keep_promise": simple("Mark a promise as kept, once it is.", keep_promise, promise_id=str),
         "handoff_to_owner": simple("Give this conversation to the owner, with the reason.",
                                    handoff_to_owner, reason=str),
         "order_status": simple("See where the order is.", order_status),
