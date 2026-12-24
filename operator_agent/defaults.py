@@ -35,6 +35,7 @@ DEFAULTS = {
     "teams_per_task": Default(6, "build", "One research step can still read every profile it is given"),
     "answer_tokens": Default(1200, "build", "Enough for one short email and its reason"),
     "model_tries": Default(4, "build", "Enough for a short rate limit"),
+    "model_rest_seconds": Default(600, "build", "A used-up model should not slow down every call"),
     "characters_per_token": Default(4, "build", "A rough estimate, used before the model reports the real count"),
 }
 

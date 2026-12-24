@@ -54,6 +54,21 @@ def test_a_used_up_quota_moves_to_the_next_model(ask):
     assert answer.model == "groq:openai/gpt-oss-120b"
 
 
+def test_a_used_up_model_does_not_slow_down_the_next_call(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    asked = []
+
+    def respond(request):
+        asked.append(request.url.host)
+        return httpx.Response(429, text="per day") if "google" in request.url.host else said(GOOD)
+    model = ChatModel({"main": ["gemini:gemini-3.5-flash-lite", "groq:openai/gpt-oss-120b"]},
+                      httpx.MockTransport(respond), pause=0)
+    model.ask("main", MESSAGES, [])
+    model.ask("main", MESSAGES, [])
+    assert [("google" in host) for host in asked] == [True, False, False]
+
+
 def test_no_model_at_all_is_an_error_not_an_empty_answer(ask):
     with pytest.raises(ModelUnavailable):
         ask(httpx.Response(400), httpx.Response(400))

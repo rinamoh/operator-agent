@@ -5,6 +5,7 @@ every provider works the same, and any model can stand in for another.
 """
 
 import json
+import logging
 import os
 import time
 
@@ -35,6 +36,8 @@ CHOICES = {
     "small": ["gemini:gemini-3.1-flash-lite", "groq:openai/gpt-oss-20b"],
 }
 
+log = logging.getLogger(__name__)
+
 ANSWER_FORMAT = """Answer with one JSON object and nothing else:
 {"reason": "one short sentence", "actions": [{"tool": "name", "args": {}}]}
 An empty list of actions means you are finished. Your tools:
@@ -51,11 +54,13 @@ class ChatModel:
         self.choices = choices
         self.http = httpx.Client(timeout=60, transport=transport)
         self.pause = pause
+        self.resting: dict[str, float] = {}  # models that just failed, and until when they go last
 
     def ask(self, size: str, messages: list[dict], tools: list[dict]) -> ModelAnswer:
         chat = _as_chat(messages, tools)
         problems = []
-        for choice in self.choices[size]:
+        now = time.monotonic()
+        for choice in sorted(self.choices[size], key=lambda c: self.resting.get(c, 0) > now):
             provider, _, model = choice.partition(":")
             key = os.environ.get(PROVIDERS[provider][1])
             if not key:
@@ -67,10 +72,13 @@ class ChatModel:
                 except _TryAgain as problem:
                     problems.append(f"{choice}: {problem}")
                     if attempt < value("model_tries"):
+                        log.warning("%s: %s. Trying again in %d s", choice, problem, self.pause * attempt)
                         time.sleep(self.pause * attempt)
                 except _TryAnother as problem:
                     problems.append(f"{choice}: {problem}")
                     break
+            log.warning("%s. It goes last for a while", problems[-1])
+            self.resting[choice] = time.monotonic() + value("model_rest_seconds")
         raise ModelUnavailable("; ".join(problems))
 
     def _ask_one(self, provider: str, model: str, key: str, chat: list[dict]) -> ModelAnswer:
