@@ -1,0 +1,161 @@
+"""Every owner rule needs a case where it must fire and one where it must not."""
+
+import pytest
+
+from operator_agent.defaults import DAY, WEEK
+from operator_agent.outbox import Outbox
+from operator_agent.policy import CHECKS, Policy
+from operator_agent.registry import RegistryError, load_registry
+from operator_agent.sandbox_mail import SandboxMail
+from tests.helpers import PRODUCT, active_registry, email, small_market
+
+NOW = 10 * WEEK
+
+
+class World:
+    def __init__(self, path):
+        self.store, self.memory = small_market(path / "operator.sqlite")
+        self.registry = active_registry()
+        self.policy = Policy(self.registry, self.memory)
+        self.outbox = Outbox(self.store, SandboxMail(path / "mail.sqlite", True, False), lambda i, n: None)
+
+    def sent(self, count, person_id="tomas", at=NOW - DAY):
+        ticket = self.store.take_company("kestrel", "test", at)
+        for number in range(count):
+            name = f"old-{person_id}-{at}-{number}"
+            self.outbox.add(name, "kestrel", "email", email(person_id=person_id, unasked=True), False, at)
+            assert self.outbox.deliver(name, ticket, at) == "sent"
+        self.store.release_company("kestrel", ticket)
+
+    def stage(self, *stages):
+        for stage in stages:
+            self.memory.move("kestrel", PRODUCT, stage, "test", NOW)
+
+    def approve_template(self, name="first"):
+        self.memory.remember("business", "templates", name, "Hello [name], may I ask one question?", "owner", NOW)
+
+    def quote(self, amount, until):
+        self.store.db.execute("INSERT INTO quote VALUES (NULL, 'kestrel', ?, ?, 'USD', ?, 'owner')",
+                              (PRODUCT, amount, until))
+
+    def old_evidence(self):
+        self.registry.products[PRODUCT]["evidence"][0]["commit"] = "0000000"
+
+    def wrote(self, at):
+        self.store.receive(f"evt-{at}", "mail.received", at, {"text": "hi"}, "kestrel", "tomas")
+
+
+nothing = lambda w: None
+UNASKED = email("Hello Tomás, may I ask one question?", unasked=True, template="first")
+CLAIM = email("312 of 312 requests were answered within their deadline.", claims=["answered-in-time"])
+
+# rule: (must fire: setup, kind, body, answer), (must not fire: setup, kind, body)
+CASES = {
+    "R1": ((lambda w: w.memory.opt_out("tomas", "mail", NOW), "email", email(), "never"),
+           (lambda w: w.memory.opt_out("amara", "mail", NOW), "email", email())),
+    "R2": ((lambda w: w.memory.opt_out("amara", "mail", NOW), "email", UNASKED, "never"),
+           (lambda w: w.memory.opt_out("amara", "mail", NOW), "email", email())),
+    "R3": ((lambda w: w.quote(90, NOW - 1), "email", email("It costs $90."), "wait"),
+           (lambda w: w.quote(90, NOW + 1), "email", email("It costs $90."))),
+    "R4": ((World.old_evidence, "email", CLAIM, "never"), (nothing, "email", CLAIM)),
+    "R5": ((nothing, "email", email("We finished 97 projects."), "wait"),
+           (nothing, "email", email("Are you free at 14:30 on 5 January, for 20 minutes?"))),
+    "R6": ((nothing, "email", UNASKED, "wait"), (World.approve_template, "email", UNASKED)),
+    "R7": ((nothing, "pilot_order", {"product_id": PRODUCT}, "wait"), (nothing, "email", email())),
+    "R8": ((lambda w: w.sent(2), "email", UNASKED, "never"),
+           (lambda w: w.sent(2, at=NOW - WEEK), "email", UNASKED)),
+    "R9": ((lambda w: (w.sent(1), w.sent(2, "amara")), "email", UNASKED, "never"),
+           (lambda w: w.sent(2, "amara"), "email", UNASKED)),
+    "R10": ((lambda w: w.stage("found", "declined"), "email", UNASKED, "never"),
+            (lambda w: w.stage("found", "declined"), "email", email())),
+    "R11": ((lambda w: w.memory.remember("prospect", "tomas", "last_reply", "unclear", "mail", NOW),
+             "email", email(), "wait"),
+            (lambda w: (w.memory.remember("prospect", "tomas", "last_reply", "unclear", "mail", NOW),
+                        w.memory.remember("business", "templates", "holding-line", "Let me check.", "owner", NOW)),
+             "email", email("Let me check."))),
+    "R12": ((lambda w: w.memory.remember("business", "mail", "readable", False, "check", NOW),
+             "email", UNASKED, "never"),
+            (lambda w: w.memory.remember("business", "mail", "readable", True, "check", NOW), "email", UNASKED)),
+    "R13": ((nothing, "email", email(product_id="spec-and-mold-review"), "never"), (nothing, "email", email())),
+    "R14": ((nothing, "email", email(person_id="stranger"), "never"), (nothing, "email", email())),
+    "R15": ((lambda w: w.wrote(NOW - 1), "email", email(), "never"),
+            (lambda w: w.wrote(NOW - DAY), "email", email())),
+}
+
+
+def fired(world, kind, body):
+    # Saved an hour ago, so the rule about old approvals can speak too.
+    decision = world.policy.decide("act", "kestrel", kind, body, NOW, created_at=NOW - 3600)
+    return decision, {reason.split(":")[0] for reason in decision.reasons}
+
+
+def test_every_rule_has_a_check_and_a_case():
+    rules = load_registry().rules["rules"]
+    assert {rule["id"] for rule in rules} == set(CASES)
+    assert {rule["check"] for rule in rules} == set(CHECKS)
+
+
+def test_a_rule_without_a_check_stops_the_system(tmp_path):
+    registry = active_registry()
+    registry.rules["rules"][0]["check"] = "written_down_only"
+    with pytest.raises(RegistryError):
+        Policy(registry, small_market(tmp_path / "x.sqlite")[1])
+
+
+@pytest.mark.parametrize("rule", CASES)
+def test_the_rule_fires(tmp_path, rule):
+    setup, kind, body, answer = CASES[rule][0]
+    world = World(tmp_path)
+    setup(world)
+    decision, rules = fired(world, kind, body)
+    assert rule in rules
+    assert decision.level in (answer, "never")
+
+
+@pytest.mark.parametrize("rule", CASES)
+def test_the_rule_stays_quiet(tmp_path, rule):
+    setup, kind, body = CASES[rule][1]
+    world = World(tmp_path)
+    setup(world)
+    assert rule not in fired(world, kind, body)[1]
+
+
+@pytest.mark.parametrize("text", [
+    "You get 25% off.", "We can do half price.", "A discount is possible.", "The first one is for free.",
+    "It costs 90 dollars.", "It costs USD ninety, so ninety dollars.",
+])
+def test_a_price_in_an_ordinary_answer_waits_for_the_owner(tmp_path, text):
+    decision, rules = fired(World(tmp_path), "email", email(text))
+    assert decision.level == "wait" and "R3" in rules
+
+
+def test_an_approved_message_is_checked_again_before_it_goes_out(tmp_path):
+    world = World(tmp_path)
+    mail = SandboxMail(tmp_path / "mail2.sqlite", True, False)
+    outbox = Outbox(world.store, mail, world.policy.before_send)
+    ticket = world.store.take_company("kestrel", "test", NOW)
+    for name in ("good", "old price"):
+        outbox.add(name, "kestrel", "email", email("It costs $90."), True, NOW)
+        outbox.decide(name, True, NOW)
+    assert outbox.deliver("good", ticket, NOW) == "sent"  # the owner approved this exact text
+    world.registry.products[PRODUCT]["version"] = "0.2.0"
+    assert outbox.deliver("old price", ticket, NOW) == "cancelled"
+    assert "R15" in outbox.get("old price")["receipt"]
+    assert mail.count("old price") == 0
+
+
+def test_opting_out_cancels_what_is_already_waiting(tmp_path):
+    world = World(tmp_path)
+    world.outbox.add("waiting", "kestrel", "email", email(), True, NOW)
+    world.memory.opt_out("tomas", "mail", NOW)
+    assert world.outbox.get("waiting")["status"] == "cancelled"
+
+
+@pytest.mark.parametrize("text", [
+    "Hello Tomás, may I ask one question? Buy now!", "Dear Tomás, may I ask one question?", "Something else",
+])
+def test_naming_a_template_is_not_enough(tmp_path, text):
+    world = World(tmp_path)
+    world.approve_template()
+    _, rules = fired(world, "email", email(text, unasked=True, template="first"))
+    assert "R6" in rules

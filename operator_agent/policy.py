@@ -1,0 +1,222 @@
+"""The owner's rules, checked in code before an action and again just before it is sent.
+
+Each rule in registry/rules.yaml names one check below. The model never chooses its own freedom.
+"""
+
+import re
+from dataclasses import dataclass
+from typing import Callable
+
+from .defaults import WEEK, value
+from .memory import Memory
+from .registry import Registry, RegistryError
+
+ORDER = ("act", "act_and_tell", "wait", "never")  # from most freedom to none
+
+MONEY = re.compile(
+    r"[$€£]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:USD|EUR|GBP|CAD|ETB|dollars?|euros?|pounds?|birr)\b", re.I)
+PRICE_WORDS = re.compile(
+    r"\d+(?:\.\d+)?\s?(?:%|percent\b)|\bhalf[- ](?:price|off)\b|\bdiscount|\bfor free\b|\bfree of charge\b"
+    r"|\bno charge\b|\b(?:dollars|euros|pounds|birr)\b", re.I)
+TIME = re.compile(
+    r"\d{1,2}:\d{2}(?:\s?[ap]m)?|\d+(?:\s?(?:to|-)\s?\d+)?[- ]?(?:minutes?|hours?|days?|weeks?|months?|[ap]m)\b"
+    r"|\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)\b", re.I)
+
+
+@dataclass
+class Decision:
+    level: str
+    reasons: list[str]  # each starts with the rule's id
+
+
+@dataclass
+class Situation:
+    memory: Memory
+    registry: Registry
+    company_id: str
+    kind: str
+    body: dict
+    now: int
+    created_at: int | None = None  # set when the action was saved earlier
+
+    @property
+    def product(self) -> dict:
+        return self.registry.products.get(self.body.get("product_id"), {})
+
+    @property
+    def is_message(self) -> bool:
+        return self.kind == "email"
+
+    @property
+    def unasked(self) -> bool:
+        return self.is_message and self.body.get("unasked", True)
+
+    def own_words(self) -> str:
+        """The text without the evidence we quoted and the prices the owner allowed."""
+        text = self.body.get("text", "")
+        for item in self.product.get("evidence", []):
+            if item["id"] in self.body.get("claims", []):
+                text = text.replace(item["claim"], " ").replace(item["limit"], " ")
+        allowed = self.allowed_amounts()
+        return MONEY.sub(lambda m: " " if _amount(m.group()) in allowed else m.group(), text)
+
+    def allowed_amounts(self) -> set[float]:
+        """Prices the owner approved for this customer. The first quote of a price always waits."""
+        rows = self.memory.store.db.execute(
+            "SELECT amount FROM quote WHERE company_id = ? AND product_id = ? AND valid_until > ?",
+            (self.company_id, self.body.get("product_id"), self.now),
+        )
+        return {row["amount"] for row in rows}
+
+    def follows_template(self, name: str | None) -> bool:
+        """Compares the text itself. Naming a template is not enough. [words in brackets] may differ."""
+        template = name and self.memory.recall("business", "templates", name)
+        if not template:
+            return False
+        fixed = re.split(r"\[[^\]]+\]", template)
+        pattern = ".{1,400}?".join(re.escape(part) for part in fixed)
+        return re.fullmatch(pattern, self.body.get("text", ""), re.S) is not None
+
+    def limit(self, name: str) -> int:
+        """The owner can change a limit while the system runs."""
+        changed = self.memory.recall("business", "limits", name)
+        return value(name) if changed is None else changed
+
+    def unasked_this_week(self, field: str, wanted: str) -> int:
+        """Counts sent messages, and those that may have been sent."""
+        return self.memory.store.db.execute(
+            f"""SELECT count(*) FROM outbox WHERE kind = 'email' AND json_extract(body, '$.unasked') = 1
+                AND status IN ('sending', 'sent', 'asked_owner') AND last_try_at > ? AND {field} = ?""",
+            (self.now - WEEK, wanted),
+        ).fetchone()[0]
+
+
+def _amount(text: str) -> float:
+    return float(re.sub(r"[^\d.]", "", text).rstrip("."))
+
+
+# One function per rule. Each returns None if the rule has nothing to say, else "wait" or "never".
+
+def opted_out(s: Situation) -> str | None:
+    return "never" if s.is_message and s.memory.has_opted_out(s.body["person_id"]) else None
+
+
+def company_opted_out(s: Situation) -> str | None:
+    return "never" if s.unasked and s.memory.company_has_opt_out(s.company_id) else None
+
+
+def unapproved_price(s: Situation) -> str | None:
+    words = s.own_words()
+    return "wait" if s.is_message and (MONEY.search(words) or PRICE_WORDS.search(words)) else None
+
+
+def claim_without_evidence(s: Situation) -> str | None:
+    evidence = {e["id"]: e for e in s.product.get("evidence", [])}
+    for claim in s.body.get("claims", []):
+        if claim not in evidence or evidence[claim]["commit"] != s.product["live_commit"]:
+            return "never"
+    return None
+
+
+def figure_without_source(s: Situation) -> str | None:
+    words = TIME.sub(" ", MONEY.sub(" ", s.own_words()))
+    return "wait" if s.is_message and re.search(r"\d", words) else None
+
+
+def new_template(s: Situation) -> str | None:
+    return "wait" if s.unasked and not s.follows_template(s.body.get("template")) else None
+
+
+def pilot_order(s: Situation) -> str | None:
+    return "wait" if s.kind == "pilot_order" else None
+
+
+def too_many_to_person(s: Situation) -> str | None:
+    if not s.unasked:
+        return None
+    count = s.unasked_this_week("json_extract(body, '$.person_id')", s.body["person_id"])
+    return "never" if count >= s.limit("unasked_per_person_per_week") else None
+
+
+def too_many_to_company(s: Situation) -> str | None:
+    if not s.unasked:
+        return None
+    count = s.unasked_this_week("company_id", s.company_id)
+    return "never" if count >= s.limit("unasked_per_company_per_week") else None
+
+
+def said_no(s: Situation) -> str | None:
+    stage = s.memory.stage(s.company_id, s.body.get("product_id"))
+    return "never" if s.unasked and stage == "declined" else None
+
+
+def unclear_reply(s: Situation) -> str | None:
+    if not s.is_message or s.follows_template("holding-line"):
+        return None
+    return "wait" if s.memory.recall("prospect", s.body["person_id"], "last_reply") == "unclear" else None
+
+
+def mail_not_readable(s: Situation) -> str | None:
+    return "never" if s.unasked and s.memory.recall("business", "mail", "readable") is False else None
+
+
+def product_not_active(s: Situation) -> str | None:
+    return "never" if s.kind in ("email", "pilot_order") and s.product.get("status") != "active" else None
+
+
+def unknown_person(s: Situation) -> str | None:
+    if not s.is_message:
+        return None
+    person = s.memory.store.person(s.body["person_id"])
+    known = person and person["company_id"] == s.company_id and "@" in person["address"]
+    return None if known else "never"
+
+
+def out_of_date(s: Situation) -> str | None:
+    if s.created_at is None or not s.is_message:
+        return None
+    if s.body.get("product_version") != s.product.get("version"):
+        return "never"
+    wrote_again = s.memory.store.db.execute(
+        "SELECT 1 FROM inbox WHERE person_id = ? AND happened_at > ?", (s.body["person_id"], s.created_at)
+    ).fetchone()
+    return "never" if wrote_again else None
+
+
+CHECKS: dict[str, Callable[[Situation], str | None]] = {
+    check.__name__: check for check in (
+        opted_out, company_opted_out, unapproved_price, claim_without_evidence, figure_without_source,
+        new_template, pilot_order, too_many_to_person, too_many_to_company, said_no, unclear_reply,
+        mail_not_readable, product_not_active, unknown_person, out_of_date,
+    )
+}
+
+
+class Policy:
+    def __init__(self, registry: Registry, memory: Memory):
+        rules = registry.rules["rules"]
+        named = [rule["check"] for rule in rules]
+        if sorted(named) != sorted(CHECKS):
+            raise RegistryError(f"rules and checks do not match: {sorted(set(named) ^ set(CHECKS))}")
+        self.registry = registry
+        self.memory = memory
+        self.rules = rules
+
+    def decide(self, level: str, company_id: str, kind: str, body: dict, now: int,
+               created_at: int | None = None) -> Decision:
+        """The strictest answer wins: the agent's own level, or any rule."""
+        situation = Situation(self.memory, self.registry, company_id, kind, body, now, created_at)
+        reasons = []
+        for rule in self.rules:
+            answer = CHECKS[rule["check"]](situation)
+            if answer:
+                reasons.append(f"{rule['id']}: {rule['text']}")
+                level = max(level, answer, key=ORDER.index)
+        return Decision(level, reasons)
+
+    def before_send(self, item: dict, now: int) -> str | None:
+        """For the Outbox. Returns the problem, or None if the item may go out now."""
+        decision = self.decide("act", item["company_id"], item["kind"], item["body"], now, item["created_at"])
+        if decision.level == "never" or (decision.level == "wait" and item["decided_at"] is None):
+            return "; ".join(decision.reasons)
+        return None
