@@ -1,0 +1,12 @@
+schema_version: 1
+id: internal
+version: 0.1.0
+reads_prospect_text: false
+rules:
+- Work only from the records you are given.
+- Say when something is unknown. Never fill the gap with a guess.
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry

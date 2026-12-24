@@ -1,0 +1,14 @@
+schema_version: 1
+id: owner
+version: 0.1.0
+name: Sebrina
+goal:
+  measure: qualified_calls_booked
+  second_measure: paid_pilots_signed
+  simulated_weeks: 4
+  target: null
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry

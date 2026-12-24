@@ -1,0 +1,51 @@
+schema_version: 2
+id: outreach
+version: 0.2.0
+base: prospect-facing
+job: Write the first message and the follow-ups for one prospect.
+instructions: Write one short message to one person, the way a careful person would. Give one reason this
+  team may care, taken from the prospect file. Ask one question. Use {claim:ID} where a claim belongs
+  and never write a figure or a price yourself. Send one message, then finish.
+model: main
+budget:
+  turns: 5
+  cost_per_day_usd: 0.5
+context:
+- part: prospect_file
+  max_tokens: 600
+- part: open_commitments
+  max_tokens: 300
+- part: product_entry
+  max_tokens: 800
+- part: approved_templates
+  max_tokens: 400
+- part: owner_rules
+  max_tokens: 400
+kept_out:
+- Other prospects
+- The goal and the forecast
+tools:
+  claim_lookup: act
+  draft_message: act
+  send_message: wait
+  schedule_followup: act
+memory:
+  reads:
+  - prospect
+  - work
+  - business
+  writes:
+  - work
+wakes_on:
+- task
+- followup_due
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: Schema 2 adds instructions, model, budgets, size limits and memory scopes, and the owner's own
+    rules in the context

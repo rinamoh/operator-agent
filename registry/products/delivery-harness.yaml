@@ -1,0 +1,69 @@
+schema_version: 1
+id: delivery-harness
+version: 0.1.0
+status: draft
+name: Delivery harness
+summary: Turns a small, clearly described software order into a tested and released app.
+who_for:
+- Small software teams with a backlog of small, clearly described work
+not_shown:
+- Changes to an existing codebase. The evidence covers new small apps built from an order.
+price: null
+pilot: null
+quote_valid_days: 7
+delivery_channel: factory_contract_v1
+live_commit: 72fbe973
+evidence:
+- id: answered-in-time
+  claim: 312 of 312 requests were answered within their deadline.
+  limit: Measured in one graded run.
+  files:
+  - docs/evidence/larkspur-run4-01a2904d-debrief.html
+  - RESULTS.md
+  commit: 72fbe973
+  run: 01a2904d-01fe-71c0-8e59-56f71a10ce6c
+- id: exactly-once
+  claim: 310 of 312 cases were completed exactly once.
+  limit: 2 of 312 cases missed. Both are named in CLAIMS.md.
+  files:
+  - docs/evidence/larkspur-run4-01a2904d-debrief.html
+  - CLAIMS.md
+  commit: 72fbe973
+  run: 01a2904d-01fe-71c0-8e59-56f71a10ce6c
+- id: no-unsafe-effects
+  claim: There were 0 unsafe side effects.
+  limit: Measured in one graded run.
+  files:
+  - docs/evidence/larkspur-run4-01a2904d-debrief.html
+  commit: 72fbe973
+  run: 01a2904d-01fe-71c0-8e59-56f71a10ce6c
+- id: safe-changes
+  claim: 2 of 2 change checks got full marks, and 12 of 12 re-delivered cases stayed consistent.
+  limit: Measured in one graded run.
+  files:
+  - docs/evidence/larkspur-run4-01a2904d-debrief.html
+  commit: 72fbe973
+  run: 01a2904d-01fe-71c0-8e59-56f71a10ce6c
+- id: cases-correct
+  claim: 37 of 42 cases were correct in the graded run.
+  limit: 5 of 42 cases were not correct. 4 of 7 hidden requirements were found.
+  files:
+  - docs/evidence/larkspur-run4-01a2904d-debrief.html
+  commit: 72fbe973
+  run: 01a2904d-01fe-71c0-8e59-56f71a10ce6c
+objections:
+- objection: Will it do things twice or lose work?
+  evidence:
+  - exactly-once
+- objection: Will it break production?
+  evidence:
+  - safe-changes
+  - no-unsafe-effects
+- objection: Does it build the right thing?
+  evidence:
+  - cases-correct
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry

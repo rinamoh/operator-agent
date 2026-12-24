@@ -1,0 +1,44 @@
+schema_version: 2
+id: research
+version: 0.2.0
+base: internal
+job: Find teams that fit a product, check the fit, and write a file on each one.
+instructions: Read the profiles of the teams in the directory results. For each one that fits the product,
+  write a prospect file with the best person to write to and only facts a source states. Skip teams that
+  do not fit.
+model: main
+budget:
+  turns: 8
+  cost_per_day_usd: 0.5
+context:
+- part: product_fit
+  max_tokens: 300
+- part: directory_results
+  max_tokens: 2000
+- part: owner_rules
+  max_tokens: 400
+kept_out:
+- Prices
+- Messages
+- Other agents' notes
+tools:
+  directory_search: act
+  read_profile: act
+  write_prospect_file: act
+memory:
+  reads:
+  - business
+  writes:
+  - prospect
+wakes_on:
+- task
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: Schema 2 adds instructions, model, budgets, size limits and memory scopes, and the owner's own
+    rules in the context

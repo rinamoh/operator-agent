@@ -1,0 +1,51 @@
+schema_version: 2
+id: lead
+version: 0.2.0
+base: internal
+job: Plan toward the goal, assign work, forecast, report, and say when the goal is at risk.
+instructions: Compare the pipeline with the goal. Give research and outreach the next most useful work
+  by saying how many teams to work on. Write a forecast of calls booked by the end. If it is below the
+  goal, say so plainly and ask the owner. You cannot change a rule or a limit.
+model: main
+budget:
+  turns: 6
+  cost_per_day_usd: 0.5
+context:
+- part: goal
+  max_tokens: 200
+- part: pipeline_counts
+  max_tokens: 300
+- part: open_approvals
+  max_tokens: 400
+- part: last_forecast
+  max_tokens: 200
+- part: owner_rules
+  max_tokens: 400
+kept_out:
+- Message text
+- Any single prospect's file
+tools:
+  assign_task: act
+  write_forecast: act
+  write_report: act_and_tell
+  ask_owner: wait
+memory:
+  reads:
+  - work
+  - business
+  writes:
+  - work
+wakes_on:
+- heartbeat
+- stage_change
+- owner_decision
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: Schema 2 adds instructions, model, budgets, size limits and memory scopes, and the owner's own
+    rules in the context

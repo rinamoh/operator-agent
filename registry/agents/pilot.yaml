@@ -1,0 +1,49 @@
+schema_version: 2
+id: pilot
+version: 0.2.0
+base: prospect-facing
+job: Turn a signed pilot into an order, track it, and keep the customer informed.
+instructions: Turn the signed terms into an order without changing them. Tell the customer what happens
+  next and when. Report the order's real status, also when it is late.
+model: main
+budget:
+  turns: 5
+  cost_per_day_usd: 0.5
+context:
+- part: pilot_terms
+  max_tokens: 500
+- part: product_entry
+  max_tokens: 800
+- part: order_status
+  max_tokens: 300
+- part: open_commitments
+  max_tokens: 300
+- part: owner_rules
+  max_tokens: 400
+kept_out:
+- Other prospects
+- Prices offered to other customers
+tools:
+  submit_order: wait
+  order_status: act
+  update_customer: act_and_tell
+memory:
+  reads:
+  - prospect
+  - work
+  - business
+  writes:
+  - work
+wakes_on:
+- pilot_approved
+- order_status
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry
+- version: 0.2.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: Schema 2 adds instructions, model, budgets, size limits and memory scopes, and the owner's own
+    rules in the context

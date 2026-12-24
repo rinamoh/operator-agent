@@ -1,0 +1,32 @@
+schema_version: 1
+id: spec-and-mold-review
+version: 0.1.0
+status: draft
+name: Spec and mold review
+summary: Turns a team's request into a reviewed specification document.
+who_for:
+- Small software teams whose requests are not yet clear enough to build from
+not_shown:
+- A review sold on its own. The evidence comes from specifications written inside a full harness order.
+price: null
+pilot: null
+quote_valid_days: 7
+delivery_channel: document
+live_commit: 72fbe973
+evidence:
+- id: cases-correct
+  claim: 37 of 42 cases were correct in the graded run.
+  limit: 5 of 42 cases were not correct. 4 of 7 hidden requirements were found.
+  files:
+  - docs/evidence/larkspur-run4-01a2904d-debrief.html
+  commit: 72fbe973
+  run: 01a2904d-01fe-71c0-8e59-56f71a10ce6c
+objections:
+- objection: Will the specification catch what we forgot to say?
+  evidence:
+  - cases-correct
+lineage:
+- version: 0.1.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: First entry
