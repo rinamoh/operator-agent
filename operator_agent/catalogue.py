@@ -8,8 +8,6 @@ TOOL_MINIMUM_LEVEL = {
     "write_forecast": "act",
     "write_report": "act_and_tell",
     "ask_owner": "wait",
-    "directory_search": "act",
-    "read_profiles": "act",
     "write_prospect_file": "act",
     "claim_lookup": "act",
     "draft_message": "act",

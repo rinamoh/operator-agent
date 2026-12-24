@@ -77,7 +77,7 @@ class Game:
     def first_message(self):
         self.model.plan("lead", ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1}),
                         ("assign_task", {"agent": "outreach", "product_id": PRODUCT, "teams": 1}))
-        self.model.plan("research", ("directory_search", {}), ("write_prospect_file", {
+        self.model.plan("research", ("write_prospect_file", {
             "company_id": "kestrel", "person_id": "tomas", "why_it_fits": "Many small tickets",
             "facts": ["Has many small tickets"]}))
         self.model.plan("outreach", ("send_message", {"text": "Hello Tomás. How big is your backlog?"}))
@@ -239,12 +239,20 @@ def test_the_owner_is_asked_one_question_at_a_time(game):
 def test_a_team_that_was_not_chosen_comes_back_once_and_no_more(game):
     for day in range(4):
         game.model.plan("lead", ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1}))
-        game.model.plan("research", ("directory_search", {}))
         game.event("tick")
         game.now += DAY
-    results = [json.loads(row[0])["result"] for row in game.store.db.execute(
-        "SELECT details FROM trace WHERE kind = 'action' AND agent_id = 'research' ORDER BY id")]
-    assert [len(r["teams"]) for r in results] == [1, 1, 0, 0]
+    steps = game.store.db.execute("SELECT count(*) FROM trace WHERE kind = 'start' AND agent_id = 'research'")
+    assert steps.fetchone()[0] == 2
+
+
+def test_research_can_only_save_a_team_it_was_shown(game, monkeypatch):
+    monkeypatch.setattr(OneTeam, "teams", lambda self: [{"id": "other", "name": "Other", "about": "-"}])
+    monkeypatch.setattr(OneTeam, "profile", lambda self, i: {**TEAM, "id": i})
+    game.model.plan("lead", ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1}))
+    game.model.plan("research", ("write_prospect_file", {
+        "company_id": "kestrel", "person_id": "tomas", "why_it_fits": "-", "facts": []}))
+    game.event("tick")
+    assert game.stage() is None
 
 
 def test_a_polite_no_is_not_a_request_to_stop(game):

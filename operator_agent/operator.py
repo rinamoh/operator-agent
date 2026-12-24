@@ -14,7 +14,7 @@ from .outbox import Channel, Outbox
 from .policy import Policy
 from .registry import Registry
 from .store import NotAllowed, Store
-from .tools import Directory, build_tools, drop_followup, plan_followup, stop_contact
+from .tools import Directory, build_tools, drop_followup, plan_followup, stop_contact, teams_to_look_at
 
 # Caught by code before any agent reads the message.
 STOP_WORDS = re.compile(
@@ -211,9 +211,19 @@ class _Work:
         body, event_id = event["body"], event["event_id"]
         product_id = body["product_id"]
         if body["agent"] == "research":
-            self.executor.run(f"{event_id}:research", "research", "task",
-                              Subject(product_id=product_id), self.now)
-            return "Research looked for teams."
+            name = f"{event_id}:research"
+            teams = teams_to_look_at(self.store, self.memory, self.op.directory, product_id, name)
+            if not teams:
+                return "No teams are left to look at."
+            shown = self.memory.recall("work", "shown_to_research", product_id) or {}
+            for team in teams:
+                shown[team["id"]] = sorted({*shown.get(team["id"], []), name})
+            with self.store.together():
+                self.memory.remember("work", "shown_to_research", product_id, shown, name, self.now)
+                self.memory.remember("work", "research", "directory",
+                                     [self.op.directory.profile(team["id"]) for team in teams], name, self.now)
+            self.executor.run(name, "research", "task", Subject(product_id=product_id), self.now)
+            return f"Research looked at {len(teams)} teams."
         if "company_id" not in body:  # one task for each team, best first
             rows = self.store.db.execute(
                 "SELECT company_id FROM pipeline WHERE product_id = ? AND stage = 'found' ORDER BY at, company_id LIMIT ?",

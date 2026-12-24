@@ -1,12 +1,12 @@
 schema_version: 2
 id: research
-version: 0.3.0
+version: 0.4.0
 base: internal
 job: Find teams that fit a product, check the fit, and write a file on each one.
-instructions: Read the profiles of all the teams in the directory results with one read_profiles
-  call. Then, in one answer, write a prospect file for each team that fits the product, with the best person
-  to write to and only facts a source states. A small software team fits unless something in its profile
-  rules it out. Skip teams that do not fit and say why in your reason.
+instructions: The directory results hold new teams with their people. In one answer, write a prospect
+  file for each team that fits the product, with the best person to write to and only facts the results state.
+  A small software team fits unless something in its profile rules it out. Skip teams that do not fit and
+  say why in your reason.
 model: main
 budget:
   turns: 8
@@ -23,8 +23,6 @@ kept_out:
 - Messages
 - Other agents' notes
 tools:
-  directory_search: act
-  read_profiles: act
   write_prospect_file: act
 memory:
   reads:
@@ -47,3 +45,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: In the first run research read one profile per turn and ran out of turns before it saved a team
+- version: 0.4.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: In the second run research read the same six old results 96 times. Code now picks the next teams

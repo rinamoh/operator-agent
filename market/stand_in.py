@@ -32,15 +32,10 @@ class StandIn:
                 ("write_forecast", {"calls": 6, "because": "a fixed guess"})]
 
     def research(self, context: str, results: list) -> list:
-        if not results:
-            return [("directory_search", {})]
-        if len(results) == 1:
-            ids = re.findall(r'"id": "([a-z0-9-]+)"', results[0]["content"])
-            return [("read_profiles", {"company_ids": ids})] if ids else []
-        if any(m["name"] == "write_prospect_file" for m in results):
+        if results:
             return []
         files = []
-        for profile in json.loads(results[1]["content"])["profiles"]:
+        for profile in map(json.loads, re.findall(r'^\{"id".*$', context, re.M)):
             company_id, person_id = profile["id"], profile["people"][0]["id"]
             files.append(("write_prospect_file", {"company_id": company_id, "person_id": person_id,
                                                   "why_it_fits": "Small software team", "facts": []}))

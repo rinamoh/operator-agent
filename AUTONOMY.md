@@ -6,7 +6,7 @@ cannot choose its own level. The strictest answer wins, from the tool's level or
 <!-- generated -->
 | Level | Agent and tools |
 |---|---|
-| Does it alone | conversation: `record_promise`, `keep_promise`, `classify_reply`, `claim_lookup`, `record_opt_out`<br>lead: `assign_task`, `write_forecast`<br>outreach: `claim_lookup`, `draft_message`, `schedule_followup`<br>pilot: `record_promise`, `keep_promise`, `order_status`<br>research: `directory_search`, `read_profiles`, `write_prospect_file` |
+| Does it alone | conversation: `record_promise`, `keep_promise`, `classify_reply`, `claim_lookup`, `record_opt_out`<br>lead: `assign_task`, `write_forecast`<br>outreach: `claim_lookup`, `draft_message`, `schedule_followup`<br>pilot: `record_promise`, `keep_promise`, `order_status`<br>research: `write_prospect_file` |
 | Does it and tells the owner | conversation: `answer`, `book_call`, `handoff_to_owner`<br>lead: `write_report`<br>pilot: `update_customer` |
 | Waits for the owner | conversation: `quote_price`, `offer_discount`<br>lead: `ask_owner`<br>outreach: `send_message`<br>pilot: `submit_order` |
 <!-- end -->

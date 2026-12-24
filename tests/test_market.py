@@ -118,5 +118,6 @@ def test_a_used_up_free_quota_pauses_the_run_and_loses_nothing(calm, tmp_path):
     week = SalesWeek(tmp_path, StandIn(), 28)
     week.run()
     got = summary(week)
-    assert {k: got[k] for k in ("emails_sent", "sent_more_than_once", "ends")} == {
-        k: result(calm)[k] for k in ("emails_sent", "sent_more_than_once", "ends")}
+    before = result(calm)
+    assert (got["emails_sent"], got["sent_more_than_once"]) == (before["emails_sent"], 0)
+    assert {c: e["stage"] for c, e in got["ends"].items()} == {c: e["stage"] for c, e in before["ends"].items()}

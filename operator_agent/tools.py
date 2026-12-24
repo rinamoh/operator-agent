@@ -59,6 +59,17 @@ def fill(step: Step, text: str, quote: float | None = None, may_quote: bool = Fa
     return written, claims, quoted
 
 
+def teams_to_look_at(store, memory, directory: Directory, product_id: str, step_name: str) -> list[dict]:
+    """The next teams for research, teams nobody has seen first. Asking again for one step gives the same teams."""
+    known = {row["company_id"] for row in store.db.execute("SELECT company_id FROM pipeline")}
+    shown = memory.recall("work", "shown_to_research", product_id) or {}  # team: the steps that saw it
+
+    def looks(team: dict) -> int:
+        return len(set(shown.get(team["id"], [])) - {step_name})
+    found = [t for t in directory.teams() if t["id"] not in known and looks(t) < value("looks_per_team")]
+    return sorted(found, key=looks)[:value("teams_per_task")]
+
+
 def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
     text = {"type": "string"}
 
@@ -118,28 +129,12 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
 
     # Research
 
-    def directory_search(step, args, needs_owner):
-        known = {row["company_id"] for row in step.store.db.execute("SELECT company_id FROM pipeline")}
-        product_id = step.subject.product_id
-        shown = step.memory.recall("work", "shown_to_research", product_id) or {}  # team: the steps that saw it
-        found = [team for team in directory.teams() if team["id"] not in known
-                 and len(set(shown.get(team["id"], [])) - {step.name}) < value("looks_per_team")]
-        found.sort(key=lambda team: len(set(shown.get(team["id"], [])) - {step.name}))
-        found = found[:value("teams_per_task")]
-        for team in found:
-            shown[team["id"]] = sorted({*shown.get(team["id"], []), step.name})
-        step.memory.remember("work", "shown_to_research", product_id, shown, step.name, step.now)
-        step.memory.remember("work", "research", "directory", found, "market directory", step.now)
-        return {"teams": found}
-
-    def read_profiles(step, args, needs_owner):
-        return {"profiles": [directory.profile(company_id)
-                             for company_id in args["company_ids"][:value("teams_per_task")]]}
-
     def write_prospect_file(step, args, needs_owner):
         if step.store.db.execute("SELECT 1 FROM pipeline WHERE company_id = ?", (args["company_id"],)).fetchone():
             raise ValueError("we already work with this team; one product at a time")
         profile = directory.profile(args["company_id"])  # names and addresses come from here, not the model
+        if profile["id"] not in {team["id"] for team in step.memory.recall("work", "research", "directory") or []}:
+            raise ValueError("that team is not in your results")
         person = next((p for p in profile["people"] if p["id"] == args["person_id"]), None)
         if person is None:
             raise ValueError("that person is not in the team's profile")
@@ -262,9 +257,6 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                                  calls=number, because=str),
         "write_report": simple("Report progress to the owner.", write_report, text=str),
         "ask_owner": simple("Ask the owner to decide something.", ask_owner, question=str),
-        "directory_search": simple("List teams we do not know yet.", directory_search),
-        "read_profiles": simple("Read the public profiles of several teams at once.", read_profiles,
-                                company_ids={"type": "array", "items": text}),
         "write_prospect_file": simple(
             "Save a team that fits, with facts from its profile.", write_prospect_file,
             company_id=str, person_id=str, why_it_fits=str, facts={"type": "array", "items": text}),

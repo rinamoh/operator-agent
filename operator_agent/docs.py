@@ -19,7 +19,7 @@ DECIDED = {"brief": "the brief", "owner": "the owner", "proposed": "proposed, no
 SOURCES = {
     "goal": "`registry/owner.yaml` and the products for sale", "pipeline_counts": "pipeline table, counts only",
     "open_approvals": "outbox and questions to the owner", "last_forecast": "own-work memory",
-    "product_fit": "product entry", "directory_results": "last search of the market directory",
+    "product_fit": "product entry", "directory_results": "market directory: the next teams, picked by code",
     "prospect_file": "prospect memory", "prospect_thread": "inbox and sent messages, marked as outside text",
     "open_commitments": "promises in own-work memory", "product_entry": "product entry and what the owner changed",
     "approved_templates": "business memory", "pilot_terms": "own-work memory, from the signed pilot",

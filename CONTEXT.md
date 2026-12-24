@@ -75,7 +75,7 @@ Base `internal`: may never read text written by a prospect.
 | What enters | Source | Size limit (tokens) |
 |---|---|---|
 | `product_fit` | product entry | 300 |
-| `directory_results` | last search of the market directory | 2000 |
+| `directory_results` | market directory: the next teams, picked by code | 2000 |
 | `owner_rules` | business memory | 400 |
 
 **May write to:** prospect memory.

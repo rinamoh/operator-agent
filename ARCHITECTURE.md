@@ -9,7 +9,7 @@ happened. What the system knows is in a database, never in a chat history.
 | Agent | Role | Main tools | Wakes on |
 |---|---|---|---|
 | lead | Plans toward the goal, assigns work, forecasts | `assign_task`, `write_forecast`, `ask_owner` | Once a day, or when a company moves |
-| research | Finds teams that fit and writes a file on each | `directory_search`, `read_profiles`, `write_prospect_file` | A task from the lead |
+| research | Judges which new teams fit and writes a file on each | `write_prospect_file` | A task from the lead |
 | outreach | First message and follow-ups to one person | `send_message`, `claim_lookup` | A task, or a follow-up that is due |
 | conversation | Answers replies, quotes prices, books calls | `answer`, `quote_price`, `book_call`, `handoff_to_owner` | A reply |
 | pilot | Orders a signed pilot and keeps the customer informed | `submit_order`, `update_customer` | A signed pilot, or an order that changes |
