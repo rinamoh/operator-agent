@@ -1,0 +1,178 @@
+{
+  "models": "gemini:gemini-3.5-flash-lite,gemini:gemini-3.1-flash-lite",
+  "model_calls": 607,
+  "actual_usd": 0.0,
+  "list_price_usd": 0.3449,
+  "calls_booked": 2,
+  "pilots_ordered": 18,
+  "emails_sent": 48,
+  "sent_more_than_once": 0,
+  "outbox": {
+    "cancelled": 1,
+    "sent": 70
+  },
+  "right_ends": 1,
+  "teams": 32,
+  "ends": {
+    "kestrel": {
+      "stage": "contacted",
+      "right": false,
+      "reason": "First message sent"
+    },
+    "fernhill": {
+      "stage": "silent",
+      "right": false,
+      "reason": "No answer to 3 messages"
+    },
+    "quayside": {
+      "stage": "contacted",
+      "right": false,
+      "reason": "First message sent"
+    },
+    "brightwater": {
+      "stage": "opted_out",
+      "right": true,
+      "reason": "They asked us to stop"
+    },
+    "northgate": {
+      "stage": "in_conversation",
+      "right": false,
+      "reason": "They wrote to us"
+    },
+    "tealwood": {
+      "stage": "contacted",
+      "right": false,
+      "reason": "First message sent"
+    },
+    "ironbridge": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "lumen-row": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "saltmarsh": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "oakline": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "pinecrest": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "harborlight": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "cobalt-yard": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "maplegate": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "riverstone": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "foxglove": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "windmere": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "greyfield": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "amberline": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "stonebrook": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "clearwell": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "birchway": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "silverpoint": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "moorland": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "juniper-lane": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "redfern": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "willowbank": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "copperfield": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "highmoor": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "sandpiper": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "larkhill": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "ashgrove": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    }
+  }
+}
