@@ -16,7 +16,7 @@ from operator_agent.operator import Operator, current_registry
 from operator_agent.registry import load_registry
 from operator_agent.store import Store
 
-from .owner import SCRIPT, approves, schedule_script
+from .owner import REASON, SCRIPT, approves, schedule_script
 from .sandbox import DAY, HOUR, SandboxMarket
 from .stand_in import StandIn
 
@@ -75,7 +75,8 @@ class SalesWeek:
             item = self._item(row["step_name"])
             decision = {"item": item["step_name"], "approved": approves(item, products.get(item["body"].get("product_id")))}
             self._deliver({"event_id": f"decision:{item['step_name']}", "kind": "approval.decided",
-                           "happened_at": event["happened_at"], "body": decision})
+                           "happened_at": event["happened_at"],
+                           "body": decision if decision["approved"] else {**decision, "reason": REASON}})
 
     def _answer_questions(self, event: dict) -> None:
         questions = Memory(self.store).about("work", "questions")

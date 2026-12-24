@@ -118,8 +118,11 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return {"assigned": teams}
 
     def write_forecast(step, args, needs_owner):
-        forecast = {"calls": float(args["calls"]), "because": args["because"], "made_at": step.now}
+        forecast = {"calls": float(args["calls"]), "next_7_days": float(args["next_7_days"]),
+                    "because": args["because"], "made_at": step.now}
         step.memory.remember("work", "lead", "forecast", forecast, step.name, step.now)
+        if not step.memory.recall("work", "lead", "forecast_to_score"):
+            step.memory.remember("work", "lead", "forecast_to_score", forecast, step.name, step.now)
         return {"saved": True}
 
     def write_report(step, args, needs_owner):
@@ -259,8 +262,9 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
     return {
         "assign_task": simple("Give work to research or outreach.", assign_task,
                               agent=str, product_id=str, teams=number),
-        "write_forecast": simple("Save how many calls you expect by the end.", write_forecast,
-                                 calls=number, because=str),
+        "write_forecast": simple("Save how many calls you expect by the end, and in the next 7 days alone. After 7 "
+                                 "days it is compared with what happened.", write_forecast,
+                                 calls=number, next_7_days=number, because=str),
         "write_report": simple("Report progress to the owner.", write_report, text=str),
         "ask_owner": simple("Ask the owner to decide something.", ask_owner, question=str),
         "write_prospect_file": simple(

@@ -29,7 +29,7 @@ class StandIn:
             return []
         work = {"product_id": "delivery-harness", "teams": 6}
         return [("assign_task", {"agent": "research", **work}), ("assign_task", {"agent": "outreach", **work}),
-                ("write_forecast", {"calls": 6, "because": "a fixed guess"})]
+                ("write_forecast", {"calls": 6, "next_7_days": 3, "because": "a fixed guess"})]
 
     def research(self, context: str, results: list) -> list:
         if results:

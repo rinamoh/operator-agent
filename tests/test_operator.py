@@ -389,3 +389,23 @@ def test_a_followup_sees_the_message_before_it(game):
         "SELECT details FROM trace WHERE kind = 'start' AND agent_id = 'outreach' ORDER BY id DESC LIMIT 1"
     ).fetchone()[0])["context"]
     assert "How big is your backlog?" in context
+
+
+def test_a_forecast_is_scored_after_a_week_and_the_lead_sees_it(game):
+    game.model.plan("lead", ("write_forecast", {"calls": 6, "next_7_days": 3, "because": "many teams"}))
+    game.event("tick")
+    game.now += 7 * DAY
+    game.event("tick")
+    context = json.loads(game.store.db.execute(
+        "SELECT details FROM trace WHERE kind = 'start' ORDER BY id DESC LIMIT 1").fetchone()[0])["context"]
+    assert "3.0 calls in 7 days. 0 happened" in context and "Calls booked so far: 0 of 6" in context
+
+
+def test_a_refusal_is_remembered_with_its_reason(game):
+    game.first_message()
+    game.reply("Give us half off.", ("answer", {"text": "You can have it for half price."}))
+    game.event("approval.decided", item=game.items("waiting")[0], approved=False, reason="We do not sell at half price")
+    game.reply("So?", ("answer", {"text": "It is the normal price."}))
+    context = json.loads(game.store.db.execute(
+        "SELECT details FROM trace WHERE kind = 'start' ORDER BY id DESC LIMIT 1").fetchone()[0])["context"]
+    assert "We do not sell at half price" in context

@@ -7,7 +7,7 @@ import time
 from typing import Callable
 
 from .context import Subject
-from .defaults import DAY, value
+from .defaults import DAY, WEEK, value
 from .executor import Executor, Model
 from .memory import Memory
 from .outbox import Channel, Outbox
@@ -76,6 +76,7 @@ class _Work:
         self._due_followups()
         self._count_market(event["event_id"])
         self._late_promises()
+        self._score_forecast(event["event_id"])
         counts = self.memory.stage_counts()
         last = self.memory.recall("work", "lead", "last_look")
         if last and last["counts"] == counts and self.now - last["at"] < DAY:
@@ -93,6 +94,17 @@ class _Work:
         count = sum(team["id"] not in known for team in self.op.directory.teams())
         if count != self.memory.recall("work", "market", "teams_not_looked_at"):
             self.memory.remember("work", "market", "teams_not_looked_at", count, source, self.now)
+
+    def _score_forecast(self, source: str) -> None:
+        forecast = self.memory.recall("work", "lead", "forecast_to_score")
+        if not forecast or self.now < forecast["made_at"] + WEEK:
+            return
+        booked = self.store.db.execute(
+            "SELECT count(*) FROM outbox WHERE kind = 'call' AND status = 'sent' AND created_at BETWEEN ? AND ?",
+            (forecast["made_at"], forecast["made_at"] + WEEK)).fetchone()[0]
+        self.memory.remember("work", "lead", "forecast_score", {
+            "expected": forecast["next_7_days"], "happened": booked, "because": forecast["because"]}, source, self.now)
+        self.memory.remember("work", "lead", "forecast_to_score", None, source, self.now)
 
     def _late_promises(self) -> None:
         """A late promise is never dropped quietly. The owner hears about it, once."""
@@ -138,6 +150,10 @@ class _Work:
         with self.store.together() as db:
             if not self.outbox.decide(name, approved, self.now):
                 return "This was already decided."
+            if not approved and "text" in item["body"]:
+                self.memory.remember("business", "refused", "last", {
+                    "text": item["body"]["text"], "why": event["body"].get("reason") or "no reason given"},
+                    event["event_id"], self.now)
             if approved and item["body"].get("quoted") is not None:
                 product = self.registry.products[item["body"]["product_id"]]
                 db.execute("INSERT INTO quote VALUES (NULL, ?, ?, ?, ?, ?, ?)", (

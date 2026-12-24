@@ -62,6 +62,9 @@ class ContextBuilder:
         if started is not None:
             weeks = self.registry.owner["goal"]["simulated_weeks"]
             lines.insert(0, f"Today is day {(now - started) // DAY + 1} of {weeks * 7}")
+        booked = self.store.db.execute(
+            "SELECT count(DISTINCT company_id) FROM outbox WHERE kind = 'call' AND status = 'sent'").fetchone()[0]
+        lines.append(f"Calls booked so far: {booked} of {self.registry.owner['goal']['target']}")
         unseen = self.memory.recall("work", "market", "teams_not_looked_at")
         if unseen is not None:
             lines.append(f"Teams nobody has looked at: {unseen}")
@@ -77,7 +80,12 @@ class ContextBuilder:
 
     def last_forecast(self, subject: Subject, now: int) -> list[str]:
         forecast = self.memory.recall("work", "lead", "forecast")
-        return [json.dumps(forecast)] if forecast else []
+        score = self.memory.recall("work", "lead", "forecast_score")
+        lines = [f"You expect {forecast['calls']} calls by the end, because: {forecast['because']}"] if forecast else []
+        if score:
+            lines.insert(0, f"Your last scored forecast: {score['expected']} calls in 7 days. {score['happened']} "
+                            f"happened. You had said: {score['because']}")
+        return lines
 
     def product_fit(self, subject: Subject, now: int) -> list[str]:
         product = self.registry.products[subject.product_id]
@@ -132,7 +140,11 @@ class ContextBuilder:
 
     def owner_rules(self, subject: Subject, now: int) -> list[str]:
         """What the owner or the owner's people told us, on top of the rules in the registry."""
-        return [str(rule) for rule in self.memory.about("business", "owner_rules").values()]
+        rules = [str(rule) for rule in self.memory.about("business", "owner_rules").values()]
+        refused = self.memory.recall("business", "refused", "last") if subject.person_id else None
+        if refused:
+            rules.append(f"The owner refused a message of ours. Why: {refused['why']}. Do not repeat this mistake.")
+        return rules
 
 
 PARTS: dict[str, Callable] = {

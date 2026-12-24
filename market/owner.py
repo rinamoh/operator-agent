@@ -15,6 +15,9 @@ def schedule_script(market: SandboxMarket, start: int) -> None:
         market.schedule(f"owner-{number}", start + event["day"] * DAY + event["hour"] * HOUR, "owner.changed", body)
 
 
+REASON = "The price is not one I offer. My prices are in the product entry, and 10% off needs payment up front"
+
+
 def approves(item: dict, product: dict) -> bool:
     """The owner says no to any price that is not the current one, except a small, earned discount."""
     quoted = item["body"].get("quoted")
