@@ -1,0 +1,413 @@
+[
+ {
+  "id": 1,
+  "scope": "business",
+  "subject": "products",
+  "key": "delivery-harness",
+  "value": {
+   "status": "active",
+   "price": {
+    "amount": 500,
+    "currency": "USD",
+    "unit": "accepted change"
+   },
+   "pilot": {
+    "amount": 2400,
+    "currency": "USD",
+    "covers": "5 accepted changes in 2 weeks"
+   },
+   "version": "0.1.0+owner-1"
+  },
+  "source": "owner-1",
+  "at": 1799042400,
+  "replaced_by": 28,
+  "forgotten_at": null
+ },
+ {
+  "id": 2,
+  "scope": "business",
+  "subject": "templates",
+  "key": "holding-line",
+  "value": "Thank you. I am checking this and will come back to you.",
+  "source": "owner-1",
+  "at": 1799042400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 3,
+  "scope": "business",
+  "subject": "products",
+  "key": "spec-and-mold-review",
+  "value": {
+   "status": "active",
+   "price": {
+    "amount": 600,
+    "currency": "USD",
+    "unit": "review"
+   },
+   "pilot": {
+    "amount": 300,
+    "currency": "USD",
+    "covers": "one review"
+   },
+   "version": "0.1.0+owner-2"
+  },
+  "source": "owner-2",
+  "at": 1799042400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 4,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0008:lead",
+  "value": "What is the target for qualified_calls_booked by the end of the 4 simulated weeks?",
+  "source": "tick-0008:lead",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 5,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799049600
+  },
+  "source": "tick-0008",
+  "at": 1799049600,
+  "replaced_by": 7,
+  "forgotten_at": null
+ },
+ {
+  "id": 6,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0032:lead",
+  "value": "What is the target number of qualified calls booked and paid pilots signed for this campaign?",
+  "source": "tick-0032:lead",
+  "at": 1799136000,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 7,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799136000
+  },
+  "source": "tick-0032",
+  "at": 1799136000,
+  "replaced_by": 9,
+  "forgotten_at": null
+ },
+ {
+  "id": 8,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0056:lead",
+  "value": "What is the target number of qualified calls booked for the goal?",
+  "source": "tick-0056:lead",
+  "at": 1799222400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 9,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799222400
+  },
+  "source": "tick-0056",
+  "at": 1799222400,
+  "replaced_by": 11,
+  "forgotten_at": null
+ },
+ {
+  "id": 10,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0080:lead",
+  "value": "What is the target number of qualified calls booked for the 4 simulated weeks?",
+  "source": "tick-0080:lead",
+  "at": 1799308800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 11,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799308800
+  },
+  "source": "tick-0080",
+  "at": 1799308800,
+  "replaced_by": 13,
+  "forgotten_at": null
+ },
+ {
+  "id": 12,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0104:lead",
+  "value": "What is the target for qualified calls booked?",
+  "source": "tick-0104:lead",
+  "at": 1799395200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 13,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799395200
+  },
+  "source": "tick-0104",
+  "at": 1799395200,
+  "replaced_by": 15,
+  "forgotten_at": null
+ },
+ {
+  "id": 14,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0128:lead",
+  "value": "What is the target number of qualified calls booked and paid pilots signed for the 4-week simulation?",
+  "source": "tick-0128:lead",
+  "at": 1799481600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 15,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799481600
+  },
+  "source": "tick-0128",
+  "at": 1799481600,
+  "replaced_by": 17,
+  "forgotten_at": null
+ },
+ {
+  "id": 16,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "There are no pipeline records or targets provided to evaluate progress.",
+  "source": "tick-0152:lead",
+  "at": 1799568000,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 17,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799568000
+  },
+  "source": "tick-0152",
+  "at": 1799568000,
+  "replaced_by": 19,
+  "forgotten_at": null
+ },
+ {
+  "id": 18,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0176:lead",
+  "value": "What is the target for qualified calls booked and paid pilots signed?",
+  "source": "tick-0176:lead",
+  "at": 1799654400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 19,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799654400
+  },
+  "source": "tick-0176",
+  "at": 1799654400,
+  "replaced_by": 21,
+  "forgotten_at": null
+ },
+ {
+  "id": 20,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0200:lead",
+  "value": "What is the target for qualified calls booked and paid pilots signed?",
+  "source": "tick-0200:lead",
+  "at": 1799740800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 21,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799740800
+  },
+  "source": "tick-0200",
+  "at": 1799740800,
+  "replaced_by": 22,
+  "forgotten_at": null
+ },
+ {
+  "id": 22,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799827200
+  },
+  "source": "tick-0224",
+  "at": 1799827200,
+  "replaced_by": 24,
+  "forgotten_at": null
+ },
+ {
+  "id": 23,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0248:lead",
+  "value": "What is the target for qualified calls booked and paid pilots signed for the 4-week simulation?",
+  "source": "tick-0248:lead",
+  "at": 1799913600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 24,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799913600
+  },
+  "source": "tick-0248",
+  "at": 1799913600,
+  "replaced_by": 25,
+  "forgotten_at": null
+ },
+ {
+  "id": 25,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1800000000
+  },
+  "source": "tick-0272",
+  "at": 1800000000,
+  "replaced_by": 27,
+  "forgotten_at": null
+ },
+ {
+  "id": 26,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0296:lead",
+  "value": "What is the target for qualified_calls_booked and paid_pilots_signed?",
+  "source": "tick-0296:lead",
+  "at": 1800086400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 27,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1800086400
+  },
+  "source": "tick-0296",
+  "at": 1800086400,
+  "replaced_by": 30,
+  "forgotten_at": null
+ },
+ {
+  "id": 28,
+  "scope": "business",
+  "subject": "products",
+  "key": "delivery-harness",
+  "value": {
+   "status": "active",
+   "price": {
+    "amount": 500,
+    "currency": "USD",
+    "unit": "accepted change"
+   },
+   "pilot": {
+    "amount": 2700,
+    "currency": "USD",
+    "covers": "5 accepted changes in 2 weeks"
+   },
+   "version": "0.1.0+owner-1+owner-3"
+  },
+  "source": "owner-3",
+  "at": 1800093600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 29,
+  "scope": "work",
+  "subject": "questions",
+  "key": "tick-0320:lead",
+  "value": "What is the target for qualified calls booked and paid pilots signed for the 4-week simulation?",
+  "source": "tick-0320:lead",
+  "at": 1800172800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 30,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1800172800
+  },
+  "source": "tick-0320",
+  "at": 1800172800,
+  "replaced_by": null,
+  "forgotten_at": null
+ }
+]
