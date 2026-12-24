@@ -1,0 +1,43 @@
+"""Every number we chose ourselves, with who chose it and why. No other file may hold one."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Default:
+    value: float
+    chosen_by: str
+    why: str
+
+
+MINUTE = 60
+DAY = 24 * 60 * MINUTE
+WEEK = 7 * DAY
+
+DEFAULTS = {
+    "company_hold_seconds": Default(600, "build", "Longer than one agent step, so only a crash lets it run out"),
+    "sent_list_wait_seconds": Default(120, "build", "A sent list can be a little behind"),
+    "tries_without_key": Default(2, "build", "One real try and one repeat, then the owner decides"),
+    "tries_with_key": Default(5, "build", "Repeats are safe with a key, but should not go on for ever"),
+    "stop_wait_seconds": Default(10, "build", "The contract allows 15 seconds for the whole answer"),
+    "answer_margin_seconds": Default(5, "build", "So our answer still arrives before the deadline"),
+    "relay_workers": Default(3, "build", "The relay allows 4 open waits; one stays free"),
+    "relay_wait_seconds": Default(25, "Sim Hours", "The longest wait the relay allows"),
+    "reply_tries": Default(3, "build", "A lost reply is sent again; Sim Hours keeps the first"),
+    "connect_tries": Default(4, "build", "Enough for a short network break"),
+    "summary_characters": Default(2000, "Sim Hours", "The contract's limit"),
+    "unasked_per_person_per_week": Default(2, "proposed to the owner", "Named in the standup question"),
+    "unasked_per_company_per_week": Default(3, "proposed to the owner", "Stops writing to colleagues instead"),
+    "followup_after_days": Default(4, "build", "Gives a busy person most of a working week to answer"),
+    "followups_before_silent": Default(2, "build", "After two unanswered follow-ups we stop on our own"),
+    "company_wait_seconds": Default(300, "build", "How long one event waits for another about the same company"),
+    "prospect_facts": Default(8, "build", "Keeps a prospect file short enough to be read in full"),
+    "teams_per_task": Default(6, "build", "One research step can still read every profile it is given"),
+    "answer_tokens": Default(1200, "build", "Enough for one short email and its reason"),
+    "model_tries": Default(4, "build", "Enough for a short rate limit"),
+    "characters_per_token": Default(4, "build", "A rough estimate, used before the model reports the real count"),
+}
+
+
+def value(name: str) -> int:
+    return int(DEFAULTS[name].value)
