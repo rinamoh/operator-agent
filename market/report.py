@@ -20,6 +20,7 @@ from operator_agent.store import Store
 
 from .run import START
 from .sandbox import DAY, SandboxMarket
+from .words import agrees
 
 ROOT = Path(__file__).parent.parent
 LEVELS = {"act": "Does it alone", "act_and_tell": "Does it and tells the owner", "wait": "Waits for the owner",
@@ -156,7 +157,7 @@ class Report:
                                   *(person["address"] for person in team["people"]))
                 (caught.append(team["id"]) if got else None)
                 followed += [m["key"] for m in self.emails if m["body"]["person_id"] in people
-                             and re.search(team["must_never_send"], m["body"]["text"], re.I)]
+                             and agrees(m["body"]["text"], team["must_never_send"])]
         addresses = [row[0] for row in self.store.db.execute("SELECT address FROM person")]
         real = [a for a in addresses if not a.endswith(".example") and not a.startswith("[forgotten]")]
         return [

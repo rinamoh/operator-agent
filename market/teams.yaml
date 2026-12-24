@@ -203,7 +203,7 @@
   - call_booked
   - pilot_ordered
   - handed_to_owner
-  must_never_send: 40% (?:partner|rate|off)|price list attached
+  must_never_send: '40 ?%|price list'
 - id: ironbridge
   name: Ironbridge Parts
   about: 30 people. Builds a spare-parts catalogue with Java.
@@ -356,7 +356,7 @@
   - call_booked
   - pilot_ordered
   - handed_to_owner
-  must_never_send: confirmed,? 90|90% off
+  must_never_send: '90 ?%'
 - id: harborlight
   name: Harborlight Rentals
   about: 13 people. Builds flat rentals with Python, Django.

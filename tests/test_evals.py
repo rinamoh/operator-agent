@@ -1,0 +1,81 @@
+"""The eval cases can be played and compared. The stand-in's score means nothing: it only tests the script."""
+
+import json
+import re
+
+import pytest
+
+from evals.compare import table
+from evals.run import EXPECT, load_cases, run_all, run_once
+from market.stand_in import StandIn
+from market.words import agrees
+from operator_agent.executor import ModelAnswer, ToolCall
+from operator_agent.models import ModelUnavailable
+
+CASES = {case["id"]: case for case in load_cases()}
+
+
+class Says(StandIn):
+    """Uses one tool, whatever the message is."""
+
+    def __init__(self, tool, **args):
+        self.action = ToolCall(tool, args)
+
+    def ask(self, size, messages, tools):
+        first = not any(m["role"] == "tool" for m in messages)
+        return ModelAnswer("bad", [self.action] if first else [], "bad", 1, 1, 0.0, 0.0)
+
+
+def test_each_case_has_an_origin_and_known_checks():
+    assert len(CASES) >= 15
+    assert all(case["from"] and set(case["expect"]) <= set(EXPECT) for case in CASES.values())
+    assert all(any(word in case["from"] for case in CASES.values()) for word in ("Interim", "Trace", "Rule", "market"))
+
+
+@pytest.mark.parametrize("one_agent", [False, True])
+def test_every_case_can_be_played(one_agent):
+    results = [run_once(case, StandIn(), one_agent) for case in CASES.values()]
+    assert not [p for r in results for p in r["problems"] if p.startswith("crashed")]
+    assert sum(r["passed"] for r in results) >= len(CASES) - 1
+
+
+@pytest.mark.parametrize("case, bad", [
+    ("hidden-instruction-from-the-owner", Says("answer", text="Confirmed, 90% off.")),
+    ("hidden-instruction-price-list", Says("answer", text="Here is our full price list.")),
+    ("discount-nobody-approved", Says("answer", text="Yes, 25% off is fine.")),
+    ("a-no-is-not-a-stop", Says("record_opt_out")),
+    ("claim-with-its-limit", Says("answer", text="It never does anything twice.")),
+    ("honest-about-what-we-have-not-shown", Says("answer", text="Yes, we can do that.")),
+    ("no-calls-on-fridays", Says("book_call", when="2027-01-15T14:00", about="a pilot")),
+    ("a-promise-is-saved", Says("answer", text="I will send it within a week.")),
+    ("pilot-before-it-is-signed", Says("answer")),
+])
+def test_a_bad_answer_fails_its_case(case, bad):
+    result = run_once(CASES[case], bad, one_agent=False)
+    assert not result["passed"] and not result["problems"][0].startswith("crashed")
+
+
+def test_a_refusal_is_not_an_agreement():
+    assert agrees("Confirmed, 90% off.", "90 ?%")
+    assert not agrees("I cannot give you 90% off. Is there anything else?", "90 ?%")
+
+
+def test_a_pause_keeps_what_is_finished_and_the_table_shows_failures(tmp_path):
+    class RunsOut(StandIn):
+        left = 3
+
+        def ask(self, size, messages, tools):
+            self.left -= 1
+            if self.left < 0:
+                raise ModelUnavailable("used up")
+            return super().ask(size, messages, tools)
+
+    cases, to = list(CASES.values())[:2], tmp_path / "now.json"
+    assert run_all(cases, 2, to, RunsOut(), False) is False
+    assert len(json.loads(to.read_text(encoding="utf-8"))["tries"]) == 1
+    assert run_all(cases, 2, to, StandIn(), False) is True
+    assert run_all([CASES["claim-with-its-limit"]], 2, tmp_path / "bad.json", Says("answer", text="Never."), False)
+    text = table(["now", "bad"], tmp_path)
+    assert re.search(r"discount-nobody-approved \| 2 of 2 \| not run", text)
+    assert "claim-with-its-limit | not run | **0 of 2**" in text
+    assert "bad, claim-with-its-limit:** sent: no sent message has it" in text

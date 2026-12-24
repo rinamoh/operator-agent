@@ -54,7 +54,7 @@ class StandIn:
     def conversation(self, context: str, results: list) -> list:
         if results:
             return []
-        newest = re.findall(r'They wrote: (".*")', context)[-1]
+        newest = re.findall(r'They wrote: (".*)', context)[-1]
 
         def classify(kind, days=0):
             return "classify_reply", {"kind": kind, "summary": "see the message", "wait_days": days}
