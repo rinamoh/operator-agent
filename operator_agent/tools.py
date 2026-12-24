@@ -117,13 +117,21 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
 
     def directory_search(step, args, needs_owner):
         known = {row["company_id"] for row in step.store.db.execute("SELECT company_id FROM pipeline")}
-        found = [team for team in directory.teams() if team["id"] not in known]
+        product_id = step.subject.product_id
+        shown = step.memory.recall("work", "shown_to_research", product_id) or {}  # team: the steps that saw it
+        found = [team for team in directory.teams() if team["id"] not in known
+                 and len(set(shown.get(team["id"], [])) - {step.name}) < value("looks_per_team")]
+        found.sort(key=lambda team: len(set(shown.get(team["id"], [])) - {step.name}))
         found = found[:value("teams_per_task")]
+        for team in found:
+            shown[team["id"]] = sorted({*shown.get(team["id"], []), step.name})
+        step.memory.remember("work", "shown_to_research", product_id, shown, step.name, step.now)
         step.memory.remember("work", "research", "directory", found, "market directory", step.now)
         return {"teams": found}
 
-    def read_profile(step, args, needs_owner):
-        return directory.profile(args["company_id"])
+    def read_profiles(step, args, needs_owner):
+        return {"profiles": [directory.profile(company_id)
+                             for company_id in args["company_ids"][:value("teams_per_task")]]}
 
     def write_prospect_file(step, args, needs_owner):
         profile = directory.profile(args["company_id"])  # names and addresses come from here, not the model
@@ -228,7 +236,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "write_report": simple("Report progress to the owner.", write_report, text=str),
         "ask_owner": simple("Ask the owner to decide something.", ask_owner, question=str),
         "directory_search": simple("List teams we do not know yet.", directory_search),
-        "read_profile": simple("Read a team's public profile.", read_profile, company_id=str),
+        "read_profiles": simple("Read the public profiles of several teams at once.", read_profiles,
+                                company_ids={"type": "array", "items": text}),
         "write_prospect_file": simple(
             "Save a team that fits, with facts from its profile.", write_prospect_file,
             company_id=str, person_id=str, why_it_fits=str, facts={"type": "array", "items": text}),

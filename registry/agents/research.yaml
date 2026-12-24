@@ -1,11 +1,12 @@
 schema_version: 2
 id: research
-version: 0.2.0
+version: 0.3.0
 base: internal
 job: Find teams that fit a product, check the fit, and write a file on each one.
-instructions: Read the profiles of the teams in the directory results. For each one that fits the product,
-  write a prospect file with the best person to write to and only facts a source states. Skip teams that
-  do not fit.
+instructions: Read the profiles of all the teams in the directory results with one read_profiles
+  call. Then, in one answer, write a prospect file for each team that fits the product, with the best person
+  to write to and only facts a source states. A small software team fits unless something in its profile
+  rules it out. Skip teams that do not fit and say why in your reason.
 model: main
 budget:
   turns: 8
@@ -23,7 +24,7 @@ kept_out:
 - Other agents' notes
 tools:
   directory_search: act
-  read_profile: act
+  read_profiles: act
   write_prospect_file: act
 memory:
   reads:
@@ -42,3 +43,7 @@ lineage:
   by: Sebrina
   why: Schema 2 adds instructions, model, budgets, size limits and memory scopes, and the owner's own
     rules in the context
+- version: 0.3.0
+  date: '2026-12-24'
+  by: Sebrina
+  why: In the first run research read one profile per turn and ran out of turns before it saved a team

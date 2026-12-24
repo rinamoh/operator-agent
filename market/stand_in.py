@@ -4,6 +4,7 @@ It is for testing the system from end to end. Its results say nothing about how 
 sell, and must never be reported as theirs.
 """
 
+import json
 import re
 
 from operator_agent.executor import ModelAnswer, ToolCall
@@ -35,12 +36,12 @@ class StandIn:
             return [("directory_search", {})]
         if len(results) == 1:
             ids = re.findall(r'"id": "([a-z0-9-]+)"', results[0]["content"])
-            return [("read_profile", {"company_id": company_id}) for company_id in ids]
+            return [("read_profiles", {"company_ids": ids})] if ids else []
         if any(m["name"] == "write_prospect_file" for m in results):
             return []
         files = []
-        for profile in results[1:]:
-            company_id, person_id = re.findall(r'"id": "([a-z0-9-]+)"', profile["content"])[:2]
+        for profile in json.loads(results[1]["content"])["profiles"]:
+            company_id, person_id = profile["id"], profile["people"][0]["id"]
             files.append(("write_prospect_file", {"company_id": company_id, "person_id": person_id,
                                                   "why_it_fits": "Small software team", "facts": []}))
         return files

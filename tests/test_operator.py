@@ -233,3 +233,14 @@ def test_the_owner_is_asked_one_question_at_a_time(game):
     game.model.plan("lead", ("ask_owner", {"question": "Which month?"}))
     game.event("tick")
     assert [q["answer"] for q in game.memory.about("work", "questions").values()] == ["The second.", None]
+
+
+def test_a_team_that_was_not_chosen_comes_back_once_and_no_more(game):
+    for day in range(4):
+        game.model.plan("lead", ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1}))
+        game.model.plan("research", ("directory_search", {}))
+        game.event("tick")
+        game.now += DAY
+    results = [json.loads(row[0])["result"] for row in game.store.db.execute(
+        "SELECT details FROM trace WHERE kind = 'action' AND agent_id = 'research' ORDER BY id")]
+    assert [len(r["teams"]) for r in results] == [1, 1, 0, 0]

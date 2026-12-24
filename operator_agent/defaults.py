@@ -33,6 +33,7 @@ DEFAULTS = {
     "company_wait_seconds": Default(300, "build", "How long one event waits for another about the same company"),
     "prospect_facts": Default(8, "build", "Keeps a prospect file short enough to be read in full"),
     "teams_per_task": Default(6, "build", "One research step can still read every profile it is given"),
+    "looks_per_team": Default(2, "build", "A team that was not chosen gets one more look, after all the others"),
     "answer_tokens": Default(1200, "build", "Enough for one short email and its reason"),
     "model_tries": Default(4, "build", "Enough for a short rate limit"),
     "model_rest_seconds": Default(600, "build", "A used-up model should not slow down every call"),

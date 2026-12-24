@@ -9,7 +9,7 @@ TOOL_MINIMUM_LEVEL = {
     "write_report": "act_and_tell",
     "ask_owner": "wait",
     "directory_search": "act",
-    "read_profile": "act",
+    "read_profiles": "act",
     "write_prospect_file": "act",
     "claim_lookup": "act",
     "draft_message": "act",
