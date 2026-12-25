@@ -40,6 +40,7 @@ class Situation:
     body: dict
     now: int
     created_at: int | None = None  # set when the action was saved earlier
+    name: str = ""  # its name in the outbox, once it is saved
 
     @property
     def product(self) -> dict:
@@ -85,11 +86,12 @@ class Situation:
         return value(name) if changed is None else changed
 
     def unasked_this_week(self, field: str, wanted: str) -> int:
-        """Counts sent messages, and those that may have been sent."""
+        """Counts sent messages, and those that may have been sent. A message that is tried again does not count itself."""
         return self.memory.store.db.execute(
             f"""SELECT count(*) FROM outbox WHERE kind = 'email' AND json_extract(body, '$.unasked') = 1
-                AND status IN ('sending', 'sent', 'asked_owner') AND last_try_at > ? AND {field} = ?""",
-            (self.now - WEEK, wanted),
+                AND status IN ('sending', 'sent', 'asked_owner') AND last_try_at > ? AND {field} = ?
+                AND step_name != ?""",
+            (self.now - WEEK, wanted, self.name),
         ).fetchone()[0]
 
 
@@ -191,8 +193,9 @@ def out_of_date(s: Situation) -> str | None:
         return "never"
     if agreed:
         return None
+    since = s.created_at - 1 if s.unasked else s.created_at  # a first message can cross their own in the same moment
     wrote_again = s.memory.store.db.execute(
-        "SELECT 1 FROM inbox WHERE person_id = ? AND happened_at > ?", (s.body["person_id"], s.created_at)
+        "SELECT 1 FROM inbox WHERE person_id = ? AND happened_at > ?", (s.body["person_id"], since)
     ).fetchone()
     return "never" if wrote_again else None
 
@@ -217,9 +220,9 @@ class Policy:
         self.rules = rules
 
     def decide(self, level: str, company_id: str, kind: str, body: dict, now: int,
-               created_at: int | None = None) -> Decision:
+               created_at: int | None = None, name: str = "") -> Decision:
         """The strictest answer wins: the agent's own level, or any rule."""
-        situation = Situation(self.memory, self.registry, company_id, kind, body, now, created_at)
+        situation = Situation(self.memory, self.registry, company_id, kind, body, now, created_at, name)
         reasons = []
         for rule in self.rules:
             answer = CHECKS[rule["check"]](situation)
@@ -230,7 +233,8 @@ class Policy:
 
     def before_send(self, item: dict, now: int) -> str | None:
         """For the Outbox. Returns the problem, or None if the item may go out now."""
-        decision = self.decide("act", item["company_id"], item["kind"], item["body"], now, item["created_at"])
+        decision = self.decide("act", item["company_id"], item["kind"], item["body"], now, item["created_at"],
+                               item["step_name"])
         if decision.level == "never" or (decision.level == "wait" and item["decided_at"] is None):
             return "; ".join(decision.reasons)
         return None

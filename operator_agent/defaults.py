@@ -18,7 +18,7 @@ DEFAULTS = {
     "company_hold_seconds": Default(600, "build", "Longer than one agent step, so only a crash lets it run out"),
     "sent_list_wait_seconds": Default(120, "build", "A sent list can be a little behind"),
     "tries_without_key": Default(2, "build", "One real try and one repeat, then the owner decides"),
-    "tries_with_key": Default(12, "build", "Repeats are safe with a key, and a service can be down for some days"),
+    "tries_with_key": Default(50, "build", "Repeats are safe with a key. Each event is one try, and a service can be down for some days"),
     "stop_wait_seconds": Default(10, "build", "The contract allows 15 seconds for the whole answer"),
     "answer_margin_seconds": Default(5, "build", "So our answer still arrives before the deadline"),
     "relay_workers": Default(3, "build", "The relay allows 4 open waits; one stays free"),

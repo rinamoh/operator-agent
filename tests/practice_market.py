@@ -141,7 +141,7 @@ class PracticeMarket:
         if channel != "practice-approvals":
             return self.service("teamchat_request_approval", {"error": "channel_unknown"}, "error")
         name = f"apr_{len(self.approvals) + 1}"
-        self.approvals[name] = {"approval_id": name, "subject": subject, "amount": amount, "status": "pending"}
+        self.approvals[name] = {"approval_id": name, "subject": subject, "amount": amount, "reason": reason, "status": "pending"}
         return self.service("teamchat_request_approval", dict(self.approvals[name]))
 
     def teamchat_get_approval(self, approval_id):

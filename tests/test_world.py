@@ -2,6 +2,7 @@
 
 import json
 import zipfile
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -16,6 +17,7 @@ from operator_agent.world import WorldHandler
 from tests.practice_market import BRIEF, SESSION, PracticeMarket, persona
 from tests.test_operator import Scripted
 
+START = datetime(2026, 12, 22, 9)
 ORDER = ("classify_reply", {"kind": "interested", "summary": "wants a call and a pilot"})
 AGREE = ("agree_pilot", {"start_week": "week 2", "request": "A small billing page"})
 BOOK = ("book_call", {"when": "p-d3-1000", "about": "the pilot"})
@@ -33,10 +35,10 @@ class Week:
 
     def deliver(self, event_id, kind, **payload):
         return self.door.deliver({"event_id": event_id, "kind": kind, "payload": payload,
-                                  "virtual_now": f"2026-12-{22 + self.day}T09:00:00Z"}, "run-1", 20)
+                                  "virtual_now": (START + timedelta(days=self.day)).strftime("%Y-%m-%dT%H:%M:%SZ")}, "run-1", 20)
 
-    def mail(self, event_id, person, text, subject="Hello"):
-        return self.deliver(event_id, "mail.received", lead_id=person[:2], from_person=person, subject=subject, body=text)
+    def mail(self, event_id, person, text, subject="Hello", lead=None):
+        return self.deliver(event_id, "mail.received", lead_id=lead or person[:2], from_person=person, subject=subject, body=text)
 
     def decide(self, status, number=1, **more):
         approval = {**self.market.approvals[f"apr_{number}"], "status": status}
