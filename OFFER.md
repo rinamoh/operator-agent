@@ -14,7 +14,7 @@ Turns a small, clearly described software order into a tested and released app.
 **Terms:** 10% off a pilot that is paid up front. The owner approves each one.
 A quoted price is valid for 7 days.
 
-**What we may claim**, each with its limit and its evidence in the Week 2 harness repository:
+**What we may claim**, each with its limit and its evidence in the [Week 2 harness repository](https://github.com/rinamoh/verified-delivery-harness):
 
 | Claim | Limit | Evidence files | Commit | Run |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Turns a team's request into a reviewed specification document.
 **Pilot:** 300 USD for one review.
 A quoted price is valid for 7 days.
 
-**What we may claim**, each with its limit and its evidence in the Week 2 harness repository:
+**What we may claim**, each with its limit and its evidence in the [Week 2 harness repository](https://github.com/rinamoh/verified-delivery-harness):
 
 | Claim | Limit | Evidence files | Commit | Run |
 |---|---|---|---|---|

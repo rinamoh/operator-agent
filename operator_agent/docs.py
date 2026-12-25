@@ -15,6 +15,7 @@ from .registry import Registry, load_registry
 from .tools import money
 
 ROOT = Path(__file__).parent.parent
+EVIDENCE = "https://github.com/rinamoh/verified-delivery-harness"
 DECIDED = {"brief": "the brief", "owner": "the owner", "proposed": "proposed, not yet confirmed by the owner"}
 SOURCES = {
     "goal": "`registry/owner.yaml` and the products for sale", "pipeline_counts": "pipeline table, counts only",
@@ -49,7 +50,8 @@ def offer(registry: Registry) -> str:
                   "**Pilot:** " + (f"{money(pilot['amount'], pilot['currency'])} for {pilot['covers']}" if pilot else "not decided yet") + ".",
                   *(f"**Terms:** {x}" for x in product.get("price_terms", [])),
                   f"A quoted price is valid for {product['quote_valid_days']} days.", "",
-                  "**What we may claim**, each with its limit and its evidence in the Week 2 harness repository:", "",
+                  "**What we may claim**, each with its limit and its evidence in the "
+                  f"[Week 2 harness repository]({EVIDENCE}):", "",
                   "| Claim | Limit | Evidence files | Commit | Run |", "|---|---|---|---|---|"]
         lines += [f"| {e['claim']} | {e['limit']} | {', '.join(f'`{f}`' for f in e['files'])} | `{e['commit']}` | `{e['run']}` |"
                   for e in product["evidence"]]
