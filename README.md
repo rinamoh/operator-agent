@@ -126,6 +126,8 @@ It counts everything from the run's databases, checks what we promise (sizes, ap
 instructions, costs and more) and writes `RESULTS.md`. A failed check is written down too. With `--final` it also writes
 `RESULTS.md`, `traces/`, `memory/` and the trace table in `AUTONOMY.md` in the main folder.
 
+`python -m market.ready` lists what is still missing before we submit, for each row of the rubric.
+
 ## Evals
 
 `evals/cases.yaml` has short cases, each with its origin: a trace, a rule, the market or an interim scenario. Each is

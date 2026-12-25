@@ -30,6 +30,9 @@ cannot choose its own level. The strictest answer wins, from the tool's level or
 A price the owner has not approved for that customer (R3), a figure the agent wrote itself (R5), a new message template
 (R6), a pilot order (R7), and any answer to a reply we do not understand (R11).
 
+In a Sim Hours market the owner's brief approves its own prices, so they go out alone. An order at the price in force
+does too, unless a rule or an answer from the owner's side asks for approval. Any other order still waits.
+
 ## The traces that show it
 
 Written by `python -m market.report --final` from the submitted run.
