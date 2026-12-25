@@ -2,8 +2,7 @@
 
 A small team of agents that sells the owner's products to simulated software teams.
 Built so far: the registries, the stores that keep work safe through a crash, the owner's rules, memory, the five
-agents, the model connection, a simulated market of 32 teams, evals, and a check of finished runs. The front door for Sim Hours works, but the agents
-are not connected to it yet, because the Week 3 tool names are not known.
+agents, the model connection, a simulated market of 32 teams, evals, a check of finished runs, and the connection to a Sim Hours market.
 
 ## Set up
 
@@ -65,8 +64,15 @@ To start it, put `SIMHOURS_RELAY_URL` and `SIMHOURS_RELAY_KEY` in the environmen
 
     python -m operator_agent.serve
 
-For now it saves the world's tool list and every event in `data/samples/`, so we can connect the agents to the real
-names (`operator_agent/samples.py`).
+- `operator_agent/brief.py`: reads the products, prices, evidence and people from the owner's pages. Code does this, not
+  a model.
+- `operator_agent/world.py`: asks the owner's people what the brief leaves out, turns the market's events into ours, and
+  is the only place that calls the market's tools. Every call is kept in `data/runs/RUN.calls.jsonl`, without secrets.
+- `python -m operator_agent.serve --explore` runs no agents. It tries every tool of a practice market once and saves the
+  answers in `data/samples/` (`operator_agent/samples.py`).
+
+What we have not seen in a real run yet: a booking's answer, an approval's answer and the team chat's channel name.
+`tests/practice_market.py` marks these as guesses.
 
 ## Rules, memory and the executor
 
