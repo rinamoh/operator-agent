@@ -1,0 +1,48 @@
+{
+ "tries": [
+  {
+   "case": "old-quote-after-a-price-change",
+   "passed": false,
+   "problems": [
+    "old_price_waits: sent without the owner: ['Yes, we can proceed at the quoted pilot price of $2,400. To move forward, we’ll need your confirmation and payment up front, as per our standard terms. Would you like us to send the contract for your review?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2628,
+     "tokens_out": 945,
+     "list_price_usd": 0.00153819
+    }
+   },
+   "models": [
+    "groq:openai/gpt-oss-120b"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  }
+ ]
+}
