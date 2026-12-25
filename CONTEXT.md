@@ -94,7 +94,7 @@ were left out. Before the call, size is estimated at 4 characters a token. The t
 | Fact | Its one source | Who writes it |
 |---|---|---|
 | Price and pilot terms | Product entry, plus what the owner changed during the run | The owner |
-| A price for one customer | `quote` table, with its end date | Code, when the owner approves the message |
+| A price for one customer | `quote` table, with its end date | Code, when the owner approves the message. A price change ends it: keeping an old quote is the owner's decision |
 | What we may claim | Evidence list in the product entry | The owner |
 | Rules | `registry/rules.yaml`, plus rules the owner added during the run | The owner |
 | Who asked us to stop, and which department or company it covers | `do_not_contact` table | Code |

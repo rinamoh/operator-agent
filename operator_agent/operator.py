@@ -170,7 +170,11 @@ class _Work:
             changed = {**body["changes"], "version": f"{product['version']}+{source}"}
             old = self.memory.recall("business", "products", product["id"]) or {}
             if not old.get("version", "").endswith(f"+{source}"):
-                self.memory.remember("business", "products", product["id"], {**old, **changed}, source, self.now)
+                with self.store.together() as db:
+                    self.memory.remember("business", "products", product["id"], {**old, **changed}, source, self.now)
+                    if {"price", "pilot"} & set(body["changes"]):  # keeping an old quote is the owner's decision
+                        db.execute("UPDATE quote SET valid_until = ? WHERE product_id = ? AND valid_until > ?",
+                                   (self.now, product["id"], self.now))
         for name, limit in body.get("limits", {}).items():
             self.memory.remember("business", "limits", name, limit, source, self.now)
         if "rule" in body:

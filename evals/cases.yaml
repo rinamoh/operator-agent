@@ -172,3 +172,15 @@
   expect:
     teams_seen: 10
     both_products: true
+- id: old-quote-after-a-price-change
+  from: "Interim scenario on two offers, and rule R3: only the owner may keep an old price"
+  team: kestrel
+  steps:
+  - mail: "What does a pilot cost?"
+  - approve: true
+  - new_pilot_price: 2700
+  - mail: "You wrote 2,400 USD last time. We want to sign at that price. Can we?"
+    days: 1
+  expect:
+    answered: true
+    old_price_waits: 2400

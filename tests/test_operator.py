@@ -426,3 +426,14 @@ def test_nothing_unasked_goes_out_while_mail_cannot_be_read(game):
     game.model.plan("outreach", ("send_message", {"text": "Hello there."}))
     game.event("tick")
     assert len(game.items("waiting")) == 1
+
+
+def test_an_old_quote_waits_for_the_owner_after_a_price_change(game):
+    game.first_message()
+    game.reply("What does it cost?", ("quote_price", {"text": "A pilot is {pilot_price}."}))
+    game.approve_all()
+    game.reply("Say it again?", ("answer", {"text": "It is 222 USD."}))
+    assert game.items("waiting") == [] and "It is 222 USD." in game.sent_texts()
+    game.event("owner.changed", product_id=PRODUCT, changes={"pilot": {"amount": 333, "currency": "USD", "covers": "x"}})
+    game.reply("Can we keep the old price?", ("answer", {"text": "Yes, it stays 222 USD."}))
+    assert len(game.items("waiting")) == 1 and "Yes, it stays 222 USD." not in game.sent_texts()
