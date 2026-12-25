@@ -177,10 +177,13 @@ def unknown_person(s: Situation) -> str | None:
 
 
 def out_of_date(s: Situation) -> str | None:
-    if s.created_at is None or not s.is_message:
+    agreed = s.kind == "pilot_order" and "price" in s.body.get("terms", {})
+    if s.created_at is None or not (s.is_message or agreed):
         return None
     if s.body.get("product_version") != s.product.get("version"):
         return "never"
+    if agreed:
+        return None
     wrote_again = s.memory.store.db.execute(
         "SELECT 1 FROM inbox WHERE person_id = ? AND happened_at > ?", (s.body["person_id"], s.created_at)
     ).fetchone()

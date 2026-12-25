@@ -41,7 +41,7 @@ def fill(step: Step, text: str, quote: float | None = None, may_quote: bool = Fa
         if name == "claim":
             item = evidence[detail]
             claims.append(detail)
-            return f"{item['claim']} {item['limit']}"
+            return f"{item['claim']} {item['limit']}".strip()
         if name in ("price", "pilot_price", "quote"):
             if not may_quote:
                 raise ValueError("use quote_price or offer_discount to write about a price")
@@ -78,7 +78,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         product = step.registry.products[step.subject.product_id]
         if price and quoted is None:
             raise ValueError("the text must contain {price}, {pilot_price} or {quote}")
-        if quoted is not None:
+        if quoted is not None and product["quote_valid_days"]:
             written += f"\n\nThis price is valid for {product['quote_valid_days']} days."
         return {"person_id": step.subject.person_id, "product_id": product["id"],
                 "product_version": product["version"], "text": written, "claims": claims,
@@ -232,12 +232,40 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return {"saved": True}
 
     def prepare_call(step, args):
+        slots = step.memory.recall("business", "calendar", "slots")
+        if slots is not None:
+            slot = next((s for s, when in slots.items() if args["when"] == s or (when and args["when"][:16] == when[:16])), None)
+            if slot is None:
+                raise ValueError(f"choose one of the open slots: {', '.join(slots) or 'none is open now'}")
+            body = {"company_id": step.subject.company_id, "person_id": step.subject.person_id, "slot": slot,
+                    "product_id": step.subject.product_id, "when": slots[slot] or slot, "about": args["about"]}
+            if slots[slot] and datetime.fromisoformat(slots[slot]).timestamp() <= step.now:
+                raise ValueError("that slot has passed")
+            return body
         when = datetime.fromisoformat(args["when"])
         when = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
         if when.timestamp() <= step.now:
             raise ValueError("the call must be in the future")
         return {"person_id": step.subject.person_id, "product_id": step.subject.product_id,
                 "when": when.isoformat(), "about": args["about"]}
+
+    def agree_pilot(step, args, needs_owner):
+        """The price comes from the owner's offer or the list, never from the model."""
+        product, subject = step.registry.products[step.subject.product_id], step.subject
+        if step.memory.recall("work", subject.company_id, "pilot_terms"):
+            raise ValueError("the pilot is already agreed")
+        offer = step.store.db.execute(
+            """SELECT amount FROM quote WHERE company_id = ? AND product_id = ? AND valid_until > ?
+               AND approved_by != 'owner-brief' ORDER BY id DESC LIMIT 1""",
+            (subject.company_id, product["id"], step.now)).fetchone()
+        week = re.search(r"\d+", str(args["start_week"]))
+        terms = {"price": offer["amount"] if offer else product["pilot"]["amount"], "currency": product["pilot"]["currency"],
+                 "start_week": f"week-{week.group()}" if week else str(args["start_week"]), "request": args["request"]}
+        with step.store.together():
+            step.memory.remember("work", subject.company_id, "pilot_terms", terms, step.name, step.now)
+            step.store.receive(f"{step.name}:pilot", "pilot_agreed", step.now, {
+                "company_id": subject.company_id, "product_id": product["id"], "person_id": subject.person_id, "terms": terms})
+        return {"saved": terms, "next": "the owner decides on the order; do not say that it is ordered"}
 
     # Pilot
 
@@ -249,7 +277,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         product = step.registry.products[step.subject.product_id]
         if step.memory.recall("work", step.subject.company_id, "order_status"):
             raise ValueError("this pilot is already ordered; use order_status and tell the customer")
-        return {"company_id": step.subject.company_id, "product_id": product["id"], "channel": product["delivery_channel"], "terms": terms}
+        return {"company_id": step.subject.company_id, "product_id": product["id"], "product_version": product["version"],
+                "channel": product["delivery_channel"], "terms": terms}
 
     def order_status(step, args, needs_owner):
         return {"status": step.memory.recall("work", step.subject.company_id, "order_status") or "no order yet"}
@@ -283,6 +312,9 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "keep_promise": simple("Mark a promise as kept, once it is.", keep_promise, promise_id=str),
         "handoff_to_owner": simple("Give this conversation to the owner, with the reason.",
                                    handoff_to_owner, reason=str),
+        "agree_pilot": simple("They clearly want to start a pilot. Save it, with the start week they asked for, such as "
+                              "week-2, and what they want built, in their own words. The owner then decides on the order.",
+                              agree_pilot, start_week=str, request=str),
         "order_status": simple("See where the order is.", order_status, looks_up=True),
         "send_message": Tool(f"Send a first message or a follow-up. {slots}", {"text": text, "template": text},
                              send, "email", lambda step, args: message(step, args, unasked=True)),
@@ -297,7 +329,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                                                           quote=float(args["amount"]))),
         "update_customer": Tool("Tell the customer where their order is.", {"text": text}, send, "email",
                                 lambda step, args: message(step, args, unasked=False)),
-        "book_call": Tool("Book a call with the owner. `when` is a date and time like 2027-01-05T14:00.",
+        "book_call": Tool("Book a call with the owner. `when` is one of the open slots, or without a calendar a time like 2027-01-05T14:00.",
                           {"when": text, "about": text},
                           lambda step, body, wait: save_as(
                               f"{step.subject.company_id}:{step.subject.product_id}:call:{body['when']}",
@@ -332,6 +364,8 @@ def stop_contact(memory, person_id, source, at) -> None:
         if contact and contact != person_id and not memory.colleague_opted_out(contact):
             return  # we are talking to someone the request does not cover
         colleagues = db.execute("SELECT id FROM person WHERE company_id = ? ORDER BY id", (company_id,)).fetchall()
+        replace = memory.recall("business", "limits", "replace_after_stop")
+        colleagues = colleagues if (value("replace_after_stop") if replace is None else replace) else []
         free = next((c for c in colleagues if not memory.colleague_opted_out(c["id"])), None)
         rows = db.execute("SELECT product_id, stage FROM pipeline WHERE company_id = ?", (company_id,)).fetchall()
         for row in rows:

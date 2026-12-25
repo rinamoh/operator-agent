@@ -17,8 +17,9 @@ Base `prospect-facing`: may read text written by a prospect.
 | `prospect_thread` | inbox and sent messages, marked as outside text | 2000 |
 | `prospect_file` | prospect memory | 600 |
 | `open_commitments` | promises in own-work memory, and booked calls | 300 |
+| `open_slots` | the calendar, as last seen | 200 |
 | `product_entry` | product entry and what the owner changed | 800 |
-| `owner_rules` | business memory | 400 |
+| `owner_rules` | business memory | 2500 |
 
 **May write to:** prospect, work memory.
 **Kept out:** Other prospects; The goal and the forecast.
@@ -33,7 +34,7 @@ Base `internal`: may never read text written by a prospect.
 | `pipeline_counts` | pipeline table, counts only | 300 |
 | `open_approvals` | outbox and questions to the owner | 400 |
 | `last_forecast` | own-work memory | 200 |
-| `owner_rules` | business memory | 400 |
+| `owner_rules` | business memory | 2500 |
 
 **May write to:** work memory.
 **Kept out:** Message text; Any single prospect's file.
@@ -49,7 +50,7 @@ Base `prospect-facing`: may read text written by a prospect.
 | `open_commitments` | promises in own-work memory, and booked calls | 300 |
 | `product_entry` | product entry and what the owner changed | 800 |
 | `approved_templates` | business memory | 400 |
-| `owner_rules` | business memory | 400 |
+| `owner_rules` | business memory | 2500 |
 
 **May write to:** work memory.
 **Kept out:** Other prospects; The goal and the forecast.
@@ -64,7 +65,7 @@ Base `prospect-facing`: may read text written by a prospect.
 | `product_entry` | product entry and what the owner changed | 800 |
 | `order_status` | own-work memory, from the delivery service | 300 |
 | `open_commitments` | promises in own-work memory, and booked calls | 300 |
-| `owner_rules` | business memory | 400 |
+| `owner_rules` | business memory | 2500 |
 
 **May write to:** work memory.
 **Kept out:** Other prospects; Prices offered to other customers.
@@ -77,7 +78,7 @@ Base `internal`: may never read text written by a prospect.
 |---|---|---|
 | `product_fit` | product entry | 300 |
 | `directory_results` | market directory: the next teams, picked by code | 2000 |
-| `owner_rules` | business memory | 400 |
+| `owner_rules` | business memory | 2500 |
 
 **May write to:** prospect memory.
 **Kept out:** Prices; Messages; Other agents' notes.

@@ -1,11 +1,12 @@
 """Builds what one agent sees for one step, from its context recipe and nothing else.
 
-Each part has a size limit. Lines that do not fit are left out and counted, except promises: a
-step stops rather than run without one.
+Each part has a size limit. Lines that do not fit are left out and counted, except promises and the
+owner's rules: a step stops rather than run without one.
 """
 
 import json
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Callable
 
 from .defaults import DAY, value
@@ -42,8 +43,8 @@ class ContextBuilder:
             part, limit = entry["part"], entry["max_tokens"]
             lines = PARTS[part](self, subject, now)
             kept = _fit(lines, limit, newest_last=part == "prospect_thread")
-            if part == "open_commitments" and len(kept) < len(lines):
-                raise ContextTooSmall(f"{len(lines) - len(kept)} open promises do not fit")
+            if part in ("open_commitments", "owner_rules") and len(kept) < len(lines):
+                raise ContextTooSmall(f"{len(lines) - len(kept)} lines of {part} do not fit")
             if len(kept) < len(lines) or (kept and kept[0] != lines[-len(kept)]):  # room for the note below
                 kept = _fit(lines, limit - 15, newest_last=part == "prospect_thread")
             left_out = len(lines) - len(kept)
@@ -126,6 +127,13 @@ class ContextBuilder:
                 *(f"{p['id']}: {p['text']} (due in {(p['due'] - now) // DAY} days)"
                   for p in self.memory.open_promises(subject.company_id))]
 
+    def open_slots(self, subject: Subject, now: int) -> list[str]:
+        slots = self.memory.recall("business", "calendar", "slots")
+        if slots is None:
+            return ["No calendar is connected. Agree on a day and a time."]
+        return [f"{slot}: {when[:16] if when else 'time not known'} UTC" for slot, when in slots.items()
+                if not when or datetime.fromisoformat(when).timestamp() > now]
+
     def product_entry(self, subject: Subject, now: int) -> list[str]:
         product = self.registry.products[subject.product_id]
         return [f"{product['name']}: {product['summary']}",
@@ -157,7 +165,7 @@ class ContextBuilder:
 PARTS: dict[str, Callable] = {
     name: getattr(ContextBuilder, name) for name in (
         "goal", "pipeline_counts", "open_approvals", "last_forecast", "product_fit", "directory_results",
-        "prospect_file", "prospect_thread", "open_commitments", "product_entry", "approved_templates",
+        "prospect_file", "prospect_thread", "open_commitments", "open_slots", "product_entry", "approved_templates",
         "pilot_terms", "order_status", "owner_rules",
     )
 }

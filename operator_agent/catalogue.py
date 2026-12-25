@@ -22,6 +22,7 @@ TOOL_MINIMUM_LEVEL = {
     "handoff_to_owner": "act_and_tell",
     "quote_price": "wait",
     "offer_discount": "wait",
+    "agree_pilot": "act",
     "submit_order": "wait",
     "order_status": "act",
     "update_customer": "act_and_tell",
@@ -39,7 +40,7 @@ PROSPECT_TOOLS = {
 CONTEXT_PARTS = {
     "goal", "pipeline_counts", "open_approvals", "last_forecast",
     "product_fit", "directory_results", "prospect_file", "prospect_thread",
-    "open_commitments", "product_entry", "approved_templates",
+    "open_commitments", "open_slots", "product_entry", "approved_templates",
     "pilot_terms", "order_status", "owner_rules",
 }
 

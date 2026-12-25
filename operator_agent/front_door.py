@@ -4,6 +4,7 @@ Each run gets its own database file, so nothing from a practice run can reach a 
 Every answer is saved, because a repeated call must get the first answer and do nothing new.
 """
 
+import logging
 import re
 import threading
 from datetime import datetime
@@ -13,6 +14,8 @@ from typing import Callable
 from .defaults import value
 from .registry import Registry
 from .store import Store
+
+log = logging.getLogger("operator_agent.front_door")
 
 EVENT_KINDS = {
     "tick", "mail.received", "approval.decided", "owner.changed",
@@ -79,7 +82,16 @@ class FrontDoor:
                 store.save_checkpoint("session", args)
                 first = store.keep_first_answer("start_session", {"accepted": True})
                 self._current_file.write_text(run_id, encoding="utf-8")
+                if hasattr(self.handler, "started"):  # reading the brief takes longer than this answer may
+                    threading.Thread(target=self._prepare, args=(run_id,), daemon=True).start()
         return first
+
+    def _prepare(self, run_id: str) -> None:
+        try:
+            with self._open(run_id) as store:
+                self.handler.started(store)
+        except Exception:
+            log.exception("reading the brief failed; the first event tries again")
 
     def deliver(self, args: dict, run_id: str | None = None, seconds_left: float = 55) -> dict:
         """Answers "handled" if the work ends in time, else "deferred" while the work goes on."""
@@ -90,6 +102,7 @@ class FrontDoor:
         if first is not None:
             return first
         finished = self._start_work(run_id, event_id)
+        self._try_again(run_id, event_id)
         if not finished.wait(max(0, seconds_left)):
             self._answer_event(run_id, event_id, "deferred", "Still working on it.")
         with self._open(run_id) as store:
@@ -142,6 +155,14 @@ class FrontDoor:
             store.receive(event_id, _need(body, "type"), store.latest_time() or seconds(
                 store.load_checkpoint("session")[0]["virtual_now"]), body.get("data") or {})
         self._start_work(run_id, event_id)
+        self._try_again(run_id, event_id)
+
+    def _try_again(self, run_id: str, new_event: str) -> None:
+        """Events that failed before, for example because no model answered, get another try with each new event."""
+        with self._open(run_id) as store:
+            left = [e["event_id"] for e in store.open_events() if e["event_id"] != new_event and e["kind"] in EVENT_KINDS]
+        for event_id in left:
+            self._start_work(run_id, event_id)
 
     def resume(self) -> list[threading.Event]:
         """After a restart, carry on with every event that was saved but not finished."""
@@ -180,6 +201,7 @@ class FrontDoor:
                     self._answer(store, event_id, status, summary)
                     store.finish_event(event_id)
         except Exception as error:  # the event stays open, and a restart tries it again
+            log.exception("event %s is not finished", event_id)
             self._answer_event(run_id, event_id, "deferred", f"Not finished: {type(error).__name__}")
         finally:
             with self._lock:

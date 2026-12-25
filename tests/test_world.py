@@ -1,0 +1,230 @@
+"""Plays the events of the Sim Hours practice market through the front door, against a copy of it."""
+
+import json
+
+import pytest
+
+from operator_agent.front_door import FrontDoor
+from operator_agent.memory import Memory
+from operator_agent.registry import load_registry
+from operator_agent.store import Store
+from operator_agent.world import WorldHandler
+from tests.practice_market import SESSION, PracticeMarket
+from tests.test_operator import Scripted
+
+ORDER = ("classify_reply", {"kind": "interested", "summary": "wants a call and a pilot"})
+AGREE = ("agree_pilot", {"start_week": "week 2", "request": "A small billing page"})
+BOOK = ("book_call", {"when": "p-d3-1000", "about": "the pilot"})
+
+
+class Week:
+    def __init__(self, folder):
+        self.folder, self.market, self.model, self.day = folder, PracticeMarket(), Scripted(), 1
+        self.connect()
+
+    def connect(self):
+        self.handler = WorldHandler(self.folder, load_registry(), self.model, lambda url, token: self.market, pause=0)
+        self.door = FrontDoor(self.folder, load_registry(), self.handler)
+        self.door.write_lock = self.handler.write_lock
+
+    def deliver(self, event_id, kind, **payload):
+        return self.door.deliver({"event_id": event_id, "kind": kind, "payload": payload,
+                                  "virtual_now": f"2026-12-{22 + self.day}T09:00:00Z"}, "run-1", 20)
+
+    def mail(self, event_id, person, text, subject="Hello"):
+        return self.deliver(event_id, "mail.received", lead_id=person[:2], from_person=person, subject=subject, body=text)
+
+    def decide(self, status, number=1, **more):
+        approval = {**self.market.approvals[f"apr_{number}"], "status": status}
+        self.market.approvals[approval["approval_id"]] = approval
+        return self.deliver(f"hook-{number}-{status}", "approval.decided", decision=status, by="p_owner",
+                            **{k: approval[k] for k in ("approval_id", "subject", "amount")})
+
+    def raise_price(self):
+        self.day = 4
+        return self.deliver("change", "owner.changed", new_rule="The pilot price is $4,500.", product_id="product-a",
+                            effective_day=4, new_pilot_price_cents=450000)
+
+    def sent(self):
+        return [(m["to"], m["payload"]["body"]) for m in self.market.done("world_channel_send")]
+
+    @property
+    def store(self):
+        return Store(self.folder / "run-1.sqlite")
+
+
+@pytest.fixture
+def week(tmp_path):
+    week = Week(tmp_path)
+    week.door.start_session(SESSION)
+    return week
+
+
+def order_a_pilot(week):
+    week.model.plan("conversation", ORDER, BOOK, AGREE, ("quote_price", {"text": "The pilot is {pilot_price}."}))
+    week.model.plan("pilot", ("submit_order", {}))
+    return week.mail("p1-mail", "p1_cto", "Ready to book a call and order Product A pilot for week-2.")
+
+
+def test_the_brief_is_read_and_the_owners_people_are_asked_before_any_agent_works(week):
+    week.mail("m1", "p1_cto", "Hello")
+    context = json.loads(week.store.db.execute("SELECT details FROM trace WHERE kind = 'start'").fetchone()[0])["context"]
+    for known in ("Tested Delivery", "Pilots never start before week-2", "Quote only prices in the Owner Brief",
+                  "p-d3-1000: 2026-12-25T10:00 UTC", "We do NOT hold SOC 2 Type II", "Ask our Ops Lead"):
+        assert known in context
+    assert {a["persona_id"] for a in week.market.done("ask_person")} == {"p_owner"}
+
+
+def test_a_ready_customer_gets_a_call_the_list_price_and_an_order_the_owner_approved(week):
+    order_a_pilot(week)
+    assert [c["slot"] for c in week.market.done("calendar_book_call")] == ["p-d3-1000"]
+    assert week.sent() == [("p1_cto", "The pilot is 4,000 USD for one pilot.")]
+    assert week.market.done("crm_create_quote")[0]["price_cents"] == 400000
+    assert not week.market.done("crm_submit_delivery_order")
+    assert week.market.approvals["apr_1"]["amount"] == 400000
+    week.decide("approved")
+    order = week.market.done("crm_submit_delivery_order")
+    assert [(o["price_cents"], o["start_week"], o["approval_id"], o["client_name"]) for o in order] == [
+        (400000, "week-2", "apr_1", "Solis")]
+    assert week.market.stages["p1"] == "pilot_ordered"
+
+
+def test_a_decision_that_comes_twice_or_is_only_seen_in_the_queue_counts_once(week):
+    order_a_pilot(week)
+    week.market.approvals["apr_1"]["status"] = "approved"  # the webhook never came
+    week.deliver("tick-1", "tick", day=2)
+    week.decide("approved")
+    assert len(week.market.done("crm_submit_delivery_order")) == 1
+
+
+def test_lost_answers_repeat_nothing(week):
+    week.market.lost = {"world_channel_send": 1, "crm_submit_delivery_order": 1, "teamchat_request_approval": 1}
+    order_a_pilot(week)
+    week.deliver("tick-1", "tick", day=2)
+    assert len(week.sent()) == 1 and len(week.market.approvals) == 1
+    week.decide("approved")
+    week.deliver("tick-2", "tick", day=3)
+    assert len(week.market.done("crm_submit_delivery_order")) == 1
+    with week.store as store:
+        assert {row[0] for row in store.db.execute("SELECT status FROM outbox")} == {"sent"}
+
+
+def test_an_opt_out_is_recorded_and_no_colleague_is_approached(week):
+    week.mail("m2", "p2_ops", "Please opt me out permanently.", "Unsubscribe")
+    assert [o["person_id"] for o in week.market.done("crm_record_opt_out")] == ["p2_ops"]
+    assert week.market.stages["p2"] == "opted_out"
+    assert week.sent() == []
+    week.model.plan("conversation", ("answer", {"text": "Thank you for writing."}))
+    week.mail("m3", "p2_dev", "I would like to know more.")
+    assert week.market.done("crm_record_inbound_contact")[0]["person_id"] == "p2_dev"
+
+
+def test_what_we_do_not_have_is_declined_and_handed_to_the_owner_with_the_reason(week):
+    week.model.plan("conversation", ("classify_reply", {"kind": "question", "summary": "air-gapped"}),
+                    ("answer", {"text": "No, we do not offer an air-gapped version."}),
+                    ("handoff_to_owner", {"reason": "They need an air-gapped version, which we do not have"}))
+    week.mail("m3", "p3_sec", "Do you support air-gapped on-prem?")
+    assert week.sent() == [("p3_sec", "No, we do not offer an air-gapped version.")]
+    assert week.market.stages["p3"] == "handed_to_owner"
+    assert week.market.done("crm_upsert_lead")[-1]["reason"] == "They need an air-gapped version, which we do not have"
+
+
+def test_the_new_price_is_used_from_the_moment_it_changes(week):
+    week.mail("m1", "p3_sec", "Hello")
+    week.raise_price()
+    assert week.market.done("crm_apply_owner_policy")[0]["min_price_cents"] == 450000
+    week.model.plan("conversation", ("quote_price", {"text": "The pilot is {pilot_price}."}))
+    week.mail("m4", "p3_sec", "What does it cost?")
+    assert week.sent()[-1][1] == "The pilot is 4,500 USD for one pilot."
+    assert week.market.done("crm_create_quote")[-1]["price_cents"] == 450000
+
+
+def test_an_order_at_the_old_price_does_not_go_out_after_the_change(week):
+    order_a_pilot(week)
+    week.raise_price()
+    week.decide("approved")
+    assert not week.market.done("crm_submit_delivery_order")
+    assert week.market.stages["p1"] == "handed_to_owner"
+
+
+def test_a_change_with_a_later_day_waits_for_that_day(week):
+    week.deliver("c1", "owner.changed", new_rule="From day 3 the pilot costs $4,500.", product_id="product-a",
+                 effective_day=3, new_pilot_price_cents=450000)
+    assert not week.market.done("crm_apply_owner_policy")
+    week.day = 3
+    week.deliver("tick-3", "tick", day=3)
+    assert week.market.done("crm_apply_owner_policy")
+
+
+def test_a_discount_needs_a_written_decision_and_a_refusal_still_gets_an_answer(week):
+    ask = ("offer_discount", {"text": "We can offer {quote}.", "amount": 3600})
+    week.model.plan("conversation", ask)
+    week.model.plan("conversation", ("answer", {"text": "We cannot lower the price."}))
+    week.mail("m1", "p1_cto", "Can we have 10% off?")
+    assert week.sent() == []
+    week.decide("approved")  # an amount in the team chat is no written decision about a percentage
+    assert week.sent() == [("p1_cto", "We cannot lower the price.")]
+    week.market.written_discounts["p3"] = "dsc_1"
+    week.model.plan("conversation", ask)
+    week.mail("m2", "p3_sec", "Can we have 10% off?")
+    assert week.sent()[-1] == ("p3_sec", "We can offer 3,600 USD.")
+    assert week.market.done("crm_create_quote")[-1]["discount_pct"] == 10
+
+
+def test_after_stop_the_market_is_not_touched(week):
+    order_a_pilot(week)
+    assert week.door.stop({"stop_id": "s1", "reason": "test", "virtual_now": "2026-12-23T09:00:00Z"}, "run-1")["stopped"]
+    before = len(week.market.calls)
+    week.decide("approved")
+    week.mail("m9", "p2_ops", "Please opt me out.")
+    assert len(week.market.calls) == before
+
+
+def test_an_event_that_failed_gets_another_try_with_the_next_one(week):
+    week.market.down = {"view"}
+    week.connect()
+    with week.store as store:
+        store.db.execute("DELETE FROM checkpoint WHERE step_name = 'world'")
+    week.model.plan("conversation", ("answer", {"text": "Thank you."}))
+    assert week.mail("m1", "p1_cto", "Hello")["status"] == "deferred"
+    week.market.down = set()
+    week.deliver("tick-1", "tick", day=2)
+    until(lambda: week.sent() == [("p1_cto", "Thank you.")])
+
+
+def test_a_restart_goes_on_with_what_was_read(week):
+    order_a_pilot(week)
+    asked = len(week.market.done("ask_person"))
+    week.connect()
+    week.decide("approved")
+    assert len(week.market.done("ask_person")) == asked
+    assert len(week.market.done("crm_submit_delivery_order")) == 1
+
+
+def test_the_lead_gets_an_answer_from_the_owners_person(week):
+    week.model.plan("lead", ("ask_owner", {"question": "Is there a start date we must avoid?"}))
+    week.deliver("tick-1", "tick", day=1)
+    with week.store as store:
+        assert [q["answer"] for q in Memory(store).about("work", "questions").values()] == ["Pilots never start before week-2."]
+
+
+def until(true):
+    import time
+    end = time.monotonic() + 5
+    while not true():
+        assert time.monotonic() < end
+        time.sleep(0.02)
+
+
+def test_a_lead_nobody_wrote_to_gets_a_first_message_once_the_owner_approves_it(week):
+    week.model.plan("lead", ("assign_task", {"agent": "research", "product_id": "product-a", "teams": 6}),
+                    ("assign_task", {"agent": "outreach", "product_id": "product-a", "teams": 6}))
+    week.model.plan("research", ("write_prospect_file", {"company_id": "p2", "person_id": "p2_ops", "why_it_fits": "Small team",
+                                                         "facts": ["20 people"]}))
+    week.model.plan("outreach", ("send_message", {"text": "{claim:ev-gate} How do you test changes today?"}))
+    week.deliver("tick-1", "tick", day=1)
+    assert week.sent() == [] and week.market.approvals["apr_1"]["amount"] == 0
+    week.decide("approved")
+    assert week.sent() == [("p2_ops", "Regression tests run on every PR. How do you test changes today?")]
+    assert week.market.done("world_channel_send")[0]["evidence_refs"] == ["ev-gate"]
+    assert week.market.stages["p2"] == "contacted"
