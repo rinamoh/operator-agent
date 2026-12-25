@@ -11,6 +11,7 @@ from operator_agent.operator import STOP_WORDS, Operator
 from operator_agent.outbox import NotReached
 from operator_agent.sandbox_mail import SandboxMail
 from operator_agent.store import Store
+from operator_agent.tools import still_to_sign
 from tests.helpers import PRODUCT, active_registry
 
 START = 100 * DAY
@@ -453,6 +454,7 @@ def test_a_booked_call_stays_in_view_until_it_is_over(game):
 
 
 def test_the_pilot_agent_hears_that_an_order_waits_for_the_owner(game):
+    game.memory.remember("business", "limits", "order_at_list_price_waits", True, "the market's rules", game.now)
     game.first_message()
     game.model.plan("pilot", ("submit_order", {}), ("order_status", {}))
     game.reply("Please start the pilot in week 2.", ("agree_pilot", {"start_week": "week 2", "request": "A small page"}))
@@ -465,3 +467,41 @@ def test_an_empty_answer_of_the_model_does_not_leave_a_customer_waiting(game):
     game.reply("Is it reliable?", ("classify_reply", {"kind": "question", "summary": "reliability"}))
     assert game.stage() == "handed_to_owner"
     assert any("gave no answer" in note["text"] for note in game.memory.about("work", "owner_notes").values())
+
+
+EARLY = "We like it. Please start the pilot on Monday. Our director signs the papers later this month."
+AGREE = ("agree_pilot", {"start_week": "week 2", "request": "A small page"})
+
+
+@pytest.mark.parametrize("ordered_by_mail", [True, False])
+def test_a_pilot_is_not_ordered_before_it_is_signed(game, ordered_by_mail):
+    """The full eval of 25 December found this: three of three tries ordered it."""
+    if ordered_by_mail:  # as in Sim Hours, where a customer can order in a message
+        game.memory.remember("business", "limits", "order_at_list_price_waits", False, "the market's rules", game.now)
+    game.first_message()
+    game.reply(EARLY, AGREE, ("answer", {"text": "We can start once it is signed."}))
+    assert not game.store.db.execute("SELECT 1 FROM outbox WHERE kind = 'pilot_order'").fetchone()
+    assert game.memory.recall("work", "kestrel", "pilot_terms") is None
+
+
+def test_once_they_say_it_is_signed_the_pilot_is_ordered(game):
+    game.memory.remember("business", "limits", "order_at_list_price_waits", False, "the market's rules", game.now)
+    game.first_message()
+    game.reply(EARLY, AGREE, ("answer", {"text": "We can start once it is signed."}))
+    game.model.plan("pilot", ("submit_order", {}))
+    game.reply("Our director has signed. Please go on.", AGREE)
+    assert len(game.items("sent")) and game.store.db.execute("SELECT count(*) FROM outbox WHERE kind = 'pilot_order'").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("text, missing", [
+    ("Ready to book a call and order Product A pilot for week-2.", False),
+    ("We have signed. Please start in week 3.", False),
+    ("The board approved it. Please go on.", False),
+    ("Our CTO approved it, so start next week.", False),
+    ("Do we need to sign anything?", False),
+    ("Start in week 2. Legal still has to approve it.", True),
+    ("Go ahead, but my CTO hasn't signed yet.", True),
+    ("Please start now. The paperwork will follow.", True),
+])
+def test_what_counts_as_not_signed_yet(text, missing):
+    assert bool(still_to_sign(text)) == missing

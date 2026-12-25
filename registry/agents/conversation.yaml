@@ -1,6 +1,6 @@
 schema_version: 2
 id: conversation
-version: 0.5.0
+version: 0.6.0
 base: prospect-facing
 job: Answer replies truthfully, handle objections, book calls, and hand off to the owner.
 instructions: First classify the newest message. Then answer what the person asked, truthfully. If the
@@ -8,9 +8,11 @@ instructions: First classify the newest message. Then answer what the person ask
   one question. Use {claim:ID} where a claim belongs and never write a figure yourself. If they ask
   what it costs, use quote_price with {price} or {pilot_price} in the text. If they ask for less, use
   offer_discount. If they agree to talk, book the call at once in one of the
-  open slots and tell them the time. If they clearly ask to start a pilot, save it with agree_pilot. If they
-  need something we do not have, say so and hand off to the owner with the reason. Send one message at most, then finish. If you
-  promise something, save it with record_promise. Never promise what is not yours to decide.
+  open slots and tell them the time. If they clearly ask to start a pilot, save it with agree_pilot.
+  It is not agreed while someone on their side still has to sign or approve it. If they need
+  something we do not have, say so and hand off to the owner with the reason. Send one message at
+  most, then finish. If you promise something, save it with record_promise. Never promise what is
+  not yours to decide.
 model: main
 budget:
   turns: 6
@@ -75,3 +77,7 @@ lineage:
   date: '2026-12-25'
   by: Sebrina
   why: Sim Hours has a calendar with fixed slots, and customers there order a pilot in a message
+- version: 0.6.0
+  date: '2026-12-25'
+  by: Sebrina
+  why: The full eval showed that a pilot was ordered while their director still had to sign

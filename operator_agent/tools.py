@@ -60,6 +60,19 @@ def fill(step: Step, text: str, quote: float | None = None, may_quote: bool = Fa
     return written, claims, quoted
 
 
+SIGNING = re.compile(r"\b(?:sign(?:s|ing|ature)?|approv(?:e|es|al)|paperwork|papers|go-ahead)\b", re.I)
+SIGNED = re.compile(r"\b(?:signed|approved)\b", re.I)
+NOT_YET = re.compile(r"\b(?:not|still|until|pending|yet to|waiting|once|as soon as|before|must|subject to|needs? to|has to|have to)\b|n['’]t\b", re.I)
+LATER = re.compile(r"\b(?:later|next (?:week|month)|will)\b", re.I)
+
+
+def still_to_sign(text: str) -> str | None:
+    """The sentence that says a signature or an approval on their side is still missing."""
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
+    return next((s for s in sentences if not s.endswith("?") and (
+        SIGNING.search(s) and (NOT_YET.search(s) or LATER.search(s)) or SIGNED.search(s) and NOT_YET.search(s))), None)
+
+
 def teams_to_look_at(store, memory, directory: Directory, product_id: str, step_name: str) -> list[dict]:
     """The next teams for research, teams nobody has seen first. Asking again for one step gives the same teams."""
     known = {row["company_id"] for row in store.db.execute("SELECT company_id FROM pipeline")}
@@ -266,6 +279,11 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
     def agree_pilot(step, args, needs_owner):
         """The price comes from the owner's offer or the list, never from the model."""
         product, subject = step.registry.products[step.subject.product_id], step.subject
+        if step.memory.recall("business", "limits", "order_at_list_price_waits") is None:
+            raise ValueError("a pilot starts here only once it is signed. Answer them, and say that the work can start after that")
+        if missing := still_to_sign(step.store.last_mail(subject.person_id)):
+            raise ValueError(f"it is not agreed yet, because they wrote: \"{missing}\" Say that we order the pilot as soon as "
+                             "they confirm that this is done. Do not call it ordered or started")
         if step.memory.recall("work", subject.company_id, "pilot_terms"):
             raise ValueError("the pilot is already agreed")
         offer = step.store.db.execute(

@@ -176,6 +176,11 @@ class Store:
         row = self.db.execute("SELECT * FROM person WHERE id = ?", (person_id,)).fetchone()
         return dict(row) if row else None
 
+    def last_mail(self, person_id: str) -> str:
+        row = self.db.execute("""SELECT json_extract(body, '$.text') FROM inbox WHERE person_id = ? AND kind = 'mail.received'
+                                 ORDER BY happened_at DESC, rowid DESC LIMIT 1""", (person_id,)).fetchone()
+        return (row and row[0]) or ""
+
     def pause_company(self, company_id: str, reason: str) -> None:
         self.db.execute("UPDATE company SET paused_reason = ? WHERE id = ?", (reason, company_id))
 
