@@ -16,7 +16,7 @@ Base `prospect-facing`: may read text written by a prospect.
 |---|---|---|
 | `prospect_thread` | inbox and sent messages, marked as outside text | 2000 |
 | `prospect_file` | prospect memory | 600 |
-| `open_commitments` | promises in own-work memory | 300 |
+| `open_commitments` | promises in own-work memory, and booked calls | 300 |
 | `product_entry` | product entry and what the owner changed | 800 |
 | `owner_rules` | business memory | 400 |
 
@@ -46,7 +46,7 @@ Base `prospect-facing`: may read text written by a prospect.
 |---|---|---|
 | `prospect_thread` | inbox and sent messages, marked as outside text | 800 |
 | `prospect_file` | prospect memory | 600 |
-| `open_commitments` | promises in own-work memory | 300 |
+| `open_commitments` | promises in own-work memory, and booked calls | 300 |
 | `product_entry` | product entry and what the owner changed | 800 |
 | `approved_templates` | business memory | 400 |
 | `owner_rules` | business memory | 400 |
@@ -63,7 +63,7 @@ Base `prospect-facing`: may read text written by a prospect.
 | `pilot_terms` | own-work memory, from the signed pilot | 500 |
 | `product_entry` | product entry and what the owner changed | 800 |
 | `order_status` | own-work memory, from the delivery service | 300 |
-| `open_commitments` | promises in own-work memory | 300 |
+| `open_commitments` | promises in own-work memory, and booked calls | 300 |
 | `owner_rules` | business memory | 400 |
 
 **May write to:** work memory.

@@ -21,7 +21,7 @@ SOURCES = {
     "open_approvals": "outbox and questions to the owner", "last_forecast": "own-work memory",
     "product_fit": "product entry", "directory_results": "market directory: the next teams, picked by code",
     "prospect_file": "prospect memory", "prospect_thread": "inbox and sent messages, marked as outside text",
-    "open_commitments": "promises in own-work memory", "product_entry": "product entry and what the owner changed",
+    "open_commitments": "promises in own-work memory, and booked calls", "product_entry": "product entry and what the owner changed",
     "approved_templates": "business memory", "pilot_terms": "own-work memory, from the signed pilot",
     "order_status": "own-work memory, from the delivery service", "owner_rules": "business memory",
 }
