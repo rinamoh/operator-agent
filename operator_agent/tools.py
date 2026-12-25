@@ -294,7 +294,12 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                 "channel": product["delivery_channel"], "terms": terms}
 
     def order_status(step, args, needs_owner):
-        return {"status": step.memory.recall("work", step.subject.company_id, "order_status") or "no order yet"}
+        status = step.memory.recall("work", step.subject.company_id, "order_status")
+        saved = step.store.db.execute("SELECT 1 FROM outbox WHERE company_id = ? AND kind = 'pilot_order' AND status IN ('waiting', 'ready')",
+                                      (step.subject.company_id,)).fetchone()
+        if not status and saved:
+            return {"status": "saved, and it goes out after you finish, so there is no news before that"}
+        return {"status": status or "no order yet"}
 
     def simple(description, do, looks_up=False, **fields):
         return Tool(description, {name: text if kind is str else kind for name, kind in fields.items()}, do,
