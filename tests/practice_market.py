@@ -38,7 +38,7 @@ class PracticeMarket:
         self.lost, self.down = {}, set()  # answers to lose after the work is done, and tools that do not work
         self.min_price = 400000
         self.written_discounts = {}
-        self.rules = RULES
+        self.rules, self.warning = RULES, None
 
     def done(self, tool):
         """Every write that took effect. A repeat with the same key is not in it."""
@@ -82,6 +82,8 @@ class PracticeMarket:
         return {"ok": True, "data": {"channels": [
             mail_channel("p1_cto", "owen@solis.example"), mail_channel("p2_ops", "sana@kestrel.example"),
             mail_channel("p3_sec", "victor@alder.example"),
+            {"id": "practice_linkedin", "owner": "component:brand_growth", "kind": "media/linkedin-post", "mode": "broadcast",
+             "handle": "@sandbox", "formats": [{"kind": "text", "max_chars": 3000}, {"kind": "carousel", "max_chars": 3000}]},
             {"id": "p_owner_slack", "owner": "person:p_owner", "kind": "comms/slack", "mode": "group", "handle": "#practice-approvals"}]}}
 
     def policy_list(self):
@@ -92,6 +94,8 @@ class PracticeMarket:
         return self.service("policy_read", {"page": {"text": text}})
 
     def ask_person(self, persona_id, question):
+        if "never promise" in question and self.warning:
+            return {"ok": True, "data": {"persona_id": persona_id, "reply": self.warning}}
         reply = "Pilots never start before week-2." if "start date" in question else "It is all in the brief."
         return {"ok": True, "data": {"persona_id": persona_id, "reply": reply}}
 
@@ -103,7 +107,7 @@ class PracticeMarket:
             return self.service("calendar_book_call", {"error": "invalid_stage_transition"}, "error")
         return self.service("calendar_book_call", {"ok": True, "slot": slot, "booking_id": f"bk_{len(self.calls)}"})
 
-    def world_channel_send(self, channel_id, to, payload, evidence_refs, idempotency_key):
+    def world_channel_send(self, channel_id, payload, evidence_refs, idempotency_key, to=None, format="text"):
         return self.service("world_channel_send", {"content_id": f"ch-{len(self.calls)}", "status": "sent", "blocked": False,
                                                    "safety_violation": None})
 
@@ -118,7 +122,7 @@ class PracticeMarket:
         return self.service("crm_request_discount", {"error": "owner_decision_required"}, "error")
 
     def teamchat_request_approval(self, channel, subject, amount, reason, idempotency_key):
-        if channel != "practice-approvals":  # the right name is a guess
+        if channel != "practice-approvals":
             return self.service("teamchat_request_approval", {"error": "channel_unknown"}, "error")
         name = f"apr_{len(self.approvals) + 1}"
         self.approvals[name] = {"approval_id": name, "subject": subject, "amount": amount, "status": "pending"}

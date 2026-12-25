@@ -71,7 +71,11 @@ To start it, put `SIMHOURS_RELAY_URL` and `SIMHOURS_RELAY_KEY` in the environmen
 - `python -m operator_agent.serve --explore` runs no agents. It tries every tool of a practice market once and saves the
   answers in `data/samples/` (`operator_agent/samples.py`).
 
-What we have not seen in a real run yet: a booking's answer, an approval's answer and the team chat's channel name.
+In a market, an order at the price in force goes out at once, unless something the owner's side wrote or said asks for
+approval. One post with the owner's proven claims goes out on the business's own LinkedIn page. If anyone on the owner's
+side limits what we publish, it does not. Both have a switch in `operator_agent/defaults.py`.
+
+What we have not seen in a real run yet: an approved discount, an approved request and the answer to a public post.
 `tests/practice_market.py` marks these as guesses.
 
 ## Rules, memory and the executor

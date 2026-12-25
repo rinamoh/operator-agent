@@ -13,8 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
-from .brief import (CHANNEL, orders_need_approval, read_people, read_products, read_rules, says_no_approval_needed,
-                    slot_time)
+from .brief import (CHANNEL, orders_need_approval, posts_are_limited, read_people, read_products, read_rules, says_no_approval_needed,
+                    slot_time, write_post)
 from .defaults import DAY, value
 from .front_door import seconds
 from .mcp_client import McpClient
@@ -139,7 +139,7 @@ class World:
             "products": {name: p for name, p in products.items() if name in for_sale} or products,
             "people": people, "leads": {lead["lead_id"]: lead for lead in leads}, "pages": pages,
             "team_channels": self._team_channels(channels), "team_channel": None, "subjects": {}, "asked": {},
-            "discounts": {}, "stages": {}, "opted_out": [], "later": [], "answers": {}}
+            "public_channel": self._public_channel(channels), "posts": 0, "discounts": {}, "stages": {}, "opted_out": [], "later": [], "answers": {}}
         self._ask(state, QUESTIONS, with_suggested=True)
         named = CHANNEL.findall(" ".join([*pages.values(), *(a["says"] for a in state["answers"].values())]))
         state["team_channels"] = list(dict.fromkeys([*state["team_channels"], *named]))
@@ -150,6 +150,39 @@ class World:
         """What the team chat calls a channel is not written down, so we collect the names it may have."""
         group = [c for c in channels if c["mode"] == "group" or "slack" in c["kind"]]
         return [name for c in group for name in (c["handle"].lstrip("#"), c["handle"], c["id"])]
+
+    @staticmethod
+    def _public_channel(channels: list[dict]) -> dict | None:
+        """Our own LinkedIn page, if this market has one. The rules allow LinkedIn for posts with evidence."""
+        ours = [c for c in channels if "linkedin" in c["kind"] and c["mode"] == "broadcast" and not c["owner"].startswith("person:")]
+        if not ours:
+            return None
+        formats = {f["kind"]: f["max_chars"] for f in ours[0]["formats"]}
+        kind = "carousel" if "carousel" in formats else "text"
+        return {"id": ours[0]["id"], "format": kind, "room": formats.get(kind, 0)}
+
+    def _publish(self, store: Store) -> None:
+        """One post with our proven claims, after the first event is handled."""
+        channel = self.state.get("public_channel")
+        if not channel or self.state.get("posts", 0) >= value("public_posts_per_run"):
+            return
+        product = next(iter(self.state["products"].values()))
+        text, slides, claims = write_post(product, channel["room"])
+        if not claims:
+            return
+        if posts_are_limited([a["says"] for a in self.state["answers"].values()]):
+            Memory(store).remember("work", "owner_notes", "post", {
+                "company_id": None, "text": "No post went out, because someone on your side limits what we publish"}, "post", self._time(store))
+        else:
+            number = self.state.get("posts", 0) + 1
+            try:
+                self.write(store, "world_channel_send", f"post:{number}", channel_id=channel["id"], format=channel["format"],
+                           payload={"body": text, "slides": slides}, evidence_refs=claims)
+            except (NoAnswer, NotReached):
+                return  # the next event tries again with the same key
+            except Refused:
+                pass
+        self.state["posts"] = self.state.get("posts", 0) + 1
 
     def _ask(self, state: dict, questions: tuple, with_suggested: bool = False) -> list[str]:
         """Asks everyone who works for the owner. The same answer is kept once. Returns the new ones."""
@@ -264,6 +297,7 @@ class World:
                 self.operator.handle(store, {**event, **decision})
         with self.lock:
             self._update_pipeline_record(store)
+            self._publish(store)
             self.save(store)
         return result
 

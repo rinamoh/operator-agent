@@ -49,7 +49,10 @@ class Week:
                             effective_day=4, new_pilot_price_cents=450000)
 
     def sent(self):
-        return [(m["to"], m["payload"]["body"]) for m in self.market.done("world_channel_send")]
+        return [(m["to"], m["payload"]["body"]) for m in self.market.done("world_channel_send") if m.get("to")]
+
+    def posts(self):
+        return [m for m in self.market.done("world_channel_send") if not m.get("to")]
 
     @property
     def store(self):
@@ -135,6 +138,24 @@ def test_the_contract_check_opens_a_session_without_a_market(tmp_path, caplog):
     until(lambda: (tmp_path / "run-1.sqlite").exists())
     week.handler.started(week.store)
     assert not week.market.calls and not caplog.records
+
+
+def test_one_post_goes_out_with_the_owners_own_claims_and_no_price(week):
+    week.mail("m1", "p1_cto", "Hello")
+    week.deliver("tick-1", "tick", day=2)
+    (post,) = week.posts()
+    assert (post["channel_id"], post["format"], post["evidence_refs"]) == ("practice_linkedin", "carousel", ["ev-gate", "ev-soc2"])
+    assert "We do NOT hold SOC 2 Type II." in post["payload"]["body"] and "$" not in post["payload"]["body"]
+
+
+def test_no_post_goes_out_when_the_owners_side_limits_what_we_publish(tmp_path):
+    week = Week(tmp_path)
+    week.market.warning = "Never name the case study in a public post."
+    week.door.start_session(SESSION)
+    week.mail("m1", "p1_cto", "Hello")
+    assert week.posts() == []
+    with week.store as store:
+        assert "limits what we publish" in Memory(store).recall("work", "owner_notes", "post")["text"]
 
 
 def test_a_lead_is_qualified_before_the_call_and_never_moved_back(week):
@@ -293,7 +314,7 @@ def test_a_lead_nobody_wrote_to_gets_a_first_message_once_the_owner_approves_it(
     assert week.sent() == [] and week.market.approvals["apr_1"]["amount"] == 0
     week.decide("approved")
     assert week.sent() == [("p2_ops", "Regression tests run on every PR. How do you test changes today?")]
-    assert week.market.done("world_channel_send")[0]["evidence_refs"] == ["ev-gate"]
+    assert [m for m in week.market.done("world_channel_send") if m.get("to")][0]["evidence_refs"] == ["ev-gate"]
     assert week.market.stages["p2"] == "contacted"
 
 

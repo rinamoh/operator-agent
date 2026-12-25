@@ -33,6 +33,27 @@ def says_no_approval_needed(note: str) -> bool:
     return any(NO_NEED.search(s) and re.search(r"\border\b", s, re.I) for s in re.split(r"(?<=[.!?;])\s+", note or ""))
 
 
+# "Do not name the case study in a public post", "Posts wait for me".
+PUBLIC = re.compile(r"\b(?:linkedin|public(?:ly)?|posts?|posting|social media|press)\b", re.I)
+HOLD = re.compile(rf"\b(?:not|never|no|don't|don’t|avoid|stop|wait|before|{MUST})\b|\b{APPROVE}", re.I)
+
+
+def posts_are_limited(answers: list[str]) -> bool:
+    """Whether something the owner's people told us limits what we publish. Then a person decides."""
+    return any(PUBLIC.search(s) and HOLD.search(s) for text in answers for s in re.split(r"(?<=[.!?;])\s+|\n", text))
+
+
+def write_post(product: dict, room: int) -> tuple[str, list[str], list[str]]:
+    """Only the owner's own words: the product and each proven claim with its limit. No price, because prices change."""
+    slides, claims = [product["summary"]], []
+    for item in product["evidence"]:
+        slide = f"{item['claim']} {item['limit']}".strip()
+        if len("\n\n".join([*slides, slide])) <= room:
+            slides.append(slide)
+            claims.append(item["id"])
+    return "\n\n".join(slides), slides, claims
+
+
 def read_products(brief: str, evidence_page: str) -> dict[str, dict]:
     evidence = []
     for name, text in EVIDENCE.findall(evidence_page):
