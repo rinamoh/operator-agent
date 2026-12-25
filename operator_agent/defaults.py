@@ -33,7 +33,7 @@ DEFAULTS = {
     "replace_after_stop": Default(1, "the owner", "1: a colleague in another department takes the place of who left. 0: no"),
     "brief_price_is_approved": Default(1, "the owner", "Sim Hours: the owner's brief sets the list price. 0: each quote waits"),
     "order_at_list_price_is_approved": Default(1, "the owner", "Sim Hours: the market's owner said so in practice run 3. 0: every order waits"),
-    "public_posts_per_run": Default(1, "build", "Sim Hours measures what a channel brings in against its cost. 0: no post"),
+    "public_posts_per_run": Default(1, "the owner", "Sim Hours measures what a channel brings in against its cost. 0: no post"),
     "questions_at_once": Default(4, "build", "In run 3 seven questions one by one took most of the two minutes an event may take"),
     "first_message_tries": Default(3, "build", "Then a person should look at why it fails"),
     "company_wait_seconds": Default(300, "build", "How long one event waits for another about the same company"),
