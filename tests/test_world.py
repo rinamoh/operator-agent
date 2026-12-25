@@ -100,6 +100,16 @@ def test_a_lead_is_qualified_before_the_call_and_never_moved_back(week):
     assert week.market.stages["p1"] == "pilot_ordered"
 
 
+def test_a_customer_gets_one_call_even_when_the_answer_is_written_again(week):
+    figure = ("answer", {"text": "Your call is booked. It saves 40 of your hours."})
+    week.model.plan("conversation", ORDER, BOOK, figure)
+    week.model.plan("conversation", ("book_call", {"when": "p-d1-1000", "about": "the pilot"}), ("answer", {"text": "Your call is booked."}))
+    week.mail("m1", "p1_cto", "Can we talk?")
+    week.decide("rejected")
+    assert [c["slot"] for c in week.market.done("calendar_book_call")] == ["p-d3-1000"]
+    assert week.sent() == [("p1_cto", "Your call is booked.")]
+
+
 def test_a_decision_that_comes_twice_or_is_only_seen_in_the_queue_counts_once(week):
     order_a_pilot(week)
     week.market.approvals["apr_1"]["status"] = "approved"  # the webhook never came

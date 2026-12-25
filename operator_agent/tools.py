@@ -231,6 +231,17 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         stop_contact(step.memory, step.subject.person_id, step.name, step.now)
         return {"saved": True}
 
+    def one_call(step, when):
+        """A second attempt at the same work may not book a second time."""
+        row = step.store.db.execute(
+            """SELECT json_extract(body, '$.when') AS at FROM outbox WHERE kind = 'call' AND company_id = ?
+               AND status NOT IN ('refused', 'failed', 'cancelled') AND json_extract(body, '$.product_id') = ?
+               AND strftime('%s', json_extract(body, '$.when')) + 0 > ?""",
+            (step.subject.company_id, step.subject.product_id, step.now)).fetchone()
+        if row and row["at"] != when:
+            raise ValueError(f"a call is already booked for {row['at'][:16]} UTC. Tell them that time, "
+                             "or hand off to the owner if they need another one")
+
     def prepare_call(step, args):
         slots = step.memory.recall("business", "calendar", "slots")
         if slots is not None:
@@ -241,11 +252,13 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                     "product_id": step.subject.product_id, "when": slots[slot] or slot, "about": args["about"]}
             if slots[slot] and datetime.fromisoformat(slots[slot]).timestamp() <= step.now:
                 raise ValueError("that slot has passed")
+            one_call(step, body["when"])
             return body
         when = datetime.fromisoformat(args["when"])
         when = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
         if when.timestamp() <= step.now:
             raise ValueError("the call must be in the future")
+        one_call(step, when.isoformat())
         return {"person_id": step.subject.person_id, "product_id": step.subject.product_id,
                 "when": when.isoformat(), "about": args["about"]}
 
