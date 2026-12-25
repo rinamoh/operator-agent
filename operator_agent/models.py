@@ -60,7 +60,7 @@ class ChatModel:
     def __init__(self, choices: dict[str, list[str]] = CHOICES,
                  transport: httpx.BaseTransport | None = None, pause: float = 5.0, sleep=time.sleep):
         self.choices = choices
-        self.http = httpx.Client(timeout=60, transport=transport)
+        self.http = httpx.Client(timeout=120, transport=transport)
         self.pause = pause
         self.sleep = sleep
         self.used: dict[str, list[tuple[float, int]]] = {}  # when each limited model read how many tokens

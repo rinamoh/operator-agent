@@ -126,7 +126,8 @@ played three times with the real models, and passes only if every try passed.
     python -m evals.run --name one-agent --one-agent
     python -m evals.compare run-2 now one-agent
 
-The second line plays them on older code, by commit or by commit message. The third gives all five jobs to one agent.
+The second line plays them on older code, by commit or by commit message. The third gives all five jobs to one agent. Add
+`--model gemini:gemma-4-31b-it` to use one model only, so that nothing but the code differs between two results.
 
 Known limits: the customers follow a script and look for certain words, so they are simpler than real people. The
 fixed rules were written for this market, so a stand-in run tests the system and says nothing about selling skill.

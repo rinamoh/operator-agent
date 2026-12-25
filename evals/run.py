@@ -299,6 +299,7 @@ def main() -> int:
     parser.add_argument("--only", help="only cases whose id matches this")
     parser.add_argument("--code", help="an older commit, or its message")
     parser.add_argument("--one-agent", action="store_true", help="give all five jobs to one agent")
+    parser.add_argument("--model", help="use only this model, for example gemini:gemma-4-31b-it, so two results compare")
     parser.add_argument("--stand-in", action="store_true", help="fixed rules in place of a model, to test this script")
     parser.add_argument("--to", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -307,8 +308,12 @@ def main() -> int:
     if args.code:
         flags = [flag for flag, on in (("--one-agent", args.one_agent), ("--stand-in", args.stand_in)) if on]
         only = ["--only", args.only] if args.only else []
+        flags += ["--model", args.model] if args.model else []
         return in_old_code(args.code, ["--name", args.name, "--times", str(args.times), "--to", str(to), *only, *flags])
-    model = StandIn() if args.stand_in else ChatModel()
+    if args.stand_in:
+        model = StandIn()
+    else:
+        model = ChatModel({"main": [args.model], "small": [args.model]}) if args.model else ChatModel()
     return 0 if run_all(load_cases(args.only), args.times, to, model, args.one_agent) else 1
 
 

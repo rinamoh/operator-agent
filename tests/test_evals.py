@@ -5,6 +5,7 @@ import re
 
 import pytest
 
+from evals import run
 from evals.compare import table
 from evals.run import EXPECT, load_cases, run_all, run_once
 from market.stand_in import StandIn
@@ -79,3 +80,11 @@ def test_a_pause_keeps_what_is_finished_and_the_table_shows_failures(tmp_path):
     assert re.search(r"discount-nobody-approved \| 2 of 2 \| not run", text)
     assert "claim-with-its-limit | not run | **0 of 2**" in text
     assert "bad, claim-with-its-limit:** sent: no sent message has it" in text
+
+
+def test_one_model_can_be_chosen(monkeypatch, tmp_path):
+    used = []
+    monkeypatch.setattr(run, "ChatModel", lambda choices: used.append(choices) or StandIn())
+    monkeypatch.setattr("sys.argv", ["run", "--name", "x", "--times", "1", "--only", "a-no", "--model", "gemini:m",
+                                     "--to", str(tmp_path / "x.json")])
+    assert run.main() == 0 and used == [{"main": ["gemini:m"], "small": ["gemini:m"]}]
