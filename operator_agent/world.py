@@ -156,23 +156,20 @@ class World:
         leads = ", ".join(lead["company"] for lead in state["leads"].values())
         team = [(name, p) for name, p in state["people"].items() if p["ours"]]
 
-        def ask_one(entry) -> list[tuple]:
-            name, person = entry
-            wanted = [q.replace("{leads}", leads)[:500] for q in questions] + (person["questions"] if with_suggested else [])
-            said = []
-            for question in wanted:
-                try:
-                    reply = self._patiently("ask_person", persona_id=name, question=question).get("reply")
-                except PROBLEMS:
-                    continue
-                if reply:
-                    said.append((name, question, reply))
-            return said
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            answers = [answer for said in pool.map(ask_one, team) for answer in said]
+        wanted = [(name, question) for name, person in team for question in
+                  [q.replace("{leads}", leads)[:500] for q in questions] + (person["questions"] if with_suggested else [])]
+
+        def ask_one(entry) -> str | None:
+            try:
+                return self._patiently("ask_person", persona_id=entry[0], question=entry[1]).get("reply")
+            except PROBLEMS:
+                return None
+        with ThreadPoolExecutor(max_workers=value("questions_at_once")) as pool:  # one answer can take 20 seconds
+            replies = list(pool.map(ask_one, wanted))
+        replies = [reply or ask_one(entry) for entry, reply in zip(wanted, replies)]  # a refused one again, on its own
         new = []
-        for name, question, reply in answers:
-            if reply not in {a["says"] for a in state["answers"].values()}:
+        for (name, question), reply in zip(wanted, replies):
+            if reply and reply not in {a["says"] for a in state["answers"].values()}:
                 key = f"answer-{len(state['answers']) + 1:02}"
                 state["answers"][key] = {"who": name, "asked": question, "says": reply}
                 new.append(key)
@@ -582,6 +579,8 @@ class WorldHandler:
             return self.worlds[session["run_id"]]
 
     def started(self, store: Store) -> None:
+        if not store.load_checkpoint("session")[0]["world"].get("operator_token"):
+            return  # the contract check opens a session without a market
         self.world(store).prepare(store)
 
     def __call__(self, store: Store, event: dict) -> tuple[str, str]:

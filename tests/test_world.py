@@ -129,6 +129,14 @@ def test_an_owner_who_says_no_approval_is_needed_has_answered(careful):
     assert len(careful.market.done("crm_submit_delivery_order")) == 1
 
 
+def test_the_contract_check_opens_a_session_without_a_market(tmp_path, caplog):
+    week = Week(tmp_path)
+    assert week.door.start_session({**SESSION, "world": {"mcp_url": "https://market.invalid"}}) == {"accepted": True}
+    until(lambda: (tmp_path / "run-1.sqlite").exists())
+    week.handler.started(week.store)
+    assert not week.market.calls and not caplog.records
+
+
 def test_a_lead_is_qualified_before_the_call_and_never_moved_back(week):
     week.model.plan("conversation", ORDER, BOOK, ("answer", {"text": "The call is booked."}))
     week.mail("m1", "p1_cto", "Can we talk?")
