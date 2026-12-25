@@ -34,6 +34,7 @@ DEFAULTS = {
     "brief_price_is_approved": Default(1, "the owner", "Sim Hours: the owner's brief sets the list price. 0: each quote waits"),
     "order_at_list_price_is_approved": Default(1, "the owner", "Sim Hours: the market's owner said so in practice run 3. 0: every order waits"),
     "public_posts_per_run": Default(1, "the owner", "Sim Hours measures what a channel brings in against its cost. 0: no post"),
+    "look_between_events": Default(1, "the owner", "Sim Hours: a company that never writes gets a first message, which waits for the owner. 0: only on a tick"),
     "question_seconds": Default(22, "build", "The longest answer in practice runs 3 and 4 took about this long"),
     "questions_seconds": Default(45, "build", "Two questions. More would use up the two minutes an event may take"),
     "question_tries": Default(2, "build", "A question that got no answer goes to the back of the queue once"),

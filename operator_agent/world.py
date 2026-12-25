@@ -238,10 +238,24 @@ class World:
         if not self.operator or not self.asking_quietly.acquire(blocking=False):
             return
         try:
+            self._look(store)
             while not self.busy and not store.kill_switch_is_on() and self._ask_next(store, first_only=False):
                 pass
         finally:
             self.asking_quietly.release()
+
+    def _look(self, store: Store) -> None:
+        """A market can go days without a heartbeat. So the lead looks at the pipeline once a day between two events, for
+        companies nobody has written to. A customer never waits for it, and what it wants to send waits for the owner."""
+        now, last = self._time(store), Memory(store).recall("work", "lead", "last_look")
+        some_event = store.db.execute("SELECT 1 FROM inbox WHERE done = 1").fetchone()
+        if (not value("look_between_events") or not some_event or self.busy or store.kill_switch_is_on()
+                or last and now - last["at"] < DAY):
+            return
+        self.operator.handle(store, {"event_id": f"look-{self._day(now)}", "kind": "tick", "happened_at": now, "body": {}})
+        with self.lock:
+            self._ask_for_decisions(store)
+            self.save(store)
 
     def _registry(self) -> Registry:
         """Our agents and rules, with the products and the goal of this market."""

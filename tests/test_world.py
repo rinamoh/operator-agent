@@ -460,3 +460,21 @@ def test_nothing_is_posted_before_everyone_was_asked_what_we_may_not_say(week, m
     slow.all_asked()
     slow.mail("m2", "p1_cto", "Hello")
     assert slow.posts() == []
+
+
+def test_a_company_that_never_writes_gets_a_first_message_once_the_owner_agrees(week):
+    week.model.plan("conversation", ("answer", {"text": "Thank you, I will look at it."}))
+    week.model.plan("lead", ("assign_task", {"agent": "research", "product_id": "product-a", "teams": 3}),
+                    ("assign_task", {"agent": "outreach", "product_id": "product-a", "teams": 3}))
+    week.model.plan("research", *[("write_prospect_file", {"company_id": lead, "person_id": person, "why_it_fits": "A practice lead", "facts": []})
+                                  for lead, person in (("p2", "p2_ops"), ("p3", "p3_sec"))])
+    for _ in range(2):
+        week.model.plan("outreach", ("send_message", {"text": "Hello. How do you check a change before a release today?"}))
+    assert week.mail("m1", "p1_cto", "Hello")["status"] == "handled"  # no tick arrives in this test
+    until(lambda: len(week.market.approvals) == 2)
+    assert [to for to, _ in week.sent()] == ["p1_cto"]
+    week.day = 2
+    week.mail("m2", "p2_ops", "Please opt me out permanently.")
+    for number in (1, 2):
+        week.decide("approved", number)
+    assert [to for to, _ in week.sent()] == ["p1_cto", "p3_sec"]
