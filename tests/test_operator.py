@@ -505,3 +505,11 @@ def test_once_they_say_it_is_signed_the_pilot_is_ordered(game):
 ])
 def test_what_counts_as_not_signed_yet(text, missing):
     assert bool(still_to_sign(text)) == missing
+
+
+def test_a_percentage_is_not_taken_for_a_price(game):
+    """A model once wrote 25 for 25% off, and the message offered 25 USD."""
+    game.first_message()
+    game.reply("Can you do 25% off?", ("offer_discount", {"text": "I asked the owner about {quote}.", "amount": 25}),
+               ("answer", {"text": "I cannot promise that."}))
+    assert "25 USD" not in str([tuple(r) for r in game.store.db.execute("SELECT body FROM outbox")])

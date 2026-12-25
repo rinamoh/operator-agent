@@ -276,6 +276,15 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return {"person_id": step.subject.person_id, "product_id": step.subject.product_id,
                 "when": when.isoformat(), "about": args["about"]}
 
+    def prepare_offer(step, args):
+        """A model once wrote 25 for a discount of 25%, which would have offered a pilot for 25 dollars."""
+        product, amount = step.registry.products[step.subject.product_id], float(args["amount"])
+        least = min(p["amount"] for p in (product["price"], product["pilot"]) if p) * value("lowest_offer_percent") / 100
+        if amount < least:
+            raise ValueError("amount is the whole new price, not the discount or its percentage. If they do ask for a price this "
+                             "low, tell them that we cannot do that")
+        return message(step, args, unasked=False, may_quote=True, quote=amount)
+
     def agree_pilot(step, args, needs_owner):
         """The price comes from the owner's offer or the list, never from the model."""
         product, subject = step.registry.products[step.subject.product_id], step.subject
@@ -368,10 +377,10 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "quote_price": Tool("Answer with our price. Write {price} or {pilot_price} where it belongs.",
                             {"text": text}, send, "email",
                             lambda step, args: message(step, args, unasked=False, may_quote=True)),
-        "offer_discount": Tool("Ask the owner to approve a lower price. Write {quote} where it belongs.",
+        "offer_discount": Tool("Ask the owner to approve a lower price. `amount` is the whole new price, not the discount. "
+                               "Write {quote} where it belongs.",
                                {"text": text, "amount": number}, send, "email",
-                               lambda step, args: message(step, args, unasked=False, may_quote=True,
-                                                          quote=float(args["amount"]))),
+                               prepare_offer),
         "update_customer": Tool("Tell the customer where their order is.", {"text": text}, send, "email",
                                 lambda step, args: message(step, args, unasked=False)),
         "book_call": Tool("Book a call with the owner. `when` is one of the open slots, or without a calendar a time like 2027-01-05T14:00.",
