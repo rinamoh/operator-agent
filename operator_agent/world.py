@@ -35,6 +35,7 @@ QUESTIONS = (
     "In which team chat channel do you want approval requests, and what should each request say?",
 )
 AFTER_A_CHANGE = "Something changed today: {change} What else changed, and what does it mean for prospects we already talk to?"
+WAY = ("new", "contacted", "qualified", "call_booked", "pilot_ordered")  # the market lets nobody skip "qualified"
 STAGES = {"contacted": "contacted", "silent": "contacted", "in_conversation": "qualified", "call_booked": "call_booked",
           "pilot_ordered": "pilot_ordered", "handed_to_owner": "handed_to_owner", "declined": "declined",
           "opted_out": "opted_out"}
@@ -453,13 +454,31 @@ class World:
             if stage is None or stage == last[0]:
                 continue
             try:
-                self.write(store, "crm_upsert_lead", f"{row['company_id']}:stage:{last[1] + 1}", lead_id=row["company_id"],
-                           stage=stage, reason=row["reason"][:2000])
+                for step in self._steps_to(row["company_id"], stage):
+                    self.write(store, "crm_upsert_lead", f"{row['company_id']}:stage:{last[1] + 1}:{step}",
+                               lead_id=row["company_id"], stage=step, reason=row["reason"][:2000])
             except Refused:
                 pass  # it said no, so asking again changes nothing; the answer is in the file of calls
             except (NoAnswer, NotReached):
                 continue
             self.state["stages"][row["company_id"]] = [stage, last[1] + 1]
+
+    def _steps_to(self, lead_id: str, stage: str) -> list[str]:
+        """The market moves a lead itself when we book or order, so we look first and never move it back."""
+        now = self._stage_now(lead_id)
+        if stage not in WAY or now not in WAY:
+            return [] if now == stage else [stage]
+        steps = [stage] if WAY.index(stage) > WAY.index(now) else []
+        return ["qualified", *steps] if steps and now in WAY[:2] and stage in WAY[3:] else steps
+
+    def _stage_now(self, lead_id: str) -> str:
+        return next((lead["stage"] for lead in self.call("crm_list_leads")["leads"] if lead["lead_id"] == lead_id), "new")
+
+    def _qualify(self, lead_id: str) -> None:
+        """A call or an order is only allowed for a lead that is qualified. The outbox already holds the lock."""
+        if self._stage_now(lead_id) in WAY[:2]:
+            self.call("crm_upsert_lead", lead_id=lead_id, stage="qualified", reason="They wrote to us and want to go on",
+                      idempotency_key=short(f"{lead_id}:qualified"))
 
     @staticmethod
     def _try(do: Callable, *args, **named) -> dict | None:
@@ -509,6 +528,7 @@ class World:
         return str(answer.get("content_id") or "sent")
 
     def _book_call(self, key: str, body: dict) -> str:
+        self._qualify(body["company_id"])
         answer = self.call("calendar_book_call", lead_id=body["company_id"], slot=body["slot"], attendees=body["person_id"],
                            idempotency_key=short(key))
         return str(answer.get("booking_id") or body["slot"])
@@ -516,6 +536,7 @@ class World:
     def _order(self, key: str, body: dict) -> str:
         terms, lead_id = body["terms"], body["company_id"]
         order_id = f"{lead_id}-{body['product_id']}-pilot"
+        self._qualify(lead_id)
         approval = self.state["asked"].get(key, {}).get("approval_id") or ""
         answer = self.call("crm_submit_delivery_order", order_id=order_id, lead_id=lead_id, product_id=body["product_id"],
                            client_name=self.state["leads"][lead_id]["company"], request_text=terms["request"][:2000],

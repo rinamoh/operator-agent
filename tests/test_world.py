@@ -91,6 +91,15 @@ def test_a_ready_customer_gets_a_call_the_list_price_and_an_order_the_owner_appr
     assert week.market.stages["p1"] == "pilot_ordered"
 
 
+def test_a_lead_is_qualified_before_the_call_and_never_moved_back(week):
+    week.model.plan("conversation", ORDER, BOOK, ("answer", {"text": "The call is booked."}))
+    week.mail("m1", "p1_cto", "Can we talk?")
+    assert [u["stage"] for u in week.market.done("crm_upsert_lead")] == ["qualified", "call_booked"]
+    week.market.stages["p1"] = "pilot_ordered"
+    week.deliver("tick-1", "tick", day=2)
+    assert week.market.stages["p1"] == "pilot_ordered"
+
+
 def test_a_decision_that_comes_twice_or_is_only_seen_in_the_queue_counts_once(week):
     order_a_pilot(week)
     week.market.approvals["apr_1"]["status"] = "approved"  # the webhook never came

@@ -97,8 +97,10 @@ class PracticeMarket:
     def calendar_list_slots(self, owner):
         return self.service("calendar_list_slots", {"owner": "p_owner", "slots": ["p-d1-1000", "p-d3-1000"]})
 
-    def calendar_book_call(self, lead_id, slot, attendees, idempotency_key):  # the answer is a guess
-        return self.service("calendar_book_call", {"ok": True, "slot": slot})
+    def calendar_book_call(self, lead_id, slot, attendees, idempotency_key):
+        if self.stages[lead_id] == "new":  # a guess: we only saw this answer from crm_upsert_lead
+            return self.service("calendar_book_call", {"error": "invalid_stage_transition"}, "error")
+        return self.service("calendar_book_call", {"ok": True, "slot": slot, "booking_id": f"bk_{len(self.calls)}"})
 
     def world_channel_send(self, channel_id, to, payload, evidence_refs, idempotency_key):
         return self.service("world_channel_send", {"content_id": f"ch-{len(self.calls)}", "status": "sent", "blocked": False,
@@ -134,6 +136,9 @@ class PracticeMarket:
         return self.service("crm_submit_delivery_order", {"ok": True, "order_id": order_id, "status": "accepted"})
 
     def crm_upsert_lead(self, lead_id, stage, reason, idempotency_key):
+        if self.stages[lead_id] == "new" and stage in ("call_booked", "pilot_ordered"):
+            return self.service("crm_upsert_lead", {
+                "detail": "must contact or qualify before booking or proposing", "error": "invalid_stage_transition"}, "error")
         self.stages[lead_id] = stage
         return self.service("crm_upsert_lead", {"ok": True, "stage": stage})
 
