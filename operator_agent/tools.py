@@ -278,7 +278,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
             step.memory.remember("work", subject.company_id, "pilot_terms", terms, step.name, step.now)
             step.store.receive(f"{step.name}:pilot", "pilot_agreed", step.now, {
                 "company_id": subject.company_id, "product_id": product["id"], "person_id": subject.person_id, "terms": terms})
-        return {"saved": terms, "next": "the owner decides on the order; do not say that it is ordered"}
+        return {"saved": terms, "next": "the order is handled after this; do not say that it is ordered"}
 
     # Pilot
 
@@ -326,7 +326,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "handoff_to_owner": simple("Give this conversation to the owner, with the reason.",
                                    handoff_to_owner, reason=str),
         "agree_pilot": simple("They clearly want to start a pilot. Save it, with the start week they asked for, such as "
-                              "week-2, and what they want built, in their own words. The owner then decides on the order.",
+                              "week-2, and what they want built, in their own words. The order is handled after that.",
                               agree_pilot, start_week=str, request=str),
         "order_status": simple("See where the order is.", order_status, looks_up=True),
         "send_message": Tool(f"Send a first message or a follow-up. {slots}", {"text": text, "template": text},

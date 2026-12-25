@@ -132,7 +132,12 @@ def new_template(s: Situation) -> str | None:
 
 
 def pilot_order(s: Situation) -> str | None:
-    return "wait" if s.kind == "pilot_order" else None
+    """Waits, unless this market's owner lets an order at the price in force go out."""
+    if s.kind != "pilot_order":
+        return None
+    at_the_price = s.body.get("terms", {}).get("price") == s.product.get("pilot", {}).get("amount")
+    allowed = s.memory.recall("business", "limits", "order_at_list_price_waits") is False
+    return None if allowed and at_the_price else "wait"
 
 
 def too_many_to_person(s: Situation) -> str | None:

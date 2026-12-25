@@ -14,7 +14,7 @@ staying quiet when it should.
 | R4 | A claim goes out only with evidence measured on the live version of the product. | Sebrina | business | `claim_without_evidence` | the brief |
 | R5 | A figure the agent wrote itself waits for the owner. | Sebrina | business | `figure_without_source` | the owner |
 | R6 | A new message template waits for the owner. | Sebrina | outreach | `new_template` | the brief |
-| R7 | A pilot order waits for the owner. | Sebrina | pilot | `pilot_order` | the brief |
+| R7 | A pilot order waits for the owner, unless the owner said that an order at the price in force may go out. | Sebrina | pilot | `pilot_order` | the brief |
 | R8 | At most two unasked messages a week to one person. | Sebrina | business | `too_many_to_person` | the owner |
 | R9 | At most three unasked messages a week to one company. | Sebrina | business | `too_many_to_company` | the owner |
 | R10 | After a clear no, send nothing they did not ask for. | Sebrina | business | `said_no` | the owner |

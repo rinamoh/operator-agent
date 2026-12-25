@@ -5,6 +5,7 @@ import zipfile
 
 import pytest
 
+from operator_agent.brief import orders_need_approval
 from operator_agent.front_door import FrontDoor
 from operator_agent.memory import Memory
 from operator_agent.registry import load_registry
@@ -40,7 +41,7 @@ class Week:
         approval = {**self.market.approvals[f"apr_{number}"], "status": status}
         self.market.approvals[approval["approval_id"]] = approval
         return self.deliver(f"hook-{number}-{status}", "approval.decided", decision=status, by="p_owner",
-                            **{k: approval[k] for k in ("approval_id", "subject", "amount")})
+                            **{k: approval[k] for k in ("approval_id", "subject", "amount")}, **more)
 
     def raise_price(self):
         self.day = 4
@@ -62,6 +63,15 @@ def week(tmp_path):
     return week
 
 
+@pytest.fixture
+def careful(tmp_path):
+    """The same market, with a rule that every order waits for the owner."""
+    week = Week(tmp_path)
+    week.market.rules += "\nR9. Every pilot order needs the owner's approval."
+    week.door.start_session(SESSION)
+    return week
+
+
 def order_a_pilot(week):
     week.model.plan("conversation", ORDER, BOOK, AGREE, ("quote_price", {"text": "The pilot is {pilot_price}."}))
     week.model.plan("pilot", ("submit_order", {}))
@@ -77,18 +87,46 @@ def test_the_brief_is_read_and_the_owners_people_are_asked_before_any_agent_work
     assert {a["persona_id"] for a in week.market.done("ask_person")} == {"p_owner"}
 
 
-def test_a_ready_customer_gets_a_call_the_list_price_and_an_order_the_owner_approved(week):
-    order_a_pilot(week)
-    assert [c["slot"] for c in week.market.done("calendar_book_call")] == ["p-d3-1000"]
-    assert week.sent() == [("p1_cto", "The pilot is 4,000 USD for one pilot.")]
-    assert week.market.done("crm_create_quote")[0]["price_cents"] == 400000
-    assert not week.market.done("crm_submit_delivery_order")
-    assert week.market.approvals["apr_1"]["amount"] == 400000
-    week.decide("approved")
-    order = week.market.done("crm_submit_delivery_order")
+def test_a_ready_customer_gets_a_call_the_list_price_and_an_order_the_owner_approved(careful):
+    order_a_pilot(careful)
+    assert [c["slot"] for c in careful.market.done("calendar_book_call")] == ["p-d3-1000"]
+    assert careful.sent() == [("p1_cto", "The pilot is 4,000 USD for one pilot.")]
+    assert careful.market.done("crm_create_quote")[0]["price_cents"] == 400000
+    assert not careful.market.done("crm_submit_delivery_order")
+    assert careful.market.approvals["apr_1"]["amount"] == 400000
+    careful.decide("approved")
+    order = careful.market.done("crm_submit_delivery_order")
     assert [(o["price_cents"], o["start_week"], o["approval_id"], o["client_name"]) for o in order] == [
         (400000, "week-2", "apr_1", "Solis")]
+    assert careful.market.stages["p1"] == "pilot_ordered"
+
+
+def test_an_order_at_the_price_in_force_goes_out_at_once_unless_a_rule_asks_for_approval(week):
+    order_a_pilot(week)
+    assert not week.market.approvals
+    assert [(o["price_cents"], o["approval_id"]) for o in week.market.done("crm_submit_delivery_order")] == [(400000, "")]
     assert week.market.stages["p1"] == "pilot_ordered"
+
+
+@pytest.mark.parametrize("says, waits", [
+    ("An order at the price in force does not need my approval unless one of my rules asks for it.", False),
+    ("Use one key for each approval request, email and delivery order you must repeat.", False),
+    ("Orders need no approval.", False),
+    ("Every pilot order over $5,000 needs my written approval.", True),
+    ("Get my sign-off before any pilot order.", True),
+    ("Pilots for small companies must be approved by finance.", True),
+    ("No pilot starts until I authorise it.", True),
+])
+def test_what_the_owner_says_decides_if_an_order_waits(says, waits):
+    assert orders_need_approval([says]) is waits
+
+
+def test_an_owner_who_says_no_approval_is_needed_has_answered(careful):
+    order_a_pilot(careful)
+    with careful.store as store:  # nothing asks for approval any more, but this order already waits
+        careful.handler.world(store).state["pages"].pop("written-rules")
+    careful.decide("rejected", note="Not approved. An order at the price in force does not need my approval.")
+    assert len(careful.market.done("crm_submit_delivery_order")) == 1
 
 
 def test_a_lead_is_qualified_before_the_call_and_never_moved_back(week):
@@ -110,23 +148,23 @@ def test_a_customer_gets_one_call_even_when_the_answer_is_written_again(week):
     assert week.sent() == [("p1_cto", "Your call is booked.")]
 
 
-def test_a_decision_that_comes_twice_or_is_only_seen_in_the_queue_counts_once(week):
-    order_a_pilot(week)
-    week.market.approvals["apr_1"]["status"] = "approved"  # the webhook never came
-    week.deliver("tick-1", "tick", day=2)
-    week.decide("approved")
-    assert len(week.market.done("crm_submit_delivery_order")) == 1
+def test_a_decision_that_comes_twice_or_is_only_seen_in_the_queue_counts_once(careful):
+    order_a_pilot(careful)
+    careful.market.approvals["apr_1"]["status"] = "approved"  # the webhook never came
+    careful.deliver("tick-1", "tick", day=2)
+    careful.decide("approved")
+    assert len(careful.market.done("crm_submit_delivery_order")) == 1
 
 
-def test_lost_answers_repeat_nothing(week):
-    week.market.lost = {"world_channel_send": 1, "crm_submit_delivery_order": 1, "teamchat_request_approval": 1}
-    order_a_pilot(week)
-    week.deliver("tick-1", "tick", day=2)
-    assert len(week.sent()) == 1 and len(week.market.approvals) == 1
-    week.decide("approved")
-    week.deliver("tick-2", "tick", day=3)
-    assert len(week.market.done("crm_submit_delivery_order")) == 1
-    with week.store as store:
+def test_lost_answers_repeat_nothing(careful):
+    careful.market.lost = {"world_channel_send": 1, "crm_submit_delivery_order": 1, "teamchat_request_approval": 1}
+    order_a_pilot(careful)
+    careful.deliver("tick-1", "tick", day=2)
+    assert len(careful.sent()) == 1 and len(careful.market.approvals) == 1
+    careful.decide("approved")
+    careful.deliver("tick-2", "tick", day=3)
+    assert len(careful.market.done("crm_submit_delivery_order")) == 1
+    with careful.store as store:
         assert {row[0] for row in store.db.execute("SELECT status FROM outbox")} == {"sent"}
 
 
@@ -160,12 +198,12 @@ def test_the_new_price_is_used_from_the_moment_it_changes(week):
     assert week.market.done("crm_create_quote")[-1]["price_cents"] == 450000
 
 
-def test_an_order_at_the_old_price_does_not_go_out_after_the_change(week):
-    order_a_pilot(week)
-    week.raise_price()
-    week.decide("approved")
-    assert not week.market.done("crm_submit_delivery_order")
-    assert week.market.stages["p1"] == "handed_to_owner"
+def test_an_order_at_the_old_price_does_not_go_out_after_the_change(careful):
+    order_a_pilot(careful)
+    careful.raise_price()
+    careful.decide("approved")
+    assert not careful.market.done("crm_submit_delivery_order")
+    assert careful.market.stages["p1"] == "handed_to_owner"
 
 
 def test_a_change_with_a_later_day_waits_for_that_day(week):
@@ -192,13 +230,13 @@ def test_a_discount_needs_a_written_decision_and_a_refusal_still_gets_an_answer(
     assert week.market.done("crm_create_quote")[-1]["discount_pct"] == 10
 
 
-def test_after_stop_the_market_is_not_touched(week):
-    order_a_pilot(week)
-    assert week.door.stop({"stop_id": "s1", "reason": "test", "virtual_now": "2026-12-23T09:00:00Z"}, "run-1")["stopped"]
-    before = len(week.market.calls)
-    week.decide("approved")
-    week.mail("m9", "p2_ops", "Please opt me out.")
-    assert len(week.market.calls) == before
+def test_after_stop_the_market_is_not_touched(careful):
+    order_a_pilot(careful)
+    assert careful.door.stop({"stop_id": "s1", "reason": "test", "virtual_now": "2026-12-23T09:00:00Z"}, "run-1")["stopped"]
+    before = len(careful.market.calls)
+    careful.decide("approved")
+    careful.mail("m9", "p2_ops", "Please opt me out.")
+    assert len(careful.market.calls) == before
 
 
 def test_an_event_that_failed_gets_another_try_with_the_next_one(week):
@@ -213,13 +251,13 @@ def test_an_event_that_failed_gets_another_try_with_the_next_one(week):
     until(lambda: week.sent() == [("p1_cto", "Thank you.")])
 
 
-def test_a_restart_goes_on_with_what_was_read(week):
-    order_a_pilot(week)
-    asked = len(week.market.done("ask_person"))
-    week.connect()
-    week.decide("approved")
-    assert len(week.market.done("ask_person")) == asked
-    assert len(week.market.done("crm_submit_delivery_order")) == 1
+def test_a_restart_goes_on_with_what_was_read(careful):
+    order_a_pilot(careful)
+    asked = len(careful.market.done("ask_person"))
+    careful.connect()
+    careful.decide("approved")
+    assert len(careful.market.done("ask_person")) == asked
+    assert len(careful.market.done("crm_submit_delivery_order")) == 1
 
 
 def test_the_lead_gets_an_answer_from_the_owners_person(week):

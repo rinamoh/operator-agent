@@ -1,6 +1,6 @@
 schema_version: 1
 id: rules
-version: 0.2.0
+version: 0.3.0
 rules:
 - id: R1
   text: Never write to a person who asked us to stop.
@@ -40,7 +40,7 @@ rules:
   check: new_template
   decided: brief
 - id: R7
-  text: A pilot order waits for the owner.
+  text: A pilot order waits for the owner, unless the owner said that an order at the price in force may go out.
   owner: Sebrina
   scope: pilot
   check: pilot_order
@@ -103,3 +103,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: The owner confirmed the proposed rules, and narrowed R2 from the whole company to the department
+- version: 0.3.0
+  date: '2026-12-25'
+  by: Sebrina
+  why: The owner in Sim Hours said an order at the price in force needs no approval, so R7 can be opened there

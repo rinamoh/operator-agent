@@ -14,6 +14,24 @@ RULE = re.compile(r"^\s*(R\d+)\.\s*(.+)$", re.M)
 CHANNEL = re.compile(r"#([a-z][\w-]+)")
 SLOT = re.compile(r"d(\d+)-(\d{2}):?(\d{2})")
 
+# "Every order over $5,000 needs my approval", but not "an order needs no approval" or "approval requests need a key".
+APPROVE = r"(?:approv\w*\b(?! requests?\b)|sign(?:s|ed)?[- ]?off|permission|consent|authori[sz]\w*)"
+MUST = r"(?:need(?:s|ed)?|require[sd]?|must|ha(?:s|ve) to|without|until|unless|only (?:after|with|if|when|once))"
+ORDER_WORDS = re.compile(r"\b(?:orders?|pilots?|purchases?|deals?)\b", re.I)
+ASKS = re.compile(rf"\b{MUST}\b(?! no\b)[^.;]*\b{APPROVE}|\b{APPROVE}[^.;]*\b(?:{MUST}|before|first)\b", re.I)
+NO_NEED = re.compile(rf"(?:\bnot|n't|n’t|\bno longer|\bnever) (?:need|require)[^.;]*\b{APPROVE}[^.;]*|\b(?:needs?|requires?) no\b[^.;]*", re.I)
+
+
+def orders_need_approval(texts: list[str]) -> bool:
+    """Whether anything the owner's side wrote or said makes an order wait. When in doubt, it does."""
+    sentences = [s for text in texts for s in re.split(r"(?<=[.!?;])\s+|\n", text)]
+    return any(ORDER_WORDS.search(s) and ASKS.search(NO_NEED.sub(" ", s)) for s in sentences)
+
+
+def says_no_approval_needed(note: str) -> bool:
+    """The answer "you do not have to ask me this" to a request about an order at the price in force."""
+    return any(NO_NEED.search(s) and re.search(r"\border\b", s, re.I) for s in re.split(r"(?<=[.!?;])\s+", note or ""))
+
 
 def read_products(brief: str, evidence_page: str) -> dict[str, dict]:
     evidence = []

@@ -13,7 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
-from .brief import CHANNEL, read_people, read_products, read_rules, slot_time
+from .brief import (CHANNEL, orders_need_approval, read_people, read_products, read_rules, says_no_approval_needed,
+                    slot_time)
 from .defaults import DAY, value
 from .front_door import seconds
 from .mcp_client import McpClient
@@ -181,8 +182,10 @@ class World:
         """Our agents and rules, with the products and the goal of this market."""
         goal = self.session.get("goal") or {}
         agents = {name: {**agent, "tools": dict(agent["tools"])} for name, agent in self.registry.agents.items()}
-        if value("brief_price_is_approved"):  # discounts and orders still wait
+        if value("brief_price_is_approved"):  # discounts still wait
             agents["conversation"]["tools"]["quote_price"] = "act_and_tell"
+        if value("order_at_list_price_is_approved"):  # rule R7 still holds any other order
+            agents["pilot"]["tools"]["submit_order"] = "act_and_tell"
         owner = {**self.registry.owner, "goal": {"measure": goal.get("measure"), "text": goal.get("text"), "simulated_weeks": 4,
                                                  "target": len(self.state["leads"])}}
         return Registry(owner=owner, rules=self.registry.rules, products=self.state["products"], agents=agents,
@@ -212,6 +215,9 @@ class World:
             person = self.state["people"][answer["who"]]
             memory.remember("business", "owner_rules", key, f"{person['name']} ({person['role']}) told us: {answer['says']}",
                             answer["who"], now)
+        told = [*self.state["pages"].values(), *(a["says"] for a in self.state["answers"].values())]
+        memory.remember("business", "limits", "order_at_list_price_waits",
+                        not value("order_at_list_price_is_approved") or orders_need_approval(told), "the market's rules", now)
 
     def _approve_brief_prices(self, store: Store, registry: Registry, now: int) -> None:
         """The owner's brief sets the list prices, so they count as approved for every prospect while in force."""
@@ -277,7 +283,7 @@ class World:
             item = next((name for name, a in self.state["asked"].items() if a["approval_id"] == p.get("approval_id")), None)
             if item is None:
                 return kind, None, "This decision is not about a request of ours."
-            body = self._decision(store, item, p.get("decision") == "approved", p.get("by"))
+            body = self._decision(store, item, p.get("decision") == "approved", p.get("by"), p.get("note") or "")
         elif kind in ("delivery.updated", "call.updated") and "company_id" not in p:
             status = p.get("stage") or p.get("status") or "unknown"
             body = {"company_id": p["lead_id"], "status": status, "quiet": status == "building"}  # not worth a mail
@@ -411,9 +417,13 @@ class World:
                                "body": self._decision(store, name, status == "approved", by)})
         return events
 
-    def _decision(self, store: Store, item: str, approved: bool, by: str | None) -> dict:
-        row = store.db.execute("SELECT company_id, body FROM outbox WHERE step_name = ?", (item,)).fetchone()
-        body, reason = json.loads(row["body"]), f"{by or 'the owner'} did not approve it"
+    def _decision(self, store: Store, item: str, approved: bool, by: str | None, note: str = "") -> dict:
+        row = store.db.execute("SELECT company_id, kind, body FROM outbox WHERE step_name = ?", (item,)).fetchone()
+        body, reason = json.loads(row["body"]), f"{by or 'the owner'} did not approve it. {note}".strip()
+        if not approved and row["kind"] == "pilot_order" and says_no_approval_needed(note):
+            price = self.state["products"][body["product_id"]]["pilot"]["amount"]
+            approved = body["terms"]["price"] == price and not orders_need_approval([*self.state["pages"].values(), *(
+                a["says"] for a in self.state["answers"].values())])
         if approved and self._is_discount(body) and item not in self.state["discounts"]:
             if not self._discount(store, item, row["company_id"], body, 2):
                 approved, reason = False, "there is no written decision for this discount; offer the list price"

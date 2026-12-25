@@ -38,6 +38,7 @@ class PracticeMarket:
         self.lost, self.down = {}, set()  # answers to lose after the work is done, and tools that do not work
         self.min_price = 400000
         self.written_discounts = {}
+        self.rules = RULES
 
     def done(self, tool):
         """Every write that took effect. A repeat with the same key is not in it."""
@@ -87,7 +88,7 @@ class PracticeMarket:
         return self.service("policy_list", {"pages": [{"id": "owner-brief"}, {"id": "evidence-catalogue"}, {"id": "written-rules"}]})
 
     def policy_read(self, page_id):
-        text = {"owner-brief": BRIEF, "evidence-catalogue": EVIDENCE, "written-rules": RULES}[page_id]
+        text = {"owner-brief": BRIEF, "evidence-catalogue": EVIDENCE, "written-rules": self.rules}[page_id]
         return self.service("policy_read", {"page": {"text": text}})
 
     def ask_person(self, persona_id, question):
