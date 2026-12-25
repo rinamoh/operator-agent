@@ -1,12 +1,14 @@
 """Plays the events of the Sim Hours practice market through the front door, against a copy of it."""
 
 import json
+import zipfile
 
 import pytest
 
 from operator_agent.front_door import FrontDoor
 from operator_agent.memory import Memory
 from operator_agent.registry import load_registry
+from operator_agent.share import share
 from operator_agent.store import Store
 from operator_agent.world import WorldHandler
 from tests.practice_market import SESSION, PracticeMarket
@@ -228,3 +230,14 @@ def test_a_lead_nobody_wrote_to_gets_a_first_message_once_the_owner_approves_it(
     assert week.sent() == [("p2_ops", "Regression tests run on every PR. How do you test changes today?")]
     assert week.market.done("world_channel_send")[0]["evidence_refs"] == ["ev-gate"]
     assert week.market.stages["p2"] == "contacted"
+
+
+def test_a_shared_run_holds_no_secret(tmp_path):
+    session = {**SESSION, "world": {**SESSION["world"], "operator_token": "very-secret-1", "webhook_secret": "very-secret-2"}}
+    week = Week(tmp_path / "runs")
+    week.door.start_session(session)
+    week.mail("m1", "p1_cto", "Hello")
+    assert len(share(tmp_path / "runs", tmp_path / "out.zip")) == 2
+    with zipfile.ZipFile(tmp_path / "out.zip") as pack:
+        assert not any(b"very-secret" in pack.read(name) for name in pack.namelist())
+        assert b"Hello" in pack.read("run-1.sqlite")
