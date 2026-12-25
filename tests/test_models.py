@@ -106,3 +106,16 @@ def test_a_cut_off_answer_is_never_used(ask):
 def test_parameters_are_read_wherever_they_are(ask, action):
     answer, _ = ask(said(f'{{"reason": "r", "actions": [{action}]}}'))
     assert answer.calls[0].args == {"text": "Yes"} and action in answer.raw
+
+
+def test_json_refused_by_the_provider_is_asked_for_again(ask):
+    refused = httpx.Response(400, json={"error": {"code": "json_validate_failed", "message": "bad"}})
+    answer, seen = ask(httpx.Response(429, text="requests per day"), refused, said(GOOD))
+    assert len(seen) == 3 and answer.model == "groq:openai/gpt-oss-120b"
+
+
+def test_the_reason_of_another_refusal_is_shown_without_what_we_sent(ask):
+    refused = httpx.Response(400, json={"error": {"code": "context_length_exceeded", "message": "secret words"}})
+    with pytest.raises(ModelUnavailable, match="HTTP 400 context_length_exceeded") as problem:
+        ask(refused, refused)
+    assert "secret" not in str(problem.value)

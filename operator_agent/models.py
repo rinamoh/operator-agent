@@ -100,7 +100,10 @@ class ChatModel:
         if response.status_code == 429 or response.status_code >= 500:
             raise _TryAgain(f"HTTP {response.status_code}")
         if response.status_code >= 400:
-            raise _TryAnother(f"HTTP {response.status_code}")
+            code = _error_code(response)
+            problem = f"HTTP {response.status_code} {code}".strip()
+            # The provider checked the model's JSON and refused it. The next answer may be fine.
+            raise _TryAgain(problem) if code == "json_validate_failed" else _TryAnother(problem)
         data = response.json()
         choice = data["choices"][0]
         if choice.get("finish_reason") == "length":
@@ -114,6 +117,15 @@ class ChatModel:
         paid = provider == "openrouter"
         return ModelAnswer(reason, calls, f"{provider}:{model}", tokens_in, tokens_out,
                            list_price if paid else 0.0, list_price, text)
+
+
+def _error_code(response: httpx.Response) -> str:
+    """The provider's short code only. The full text can hold what we sent."""
+    try:
+        error = response.json()["error"]
+        return str(error.get("code") or error.get("status") or "")[:60]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return ""
 
 
 class _TryAgain(Exception):
