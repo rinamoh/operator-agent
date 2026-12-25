@@ -89,8 +89,10 @@ def read_rules(page: str) -> dict[str, str]:
     return dict(RULE.findall(page)) or {"page": " ".join(page.split())}
 
 
-def read_people(personas: list[dict], channels: list[dict], leads: list[dict], client_name: str) -> dict[str, dict]:
-    """Who works for a prospect, who works for the owner, and how to reach each. Anyone else is an outsider."""
+def read_people(personas: list[dict], channels: list[dict], leads: list[dict], client_name: str,
+                pages: str = "") -> dict[str, dict]:
+    """Who works for a prospect, who works for the owner, and how to reach each. Anyone else is an outsider.
+    The owner's pages may name a colleague by id, as in "our Ops Lead (owner_ops)"."""
     mail = {c["owner"].removeprefix("person:"): c for c in channels if c["kind"] == "comms/email" and c["mode"] == "direct"}
     companies = {lead["company"].lower(): lead["lead_id"] for lead in leads}
     owner = next((p for p in personas if p.get("role") == "owner"), None)
@@ -101,7 +103,7 @@ def read_people(personas: list[dict], channels: list[dict], leads: list[dict], c
         lead_id = companies.get(company.lower())
         channel = mail.get(persona["id"], {})
         people[persona["id"]] = {
-            "name": name, "role": role, "lead_id": lead_id, "ours": not lead_id and company.lower() in ours,
+            "name": name, "role": role, "lead_id": lead_id, "ours": not lead_id and (company.lower() in ours or f"({persona['id']})" in pages),
             "is_owner": persona is owner, "channel": channel.get("id"),
             "address": channel.get("handle") or f"{persona['id']}@no-address",
             "questions": persona.get("suggested_questions") or []}

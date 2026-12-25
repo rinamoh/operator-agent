@@ -139,7 +139,8 @@ class World:
         brief = pages.get(self.session.get("owner_brief_id") or "owner-brief", "")
         products = read_products(brief, "\n".join(text for name, text in pages.items() if "evidence" in name))
         for_sale = self.session.get("products") or list(products)
-        people = read_people(view.get("personas") or [], channels, leads, self.session.get("client_name") or "")
+        people = read_people(view.get("personas") or [], channels, leads, self.session.get("client_name") or "",
+                             "\n".join(pages.values()))
         state = {
             "products": {name: p for name, p in products.items() if name in for_sale} or products,
             "people": people, "leads": {lead["lead_id"]: lead for lead in leads}, "pages": pages,

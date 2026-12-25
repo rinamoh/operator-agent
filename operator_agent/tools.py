@@ -1,5 +1,6 @@
 """What each tool does. The rules have already been checked when `do` runs."""
 
+import json
 import re
 from datetime import datetime, timezone
 from typing import Protocol
@@ -295,11 +296,19 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
 
     def order_status(step, args, needs_owner):
         status = step.memory.recall("work", step.subject.company_id, "order_status")
-        saved = step.store.db.execute("SELECT 1 FROM outbox WHERE company_id = ? AND kind = 'pilot_order' AND status IN ('waiting', 'ready')",
-                                      (step.subject.company_id,)).fetchone()
-        if not status and saved:
-            return {"status": "saved, and it goes out after you finish, so there is no news before that"}
-        return {"status": status or "no order yet"}
+        rows = step.store.db.execute(
+            """SELECT kind, status, body FROM outbox WHERE company_id = ? AND (kind = 'pilot_order' AND status IN ('waiting', 'ready')
+               OR kind = 'call' AND status IN ('ready', 'sending', 'sent')) ORDER BY created_at""", (step.subject.company_id,)).fetchall()
+        order = next((row for row in rows if row["kind"] == "pilot_order"), None)
+        call = next((json.loads(row["body"])["when"] for row in reversed(rows) if row["kind"] == "call"), None)
+        if status or not order:
+            answer = {"status": status or "no order yet"}
+        elif order["status"] == "waiting":
+            answer = {"status": "waiting for the owner's approval"}
+        else:
+            answer = {"status": "the order goes out when you finish. Your message goes out only if the order is accepted, so write that it "
+                                "is ordered", "start_week": json.loads(order["body"])["terms"]["start_week"]}
+        return {**answer, "booked_call": call} if call else answer
 
     def simple(description, do, looks_up=False, **fields):
         return Tool(description, {name: text if kind is str else kind for name, kind in fields.items()}, do,

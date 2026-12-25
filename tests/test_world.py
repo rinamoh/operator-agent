@@ -13,7 +13,7 @@ from operator_agent.registry import load_registry
 from operator_agent.share import share
 from operator_agent.store import Store
 from operator_agent.world import WorldHandler
-from tests.practice_market import SESSION, PracticeMarket
+from tests.practice_market import BRIEF, SESSION, PracticeMarket, persona
 from tests.test_operator import Scripted
 
 ORDER = ("classify_reply", {"kind": "interested", "summary": "wants a call and a pilot"})
@@ -426,6 +426,29 @@ def test_a_question_without_an_answer_is_asked_once_more_and_then_left(week):
     until(lambda: calls.read_text().count('{"tool": "ask_person"') >= 12)
     slow.mail("m2", "p1_cto", "Hello again")
     assert calls.read_text().count('{"tool": "ask_person"') == 12
+
+
+def test_a_colleague_the_owners_pages_name_is_asked_too(tmp_path, monkeypatch):
+    monkeypatch.setattr("tests.practice_market.BRIEF", BRIEF.replace("our Ops Lead", "our Ops Lead (owner_ops)"))
+    week = Week(tmp_path)
+    people = week.market.view()
+    people["data"]["personas"] += [persona("owner_ops", "Omar Said · Ops Lead, Another Name", "ops-lead"),
+                                   persona("contractor", "Kim Lee · Contractor, Elsewhere", "contractor")]
+    week.market.view = lambda: people
+    week.door.start_session(SESSION)
+    week.all_asked()
+    assert {a["persona_id"] for a in week.market.done("ask_person")} == {"p_owner", "owner_ops"}
+
+
+def test_the_pilot_agent_knows_the_booked_call(week):
+    week.model.plan("conversation", ORDER, BOOK, AGREE)
+    week.model.plan("pilot", ("submit_order", {}), ("order_status", {}), ("update_customer", {"text": "It is ordered for week-2."}))
+    week.mail("p1-mail", "p1_cto", "Ready to book a call and order Product A pilot for week-2.")
+    seen = [json.loads(row[0]) for row in week.store.db.execute("SELECT details FROM trace WHERE kind = 'action' AND agent_id = 'pilot'")]
+    status = next(d["result"] for d in seen if d["tool"] == "order_status")
+    assert "write that it is ordered" in status["status"] and status["start_week"] == "week-2"
+    assert status["booked_call"].startswith("2026-12-25T10:00")
+    assert week.sent() == [("p1_cto", "It is ordered for week-2.")]
 
 
 def test_nothing_is_posted_before_everyone_was_asked_what_we_may_not_say(week, monkeypatch):
