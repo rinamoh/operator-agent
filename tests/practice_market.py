@@ -2,6 +2,7 @@
 What we have not seen there is marked as a guess."""
 
 import threading
+import time
 
 from operator_agent.outbox import NoAnswer, Refused
 
@@ -39,12 +40,24 @@ class PracticeMarket:
         self.min_price = 400000
         self.written_discounts, self.taken, self.booked = {}, set(), []
         self.rules, self.warning = RULES, None
+        self.one_question, self.answer_seconds = threading.Lock(), 0.0
 
     def done(self, tool):
         """Every write that took effect. A repeat with the same key is not in it."""
         return [args for name, args in self.calls if name == tool]
 
     def call(self, tool, args):
+        if tool != "ask_person":
+            return self.do(tool, args)
+        if not self.one_question.acquire(blocking=False):  # in practice run 4 questions sent side by side got no answer
+            raise NoAnswer("ask_person: ReadTimeout")
+        try:
+            time.sleep(self.answer_seconds)
+            return self.do(tool, args)
+        finally:
+            self.one_question.release()
+
+    def do(self, tool, args):
         with self.lock:
             if tool in self.down:
                 return self.service(tool, {"error": "service_unavailable"}, "error")

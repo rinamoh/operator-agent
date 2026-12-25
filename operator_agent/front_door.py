@@ -53,7 +53,7 @@ class FrontDoor:
         if tool == "describe":
             return self.describe()
         if tool == "start_session":
-            return self.start_session(args)
+            return self.start_session(args, seconds_left)
         if tool == "deliver":
             return self.deliver(args, run_id, seconds_left)
         if tool == "status":
@@ -73,25 +73,41 @@ class FrontDoor:
             "products": sorted(self.registry.products),
         }
 
-    def start_session(self, args: dict) -> dict:
+    def start_session(self, args: dict, seconds_left: float = 55) -> dict:
+        """Reading the brief and the first questions happen before our answer if they fit, because no customer waits yet."""
         run_id = _need(args, "run_id")
         _need(args, "world")
         with self._open(run_id, create=True) as store:
-            first = store.first_answer("start_session")
+            first, ready = store.first_answer("start_session"), None
             if first is None:
                 store.save_checkpoint("session", args)
                 first = store.keep_first_answer("start_session", {"accepted": True})
                 self._current_file.write_text(run_id, encoding="utf-8")
-                if hasattr(self.handler, "started"):  # reading the brief takes longer than this answer may
-                    threading.Thread(target=self._prepare, args=(run_id,), daemon=True).start()
+                if hasattr(self.handler, "started"):
+                    ready = threading.Event()
+                    threading.Thread(target=self._prepare, args=(run_id, ready), daemon=True).start()
+        if ready:
+            ready.wait(max(0, min(seconds_left, value("start_wait_seconds"))))
         return first
 
-    def _prepare(self, run_id: str) -> None:
+    def _prepare(self, run_id: str, ready: threading.Event) -> None:
         try:
             with self._open(run_id) as store:
                 self.handler.started(store)
         except Exception:
             log.exception("reading the brief failed; the first event tries again")
+        finally:
+            ready.set()
+        self._quiet(run_id)
+
+    def _quiet(self, run_id: str) -> None:
+        """Time between two events, for work that no event waits for."""
+        if hasattr(self.handler, "quiet"):
+            try:
+                with self._open(run_id) as store:
+                    self.handler.quiet(store)
+            except Exception:
+                log.exception("the work between two events failed; it goes on after the next event")
 
     def deliver(self, args: dict, run_id: str | None = None, seconds_left: float = 55) -> dict:
         """Answers "handled" if the work ends in time, else "deferred" while the work goes on."""
@@ -207,6 +223,7 @@ class FrontDoor:
             with self._lock:
                 self._working.pop((run_id, event_id), None)
             finished.set()
+        self._quiet(run_id)
 
     def _answer_event(self, run_id: str, event_id: str, status: str, summary: str) -> None:
         with self._open(run_id) as store:

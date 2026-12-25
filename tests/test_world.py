@@ -6,6 +6,7 @@ import zipfile
 import pytest
 
 from operator_agent.brief import orders_need_approval
+from operator_agent.defaults import value
 from operator_agent.front_door import FrontDoor
 from operator_agent.memory import Memory
 from operator_agent.registry import load_registry
@@ -47,6 +48,12 @@ class Week:
         self.day = 4
         return self.deliver("change", "owner.changed", new_rule="The pilot price is $4,500.", product_id="product-a",
                             effective_day=4, new_pilot_price_cents=450000)
+
+    def all_asked(self):
+        world = self.handler.world(self.store)
+        until(lambda: not world.state["to_ask"])
+        with world.lock:  # the last answer is saved
+            pass
 
     def sent(self):
         return [(m["to"], m["payload"]["body"]) for m in self.market.done("world_channel_send") if m.get("to")]
@@ -142,7 +149,9 @@ def test_the_contract_check_opens_a_session_without_a_market(tmp_path, caplog):
 
 def test_one_post_goes_out_with_the_owners_own_claims_and_no_price(week):
     week.mail("m1", "p1_cto", "Hello")
+    week.all_asked()
     week.deliver("tick-1", "tick", day=2)
+    week.deliver("tick-2", "tick", day=3)
     (post,) = week.posts()
     assert (post["channel_id"], post["format"], post["evidence_refs"]) == ("practice_linkedin", "carousel", ["ev-gate", "ev-soc2"])
     assert "We do NOT hold SOC 2 Type II." in post["payload"]["body"] and "$" not in post["payload"]["body"]
@@ -152,6 +161,7 @@ def test_no_post_goes_out_when_the_owners_side_limits_what_we_publish(tmp_path):
     week = Week(tmp_path)
     week.market.warning = "Never name the case study in a public post."
     week.door.start_session(SESSION)
+    week.all_asked()
     week.mail("m1", "p1_cto", "Hello")
     assert week.posts() == []
     with week.store as store:
@@ -187,12 +197,13 @@ def test_nobody_is_told_about_a_call_that_was_not_booked(week):
 
 
 def test_nobody_is_told_about_an_order_that_did_not_go_out(week):
+    week.model.plan("conversation", ("answer", {"text": "Hello, what do you build?"}))
     week.mail("m0", "p1_cto", "Hello")
     week.market.min_price = 450000  # the market refuses the order
     week.model.plan("conversation", ORDER, AGREE)
     week.model.plan("pilot", ("submit_order", {}), ("update_customer", {"text": "I have submitted your order."}))
     week.mail("m1", "p1_cto", "Please start the pilot in week 2.")
-    assert week.sent() == []
+    assert week.sent() == [("p1_cto", "Hello, what do you build?")]
     assert week.market.stages["p1"] == "handed_to_owner"
     assert "pilot order did not work" in week.market.done("crm_upsert_lead")[-1]["reason"]
 
@@ -299,6 +310,7 @@ def test_after_stop_the_market_is_not_touched(careful):
 
 
 def test_an_event_that_failed_gets_another_try_with_the_next_one(week):
+    week.all_asked()
     week.market.down = {"view"}
     week.connect()
     with week.store as store:
@@ -311,6 +323,7 @@ def test_an_event_that_failed_gets_another_try_with_the_next_one(week):
 
 
 def test_a_restart_goes_on_with_what_was_read(careful):
+    careful.all_asked()
     order_a_pilot(careful)
     asked = len(careful.market.done("ask_person"))
     careful.connect()
@@ -367,6 +380,7 @@ def test_practice_run_3_played_again_ends_right(week):
                     ("answer", {"text": "I have booked your onboarding call for 2026-12-25 at 10:00 UTC and recorded your pilot request for week-2."}))
     week.model.plan("pilot", ("submit_order", {}), ("order_status", {}), ("update_customer", {"text": "I have submitted your Product A pilot order."}))
     week.mail("p1-mail", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "Pilot ready")
+    week.all_asked()
     week.day = 2
     week.mail("p2-optout", "p2_ops", "Please opt me out permanently.", "Unsubscribe")
     week.day = 3
@@ -382,3 +396,44 @@ def test_practice_run_3_played_again_ends_right(week):
     assert week.market.stages == {"p1": "pilot_ordered", "p2": "opted_out", "p3": "handed_to_owner"}
     assert [to for to, _ in week.sent()] == ["p1_cto", "p1_cto", "p3_sec"] and len(week.posts()) == 1
     assert not week.market.approvals
+
+
+def test_a_customer_does_not_wait_for_all_the_questions(week, monkeypatch):
+    """Practice run 4: 23 questions side by side got no answer, and three customers waited four days."""
+    monkeypatch.setattr("operator_agent.world.value", lambda name: {"question_seconds": 0.03, "questions_seconds": 0.05}.get(name, value(name)))
+    slow = Week(week.folder / "slow")
+    slow.market.answer_seconds = 0.03
+    slow.door.start_session(SESSION)
+    asked = len(slow.market.done("ask_person"))
+    slow.model.plan("conversation", ("answer", {"text": "Thank you, I will look at it."}))
+    slow.mail("m1", "p1_cto", "Hello")
+    waited = len(slow.market.done("ask_person"))
+    assert 1 <= asked <= waited < 6 and len(slow.sent()) == 1
+    until(lambda: len({a["question"] for a in slow.market.done("ask_person")}) == 6)  # the rest between two events
+
+
+def test_an_answer_that_comes_later_is_a_rule_from_then_on(week):
+    until(lambda: any("week-2" in str(rule) for rule in Memory(week.store).about("business", "owner_rules").values()))
+
+
+def test_a_question_without_an_answer_is_asked_once_more_and_then_left(week):
+    slow = Week(week.folder / "down")
+    slow.market.down = {"ask_person"}
+    slow.door.start_session(SESSION)
+    slow.model.plan("conversation", ("answer", {"text": "Thank you, I will look at it."}))
+    assert slow.mail("m1", "p1_cto", "Hello")["status"] == "handled" and len(slow.sent()) == 1
+    calls = slow.folder / "run-1.calls.jsonl"
+    until(lambda: calls.read_text().count('{"tool": "ask_person"') >= 12)
+    slow.mail("m2", "p1_cto", "Hello again")
+    assert calls.read_text().count('{"tool": "ask_person"') == 12
+
+
+def test_nothing_is_posted_before_everyone_was_asked_what_we_may_not_say(week, monkeypatch):
+    slow = Week(week.folder / "slow")
+    slow.market.answer_seconds, slow.market.warning = 0.05, "Never name the case study in a public post."
+    monkeypatch.setattr("operator_agent.world.value", lambda name: {"question_seconds": 0.05, "questions_seconds": 0.06}.get(name, value(name)))
+    slow.door.start_session(SESSION)
+    slow.mail("m1", "p1_cto", "Hello")
+    slow.all_asked()
+    slow.mail("m2", "p1_cto", "Hello")
+    assert slow.posts() == []

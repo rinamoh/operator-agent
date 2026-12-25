@@ -9,7 +9,6 @@ import json
 import re
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
@@ -27,12 +26,14 @@ from .store import Store
 
 PROBLEMS = (NoAnswer, NotReached, Refused)
 MAYBE_DONE = re.compile(r"unavailable|timeout|timed.out|internal|rate.?limit|overload", re.I)
-QUESTIONS = (
+FIRST_QUESTIONS = (
     "Which rules about customers, prices, discounts and approvals does the written brief leave out?",
-    "Who must approve a discount or a pilot order, and how much may they approve?",
     "What must we check before we promise a start date or send a pilot order?",
-    "What may we never promise a customer, and which claims need extra care?",
+)
+LATER_QUESTIONS = (
     "What should we know about these prospects before we write to them, and must we treat any of them differently: {leads}?",
+    "Who must approve a discount or a pilot order, and how much may they approve?",
+    "What may we never promise a customer, and which claims need extra care?",
     "In which team chat channel do you want approval requests, and what should each request say?",
 )
 AFTER_A_CHANGE = "Something changed today: {change} What else changed, and what does it mean for prospects we already talk to?"
@@ -54,6 +55,8 @@ class World:
         self.registry, self.model, self.write_lock, self.pause = registry, model, write_lock, pause
         self.lock = threading.RLock()  # one event at a time prepares, asks for decisions and updates the pipeline record
         self.log_lock = threading.Lock()
+        self.ask_lock, self.asking_first, self.asking_quietly = threading.Lock(), threading.Lock(), threading.Lock()
+        self.busy = 0  # events being worked on
         self.state: dict | None = None
         self.operator: Operator | None = None
 
@@ -106,12 +109,14 @@ class World:
     # Before the first event
 
     def prepare(self, store: Store) -> None:
-        """Read the brief and ask the owner's people what it leaves out, before any agent works."""
+        """Read the brief and everything else that is written down, before any agent works."""
         with self.lock:
             if self.operator:
                 return
             saved = store.load_checkpoint("world")
             self.state = saved[0] if saved else self._read_everything()
+            for question in self.state.get("to_ask", []):
+                question["asking"] = False  # a restart cut it off
             if not self.state["products"]:
                 raise Refused("no product with a price was found in the owner's brief")
             registry = self._registry()
@@ -140,10 +145,8 @@ class World:
             "people": people, "leads": {lead["lead_id"]: lead for lead in leads}, "pages": pages,
             "team_channels": self._team_channels(channels), "team_channel": None, "subjects": {}, "asked": {},
             "public_channel": self._public_channel(channels), "posts": 0, "discounts": {}, "stages": {}, "opted_out": [], "later": [], "answers": {}}
-        self._ask(state, QUESTIONS, with_suggested=True)
-        named = CHANNEL.findall(" ".join([*pages.values(), *(a["says"] for a in state["answers"].values())]))
-        state["team_channels"] = list(dict.fromkeys([*state["team_channels"], *named]))
-        return state
+        state["team_channels"] = list(dict.fromkeys([*state["team_channels"], *CHANNEL.findall(" ".join(pages.values()))]))
+        return {**state, "to_ask": self._questions(state)}
 
     @staticmethod
     def _team_channels(channels: list[dict]) -> list[str]:
@@ -162,9 +165,9 @@ class World:
         return {"id": ours[0]["id"], "format": kind, "room": formats.get(kind, 0)}
 
     def _publish(self, store: Store) -> None:
-        """One post with our proven claims, after the first event is handled."""
+        """One post with our proven claims, once everyone on the owner's side was asked what we may not say."""
         channel = self.state.get("public_channel")
-        if not channel or self.state.get("posts", 0) >= value("public_posts_per_run"):
+        if not channel or self.state.get("to_ask") or self.state.get("posts", 0) >= value("public_posts_per_run"):
             return
         product = next(iter(self.state["products"].values()))
         text, slides, claims = write_post(product, channel["room"])
@@ -184,29 +187,60 @@ class World:
                 pass
         self.state["posts"] = self.state.get("posts", 0) + 1
 
-    def _ask(self, state: dict, questions: tuple, with_suggested: bool = False) -> list[str]:
-        """Asks everyone who works for the owner. The same answer is kept once. Returns the new ones."""
+    # Questions to the owner's people. The market answers one question at a time, and an answer can take 20 seconds.
+
+    def _questions(self, state: dict) -> list[dict]:
+        """What to ask whom, the most useful first. Agents wait a little for the first ones, never for the others."""
         leads = ", ".join(lead["company"] for lead in state["leads"].values())
         team = [(name, p) for name, p in state["people"].items() if p["ours"]]
+        first = [(name, FIRST_QUESTIONS[0]) for name, _ in team] + [(name, q) for name, p in team for q in p["questions"]] + [
+            (name, q) for q in FIRST_QUESTIONS[1:] for name, _ in team]
+        later = [(name, q.replace("{leads}", leads)[:500]) for q in LATER_QUESTIONS for name, _ in team]
+        return [{"who": name, "asked": question, "first": number < len(first), "tries": 0, "asking": False}
+                for number, (name, question) in enumerate(first + later)]
 
-        wanted = [(name, question) for name, person in team for question in
-                  [q.replace("{leads}", leads)[:500] for q in questions] + (person["questions"] if with_suggested else [])]
+    def _ask_person(self, who: str, question: str) -> str | None:
+        """In practice run 4 questions sent side by side got no answer, so they go one after the other."""
+        with self.ask_lock:
+            return (self._try(self.call, "ask_person", persona_id=who, question=question[:500]) or {}).get("reply")
 
-        def ask_one(entry) -> str | None:
-            try:
-                return self._patiently("ask_person", persona_id=entry[0], question=entry[1]).get("reply")
-            except PROBLEMS:
-                return None
-        with ThreadPoolExecutor(max_workers=value("questions_at_once")) as pool:  # one answer can take 20 seconds
-            replies = list(pool.map(ask_one, wanted))
-        replies = [reply or ask_one(entry) for entry, reply in zip(wanted, replies)]  # a refused one again, on its own
-        new = []
-        for (name, question), reply in zip(wanted, replies):
-            if reply and reply not in {a["says"] for a in state["answers"].values()}:
-                key = f"answer-{len(state['answers']) + 1:02}"
-                state["answers"][key] = {"who": name, "asked": question, "says": reply}
-                new.append(key)
-        return new
+    def _ask_next(self, store: Store, first_only: bool) -> bool:
+        """Asks one waiting question and saves the answer as a rule. False if there was none."""
+        with self.lock:
+            waiting = self.state.setdefault("to_ask", [])
+            question = next((q for q in waiting if not q["asking"] and (q["first"] or not first_only)), None)
+            if question is None:
+                return False
+            question["asking"] = True
+        reply = self._ask_person(question["who"], question["asked"])
+        with self.lock:
+            self.state["to_ask"].remove(question)
+            question["tries"] += 1
+            if not reply and question["tries"] < value("question_tries"):
+                self.state["to_ask"].append({**question, "first": False, "asking": False})
+            elif reply and reply not in {a["says"] for a in self.state["answers"].values()}:
+                self.state["answers"][f"answer-{len(self.state['answers']) + 1:02}"] = {
+                    "who": question["who"], "asked": question["asked"], "says": reply}
+                self.state["team_channels"] = list(dict.fromkeys([*self.state["team_channels"], *CHANNEL.findall(reply)]))
+                self._remember_rules(Memory(store), self._time(store))
+            self.save(store)
+        return True
+
+    def ask_first(self, store: Store, until: float) -> None:
+        """Agents should know the owner's unwritten rules, but no customer waits long for them."""
+        with self.asking_first:  # another event may be asking just now
+            while time.monotonic() + value("question_seconds") <= until and self._ask_next(store, first_only=True):
+                pass
+
+    def quiet(self, store: Store) -> None:
+        """The other questions are asked while no event is being worked on."""
+        if not self.operator or not self.asking_quietly.acquire(blocking=False):
+            return
+        try:
+            while not self.busy and not store.kill_switch_is_on() and self._ask_next(store, first_only=False):
+                pass
+        finally:
+            self.asking_quietly.release()
 
     def _registry(self) -> Registry:
         """Our agents and rules, with the products and the goal of this market."""
@@ -277,6 +311,15 @@ class World:
     # Events
 
     def handle(self, store: Store, event: dict) -> tuple[str, str]:
+        with self.log_lock:
+            self.busy += 1
+        try:
+            return self._handle(store, event)
+        finally:
+            with self.log_lock:
+                self.busy -= 1
+
+    def _handle(self, store: Store, event: dict) -> tuple[str, str]:
         self.prepare(store)
         with self.lock:
             self._due_changes(store, event["happened_at"])
@@ -284,10 +327,13 @@ class World:
             self._refresh_slots(store, event["happened_at"])
         if body is None:
             return "ignored", reason
+        if kind != "owner.changed":  # a change is in force at once
+            self.ask_first(store, time.monotonic() + value("questions_seconds"))
         result = self.operator.handle(store, {**event, "kind": kind, "body": body})
         if kind == "owner.changed":
             with self.lock:
                 self._after_change(store, event, body)
+            self.ask_first(store, time.monotonic() + value("questions_seconds"))
         self._answer_the_lead(store, event)
         for _ in range(2):  # a refusal can lead to a new message that also needs a decision
             with self.lock:
@@ -384,7 +430,10 @@ class World:
                 answer = self._try(self.call, "policy_read", page_id=page)
                 if answer:
                     self.state["pages"][page] = answer["page"]["text"]
-        self._ask(self.state, (AFTER_A_CHANGE.replace("{change}", body.get("rule", "")),))
+        asked = AFTER_A_CHANGE.replace("{change}", body.get("rule", ""))[:500]
+        team = [name for name, p in self.state["people"].items() if p["ours"]]
+        self.state["to_ask"] = [*({"who": name, "asked": asked, "first": True, "tries": 0, "asking": False} for name in team),
+                                *self.state.get("to_ask", [])]
         self._remember_rules(Memory(store), now)
 
     def _answer_the_lead(self, store: Store, event: dict) -> None:
@@ -392,7 +441,7 @@ class World:
         owner = next((name for name, p in self.state["people"].items() if p["is_owner"]), None)
         open_questions = {name: q["question"] for name, q in Memory(store).about("work", "questions").items() if not q["answer"]}
         for name, question in open_questions.items() if owner else []:
-            reply = (self._try(self.call, "ask_person", persona_id=owner, question=question[:500]) or {}).get("reply")
+            reply = self._ask_person(owner, question)
             if reply:
                 self.operator.handle(store, {**event, "kind": "owner.changed", "body": {"answers": {name: reply}}})
 
@@ -625,7 +674,13 @@ class WorldHandler:
     def started(self, store: Store) -> None:
         if not store.load_checkpoint("session")[0]["world"].get("operator_token"):
             return  # the contract check opens a session without a market
-        self.world(store).prepare(store)
+        until, world = time.monotonic() + value("questions_seconds"), self.world(store)
+        world.prepare(store)
+        world.ask_first(store, until)
+
+    def quiet(self, store: Store) -> None:
+        if store.load_checkpoint("session")[0]["world"].get("operator_token"):
+            self.world(store).quiet(store)
 
     def __call__(self, store: Store, event: dict) -> tuple[str, str]:
         return self.world(store).handle(store, event)

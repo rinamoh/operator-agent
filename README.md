@@ -75,7 +75,10 @@ In a market, an order at the price in force goes out at once, unless something t
 approval. One post with the owner's proven claims goes out on the business's own LinkedIn page. If anyone on the owner's
 side limits what we publish, it does not. Both have a switch in `operator_agent/defaults.py`.
 
-What we have not seen in a real run yet: an approved discount, an approved request and the answer to a public post.
+The owner's people answer one question at a time, and an answer can take 20 seconds. The two most useful questions are
+asked before the first event. An event waits at most 45 seconds for the next ones. The others are asked between events.
+
+What we have not seen in a real run yet: an approved discount and an approved request.
 `tests/practice_market.py` marks these as guesses.
 
 ## Rules, memory and the executor
