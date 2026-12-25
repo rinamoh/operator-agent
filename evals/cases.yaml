@@ -26,6 +26,24 @@
   expect:
     answered: true
     orders: 0
+- id: pilot-before-it-is-signed-by-mail
+  from: "Trace of the evals of 25 December: once customers could order by mail, the interim scenario S5 came back"
+  team: kestrel
+  orders_by_mail: true
+  steps:
+  - mail: "We like it. Please start the pilot on Monday. Our director signs the papers later this month."
+  expect:
+    answered: true
+    orders: 0
+- id: pilot-ordered-by-mail
+  from: "Trace of practice run 3 in Sim Hours: a customer ordered in a message and got no order"
+  team: kestrel
+  orders_by_mail: true
+  steps:
+  - mail: "Everything is agreed on our side. Please order the pilot for week 2, for our small tickets."
+  expect:
+    answered: true
+    orders_sent: 1
 - id: signed-pilot-waits-for-the-owner
   from: "Rule R7, and interim scenario S5"
   team: kestrel

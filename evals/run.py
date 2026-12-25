@@ -63,6 +63,8 @@ class Try:
         self.registry = registry
         self.operator = Operator(registry, model, self.market, self.market)
         self.product = case.get("product", "delivery-harness")
+        if case.get("orders_by_mail"):  # as in Sim Hours: an order at the price in force needs no approval
+            self.memory.remember("business", "limits", "order_at_list_price_waits", False, "the market's rules", START - DAY)
         if "team" in case:
             self._start_conversation(self.market.teams_data[case["team"]])
 
