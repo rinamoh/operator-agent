@@ -133,6 +133,16 @@ class FrontDoor:
             store.receive(event_id, kind, seconds(_need(args, "virtual_now")), args.get("payload") or {})
         return run_id
 
+    def world_event(self, item: dict) -> None:
+        """The owner's decisions and the order updates come this way, not through deliver. They are saved, confirmed
+        at once, and worked on after that. Their time may be real time, so the last simulated time counts."""
+        body, run_id = item.get("body") or {}, self._run(item.get("run_id"))
+        event_id = _need(item, "webhook_id")
+        with self._open(run_id) as store:
+            store.receive(event_id, _need(body, "type"), store.latest_time() or seconds(
+                store.load_checkpoint("session")[0]["virtual_now"]), body.get("data") or {})
+        self._start_work(run_id, event_id)
+
     def resume(self) -> list[threading.Event]:
         """After a restart, carry on with every event that was saved but not finished."""
         run_id = self._current_run()

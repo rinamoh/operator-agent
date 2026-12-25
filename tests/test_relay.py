@@ -1,9 +1,10 @@
 import json
+import time
 
 import httpx
 import pytest
 
-from operator_agent.front_door import FrontDoor
+from operator_agent.front_door import FrontDoor, seconds
 from operator_agent.mcp_client import McpClient
 from operator_agent.outbox import NoAnswer, NotReached, Refused
 from operator_agent.registry import load_registry
@@ -77,6 +78,35 @@ def test_an_unknown_tool_gets_an_error_code(door):
     fake = FakeRelay()
     Relay(lambda: fake, door, pause=0).serve(fake, item("m1", "delete_everything", {}))
     assert fake.calls[0][1]["error"]["code"] == "unknown_tool"
+
+
+def webhook(message_id, webhook_id="hook-1"):
+    return {"message_id": message_id, "run_id": "run-1", "kind": "webhook", "type": "approval.decided",
+            "webhook_id": webhook_id, "target": "webhook_url", "body": {
+                "type": "approval.decided", "timestamp": "2030-01-01T00:00:00Z",
+                "data": {"approval_id": "a-1", "decision": "approved"}}}
+
+
+def test_an_approval_that_comes_as_a_webhook_is_worked_on_once(tmp_path):
+    seen = []
+    door = FrontDoor(tmp_path, load_registry(), lambda store, e: seen.append(e) or ("handled", "done"))
+    door.start_session(START)
+    fake = FakeRelay()
+    relay = Relay(lambda: fake, door, pause=0)
+    relay.serve(fake, webhook("m1"))
+    assert fake.calls[-1] == ("endpoint_reply", {"message_id": "m1", "output": {}})
+    until(lambda: seen and not door.status()["in_flight"])
+    relay.serve(fake, webhook("m2"))
+    until(lambda: not door.status()["in_flight"])
+    assert [e["body"]["approval_id"] for e in seen] == ["a-1"]
+    assert seen[0]["happened_at"] == seconds(START["virtual_now"])
+
+
+def until(true):
+    end = time.monotonic() + 5
+    while not true():
+        assert time.monotonic() < end
+        time.sleep(0.01)
 
 
 def test_the_time_left_counts_from_the_deadline():

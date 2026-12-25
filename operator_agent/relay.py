@@ -72,6 +72,9 @@ class Relay:
                 time.sleep(self.pause * attempt)
 
     def _answer(self, client, item: dict) -> dict:
+        if item.get("kind") == "webhook":
+            self.door.world_event(item)
+            return {}
         if item.get("kind") not in ("call", "health"):
             raise DoorError("unknown_kind", f"we do not serve items of kind {item.get('kind')!r}")
         tool, args, run_id = item.get("tool", "describe"), item.get("args") or {}, item.get("run_id")
