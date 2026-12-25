@@ -31,7 +31,7 @@ DEFAULTS = {
     "followup_after_days": Default(4, "build", "Gives a busy person most of a working week to answer"),
     "followups_before_silent": Default(2, "build", "After two unanswered follow-ups we stop on our own"),
     "replace_after_stop": Default(1, "the owner", "1: a colleague in another department takes the place of who left. 0: no"),
-    "brief_price_is_approved": Default(1, "build", "Sim Hours: the owner's brief sets the list price. 0: each quote waits"),
+    "brief_price_is_approved": Default(1, "the owner", "Sim Hours: the owner's brief sets the list price. 0: each quote waits"),
     "first_message_tries": Default(3, "build", "Then a person should look at why it fails"),
     "company_wait_seconds": Default(300, "build", "How long one event waits for another about the same company"),
     "prospect_facts": Default(8, "build", "Keeps a prospect file short enough to be read in full"),
