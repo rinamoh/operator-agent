@@ -37,7 +37,7 @@ class PracticeMarket:
         self.stages = dict.fromkeys(LEADS, "new")
         self.lost, self.down = {}, set()  # answers to lose after the work is done, and tools that do not work
         self.min_price = 400000
-        self.written_discounts = {}
+        self.written_discounts, self.taken, self.booked = {}, set(), []
         self.rules, self.warning = RULES, None
 
     def done(self, tool):
@@ -105,6 +105,9 @@ class PracticeMarket:
     def calendar_book_call(self, lead_id, slot, attendees, idempotency_key):
         if self.stages[lead_id] == "new":  # a guess: we only saw this answer from crm_upsert_lead
             return self.service("calendar_book_call", {"error": "invalid_stage_transition"}, "error")
+        if slot in self.taken:  # a guess
+            return self.service("calendar_book_call", {"error": "slot_taken"}, "error")
+        self.booked.append({"lead_id": lead_id, "slot": slot})
         return self.service("calendar_book_call", {"ok": True, "slot": slot, "booking_id": f"bk_{len(self.calls)}"})
 
     def world_channel_send(self, channel_id, payload, evidence_refs, idempotency_key, to=None, format="text"):

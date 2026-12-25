@@ -177,6 +177,36 @@ def test_a_customer_gets_one_call_even_when_the_answer_is_written_again(week):
     assert week.sent() == [("p1_cto", "Your call is booked.")]
 
 
+def test_nobody_is_told_about_a_call_that_was_not_booked(week):
+    week.market.taken = {"p-d3-1000"}
+    week.model.plan("conversation", ORDER, BOOK, ("answer", {"text": "Your call is booked for Friday."}))
+    week.model.plan("conversation", ("book_call", {"when": "p-d1-1000", "about": "the pilot"}), ("answer", {"text": "Your call is on Wednesday."}))
+    week.mail("m1", "p1_cto", "Can we talk?")
+    assert week.sent() == [("p1_cto", "Your call is on Wednesday.")]
+    assert [c["slot"] for c in week.market.booked] == ["p-d1-1000"]
+
+
+def test_nobody_is_told_about_an_order_that_did_not_go_out(week):
+    week.mail("m0", "p1_cto", "Hello")
+    week.market.min_price = 450000  # the market refuses the order
+    week.model.plan("conversation", ORDER, AGREE)
+    week.model.plan("pilot", ("submit_order", {}), ("update_customer", {"text": "I have submitted your order."}))
+    week.mail("m1", "p1_cto", "Please start the pilot in week 2.")
+    assert week.sent() == []
+    assert week.market.stages["p1"] == "handed_to_owner"
+    assert "pilot order did not work" in week.market.done("crm_upsert_lead")[-1]["reason"]
+
+
+def test_a_customer_whose_order_the_owner_refused_is_handed_over_with_the_owners_reason(careful):
+    order_a_pilot(careful)
+    careful.decide("rejected", note="Not approved. They still owe us money.")
+    assert not careful.market.done("crm_submit_delivery_order")
+    assert careful.market.stages["p1"] == "handed_to_owner"
+    assert "They still owe us money" in careful.market.done("crm_upsert_lead")[-1]["reason"]
+    with careful.store as store:
+        assert any("They still owe us money" in rule for rule in Memory(store).about("business", "owner_rules").values())
+
+
 def test_a_decision_that_comes_twice_or_is_only_seen_in_the_queue_counts_once(careful):
     order_a_pilot(careful)
     careful.market.approvals["apr_1"]["status"] = "approved"  # the webhook never came

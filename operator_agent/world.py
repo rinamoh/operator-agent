@@ -314,6 +314,7 @@ class World:
             item = next((name for name, a in self.state["asked"].items() if a["approval_id"] == p.get("approval_id")), None)
             if item is None:
                 return kind, None, "This decision is not about a request of ours."
+            self._learn(store, p.get("by"), p.get("note"))
             body = self._decision(store, item, p.get("decision") == "approved", p.get("by"), p.get("note") or "")
         elif kind in ("delivery.updated", "call.updated") and "company_id" not in p:
             status = p.get("stage") or p.get("status") or "unknown"
@@ -438,15 +439,24 @@ class World:
             row = store.db.execute("SELECT 1 FROM outbox WHERE step_name = ? AND status = 'waiting'", (name,)).fetchone()
             if not row:
                 continue
-            status, by = asked["decided"], None
+            status, by, note = asked["decided"], None, ""
             if status is None and asked["approval_id"]:
                 answer = self._try(self.call, "teamchat_get_approval", approval_id=asked["approval_id"]) or {}
                 answer = answer.get("approval") or answer
                 status, by = answer.get("status") or answer.get("decision"), answer.get("by")
+                note = answer.get("note") or ""
             if status in ("approved", "rejected"):
                 events.append({"event_id": f"decision:{name}", "kind": "approval.decided",
-                               "body": self._decision(store, name, status == "approved", by)})
+                               "body": self._decision(store, name, status == "approved", by, note)})
         return events
+
+    def _learn(self, store: Store, by: str | None, note: str | None) -> None:
+        """What the owner writes with a decision is a rule for next time."""
+        known = {a["says"] for a in self.state["answers"].values()}
+        if note and by in self.state["people"] and self.state["people"][by]["ours"] and note not in known:
+            self.state["answers"][f"answer-{len(self.state['answers']) + 1:02}"] = {
+                "who": by, "asked": "a decision", "says": note}
+            self._remember_rules(Memory(store), self._time(store))
 
     def _decision(self, store: Store, item: str, approved: bool, by: str | None, note: str = "") -> dict:
         row = store.db.execute("SELECT company_id, kind, body FROM outbox WHERE step_name = ?", (item,)).fetchone()

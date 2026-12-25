@@ -163,10 +163,16 @@ class _Work:
                 db.execute("INSERT INTO quote VALUES (NULL, ?, ?, ?, ?, ?, ?)", (
                     item["company_id"], product["id"], item["body"]["quoted"], product["price"]["currency"],
                     self.now + (product["quote_valid_days"] or 28) * DAY, event["event_id"]))
-        if not approved and item["kind"] == "email" and not item["body"]["unasked"] and not name.startswith("again:"):
-            # They asked us something, so they still get an answer: one more try, without what was refused.
-            self._run("conversation", f"again:{name}", "reply",
-                      Subject(item["company_id"], item["body"]["person_id"], item["body"]["product_id"]))
+        if not approved and item["kind"] == "email" and not item["body"]["unasked"]:
+            if name.startswith("again:"):
+                self._note(f"{name}:no answer", item["company_id"], "They still wait for an answer: both of our texts were refused")
+            else:  # they asked us something, so they still get an answer: one more try, without what was refused
+                self._run("conversation", f"again:{name}", "reply",
+                          Subject(item["company_id"], item["body"]["person_id"], item["body"]["product_id"]))
+        if not approved and item["kind"] == "pilot_order":  # the customer said yes, so this may not end in silence
+            why = f"They want a pilot, and the order was refused: {event['body'].get('reason') or 'no reason given'}"
+            self.memory.move(item["company_id"], item["body"]["product_id"], "handed_to_owner", why, self.now)
+            self._note(f"{name}:refused", item["company_id"], why)
         return f"The owner {'approved' if approved else 'refused'} {name}."
 
     def owner_change(self, event: dict) -> str:
@@ -333,18 +339,50 @@ class _Work:
     # Sending
 
     def send_ready(self) -> None:
-        """First settle what is unclear, then send what may go out."""
+        """First settle what is unclear, then send what may go out: calls and orders first, because a message may speak of them."""
+        rewritten = False
         for status, act in (("sending", self.outbox.settle), ("ready", self.outbox.deliver)):
             rows = self.store.db.execute(
-                "SELECT step_name, company_id FROM outbox WHERE status = ? ORDER BY created_at, step_name", (status,)
+                "SELECT step_name, company_id, kind FROM outbox WHERE status = ? ORDER BY created_at, kind = 'email', step_name", (status,)
             ).fetchall()
             for row in rows:
+                if status == "ready" and row["kind"] == "email" and not self._true_by_now(row["step_name"]):
+                    rewritten = rewritten or self.outbox.get(row["step_name"])["status"] == "cancelled"
+                    continue
                 try:
                     with self._holding(row["company_id"]) as ticket:
                         act(row["step_name"], ticket, self.now)
                 except NotAllowed:
                     continue  # stopped or paused: it stays where it is
         self._after_sending()
+        if rewritten:
+            self.send_ready()
+
+    def _true_by_now(self, name: str) -> bool:
+        """A message saved together with a call or an order may say that it is done. It waits until that is so. If it did
+        not work, the message is dropped, and the person gets a new answer or the owner takes over."""
+        item = self.outbox.get(name)
+        if not item["last_try_at"] and item["decided_at"]:
+            return True  # the owner has read this text
+        done = self.store.db.execute(
+            """SELECT kind, status, receipt FROM outbox WHERE company_id = ? AND created_at = ? AND kind IN ('call', 'pilot_order')
+               AND status IN ('ready', 'sending', 'asked_owner', 'failed')""", (item["company_id"], item["created_at"])).fetchall()
+        broken = next((row for row in done if row["status"] == "failed"), None)
+        if broken is None or item["body"]["unasked"]:
+            return not done
+        what = "call" if broken["kind"] == "call" else "pilot order"
+        why = f"The {what} did not work: {broken['receipt']}"
+        self.store.db.execute(
+            """UPDATE outbox SET status = 'cancelled', receipt = ? WHERE company_id = ? AND created_at = ? AND (status = 'failed'
+               OR status = 'ready' AND kind = 'email')""", (why, item["company_id"], item["created_at"]))
+        self._note(f"{name}:not true", item["company_id"], why)
+        subject = Subject(item["company_id"], item["body"]["person_id"], item["body"]["product_id"])
+        if broken["kind"] == "call" and not name.startswith("again:"):
+            self.memory.remember("business", "refused", "last", {"item": name, "why": why}, name, self.now)
+            self._run("conversation", f"again:{name}", "reply", subject)
+        else:
+            self.memory.move(item["company_id"], item["body"]["product_id"], "handed_to_owner", why, self.now)
+        return False
 
     def _after_sending(self) -> None:
         """What a sent item changes. Saved with a mark, so it happens once even after a crash."""
