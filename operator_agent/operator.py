@@ -178,7 +178,10 @@ class _Work:
                     self.now + (product["quote_valid_days"] or 28) * DAY, event["event_id"]))
         if not approved and item["kind"] == "email" and not item["body"]["unasked"]:
             if name.startswith("again:"):
-                self._note(f"{name}:no answer", item["company_id"], "They still wait for an answer: both of our texts were refused")
+                why = "They still wait for an answer: both of our texts were refused"
+                if self.memory.stage(item["company_id"], item["body"]["product_id"]) == "in_conversation":
+                    self.memory.move(item["company_id"], item["body"]["product_id"], "handed_to_owner", why, self.now)
+                self._note(f"{name}:no answer", item["company_id"], why)
             else:  # they asked us something, so they still get an answer: one more try, without what was refused
                 self._run("conversation", f"again:{name}", "reply",
                           Subject(item["company_id"], item["body"]["person_id"], item["body"]["product_id"]))
@@ -411,7 +414,8 @@ class _Work:
                 if item["kind"] == "email" and body["unasked"]:
                     if self.memory.stage(company_id, product_id) == "found":
                         self.memory.move(company_id, product_id, "contacted", "First message sent", self.now)
-                    if not self.memory.recall("work", company_id, f"followup:{product_id}"):
+                    if (self.memory.stage(company_id, product_id) in ("contacted", "silent", "in_conversation")
+                            and not self.memory.recall("work", company_id, f"followup:{product_id}")):
                         plan_followup(self.memory, company_id, product_id, body["person_id"],
                                       self.now + value("followup_after_days") * DAY, "No answer yet",
                                       item["step_name"], self.now)
