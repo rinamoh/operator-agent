@@ -1,6 +1,7 @@
 """Decides what each event sets in motion, and which agent wakes up for it."""
 
 import copy
+import json
 import re
 import threading
 import time
@@ -16,11 +17,18 @@ from .registry import Registry
 from .store import NotAllowed, Store
 from .tools import Directory, build_tools, drop_followup, plan_followup, stop_contact, teams_to_look_at
 
+# Work the agents give each other. It goes on with any event.
+OWN_EVENTS = ("task", "followup_due", "pilot_agreed")
+
+# What a customer's message may lead to. Without any of these it would end in silence.
+OUTCOMES = ("answer", "quote_price", "offer_discount", "book_call", "agree_pilot", "handoff_to_owner", "record_opt_out")
+ENDINGS = ("no", "not_now", "stop", "out_of_office", "unclear")  # kinds of reply that need no answer or go to the owner
+
 # Caught by code before any agent reads the message.
 STOP_WORDS = re.compile(
     r"\bunsubscribe\b|\bstop (?:contacting|emailing|e-mailing|writing|messaging|sending)\b|\bremove me\b"
     r"|\bleave (?:me|us) alone\b|\btake (?:me|us) off\b|\bno more (?:e-?mails?|messages)\b"
-    r"|\b(?:do not|don't|don’t) (?:contact|e-?mail|write to|message) (?:me|us)\b", re.I)
+    r"|\bopt(?:ing|ed)?[- ]?(?:me |us )?out\b|\b(?:do not|don't|don’t) (?:contact|e-?mail|write to|message) (?:me|us)\b", re.I)
 FORGET_WORDS = re.compile(
     r"\b(?:delete|erase|remove|forget)\b.{0,40}\b(?:my|our) (?:data|details|information|address)\b", re.I)
 
@@ -44,7 +52,7 @@ class Operator:
         action = {
             "tick": work.tick, "mail.received": work.mail, "approval.decided": work.approval,
             "owner.changed": work.owner_change, "task": work.task, "followup_due": work.followup,
-            "pilot_signed": work.pilot_signed, "delivery.updated": work.delivery, "call.updated": work.call,
+            "pilot_signed": work.pilot_signed, "pilot_agreed": work.pilot_signed, "delivery.updated": work.delivery, "call.updated": work.call,
             "mail.status": work.mail_status,
         }.get(event["kind"])
         if action is None:
@@ -123,6 +131,7 @@ class _Work:
         company_id = person["company_id"]
         self.store.db.execute("UPDATE inbox SET person_id = ?, company_id = ? WHERE event_id = ?",
                               (person["id"], company_id, event_id))
+        product_id = self._product_of(company_id) or self._first_contact(person, body["text"])
         if FORGET_WORDS.search(body["text"]):
             stop_contact(self.memory, person["id"], event_id, self.now)
             self.memory.forget(person["id"], self.now)
@@ -133,7 +142,6 @@ class _Work:
         if self.memory.has_opted_out(person["id"]):
             self._note(event_id, company_id, f"Someone at {company_id} wrote again after asking us to stop.")
             return "They had asked us to stop. The owner was told."
-        product_id = self._product_of(company_id)
         if product_id is None:
             self._note(event_id, company_id, f"{company_id} wrote to us and no product is for sale.")
             return "No product for sale. The owner was told."
@@ -142,14 +150,22 @@ class _Work:
             if self.memory.stage(company_id, product_id) == "found":
                 self.memory.move(company_id, product_id, "contacted", "They wrote first", self.now)
             self.memory.move(company_id, product_id, "in_conversation", "They wrote to us", self.now)
-        self._run("conversation", event_id, "reply", Subject(company_id, person["id"], product_id))
+        subject = Subject(company_id, person["id"], product_id)
+        self._run("conversation", event_id, "reply", subject)
+        if self._nothing_came_of(event_id):
+            self._run("conversation", f"again:{event_id}", "reply", subject)
+            if self._nothing_came_of(f"again:{event_id}"):
+                why = "They wrote to us, and the agent gave no answer and no reason"
+                if self.memory.stage(company_id, product_id) == "in_conversation":
+                    self.memory.move(company_id, product_id, "handed_to_owner", why, self.now)
+                self._note(f"{event_id}:no answer", company_id, why)
         return f"Read the message from {person['name']}."
 
     def approval(self, event: dict) -> str:
         name, approved = event["body"]["item"], event["body"]["approved"]
         item = self.outbox.get(name)
         with self.store.together() as db:
-            if not self.outbox.decide(name, approved, self.now):
+            if not self.outbox.decide(name, approved, self.now) and (approved or item["status"] != "refused"):
                 return "This was already decided."
             if not approved and "text" in item["body"]:
                 self.memory.remember("business", "refused", "last", {
@@ -159,7 +175,20 @@ class _Work:
                 product = self.registry.products[item["body"]["product_id"]]
                 db.execute("INSERT INTO quote VALUES (NULL, ?, ?, ?, ?, ?, ?)", (
                     item["company_id"], product["id"], item["body"]["quoted"], product["price"]["currency"],
-                    self.now + product["quote_valid_days"] * DAY, event["event_id"]))
+                    self.now + (product["quote_valid_days"] or 28) * DAY, event["event_id"]))
+        if not approved and item["kind"] == "email" and not item["body"]["unasked"]:
+            if name.startswith("again:"):
+                why = "They still wait for an answer: both of our texts were refused"
+                if self.memory.stage(item["company_id"], item["body"]["product_id"]) == "in_conversation":
+                    self.memory.move(item["company_id"], item["body"]["product_id"], "handed_to_owner", why, self.now)
+                self._note(f"{name}:no answer", item["company_id"], why)
+            else:  # they asked us something, so they still get an answer: one more try, without what was refused
+                self._run("conversation", f"again:{name}", "reply",
+                          Subject(item["company_id"], item["body"]["person_id"], item["body"]["product_id"]))
+        if not approved and item["kind"] == "pilot_order":  # the customer said yes, so this may not end in silence
+            why = f"They want a pilot, and the order was refused: {event['body'].get('reason') or 'no reason given'}"
+            self.memory.move(item["company_id"], item["body"]["product_id"], "handed_to_owner", why, self.now)
+            self._note(f"{name}:refused", item["company_id"], why)
         return f"The owner {'approved' if approved else 'refused'} {name}."
 
     def owner_change(self, event: dict) -> str:
@@ -175,6 +204,7 @@ class _Work:
                     if {"price", "pilot"} & set(body["changes"]):  # keeping an old quote is the owner's decision
                         db.execute("UPDATE quote SET valid_until = ? WHERE product_id = ? AND valid_until > ?",
                                    (self.now, product["id"], self.now))
+                        self._agreed_at_the_old_price(product["id"], source)
         for name, limit in body.get("limits", {}).items():
             self.memory.remember("business", "limits", name, limit, source, self.now)
         if "rule" in body:
@@ -186,6 +216,17 @@ class _Work:
             self.memory.remember("business", "templates", template, text, source, self.now)
         self.__init__(self.op, self.store, self.now)  # everything after this uses the new values
         return "The owner's change is in force."
+
+    def _agreed_at_the_old_price(self, product_id: str, source: str) -> None:
+        """An order that has not gone out yet may not go out at the old price, so the owner takes over."""
+        rows = self.store.db.execute(
+            """SELECT step_name, company_id FROM outbox WHERE kind = 'pilot_order' AND status IN ('waiting', 'ready')
+               AND json_extract(body, '$.product_id') = ? AND json_extract(body, '$.terms.price') IS NOT NULL""", (product_id,))
+        for row in rows.fetchall():
+            why = "The price changed before the order went out, and they had agreed to the old price"
+            self.store.db.execute("UPDATE outbox SET status = 'cancelled', receipt = ? WHERE step_name = ?", (why, row["step_name"]))
+            self.memory.move(row["company_id"], product_id, "handed_to_owner", why, self.now)
+            self._note(f"{source}:{row['step_name']}", row["company_id"], why)
 
     def pilot_signed(self, event: dict) -> str:
         body = event["body"]
@@ -204,6 +245,8 @@ class _Work:
         self.memory.remember("work", company_id, "last_delivery",
                              {"status": body["status"], "event": event["event_id"]}, event["event_id"], self.now)
         self.memory.remember("work", company_id, "order_status", body["status"], event["event_id"], self.now)
+        if body.get("quiet"):
+            return f"The order of {company_id} is now {body['status']}."
         self._run("pilot", event["event_id"], "order_status",
                   Subject(company_id, self.memory.recall("prospect", company_id, "contact"),
                           self._product_of(company_id)))
@@ -228,11 +271,11 @@ class _Work:
         """Work the agents gave each other. Stops when nothing new comes up."""
         with self.op.internal_lock:
             while not self.store.kill_switch_is_on():
-                events = [e for e in self.store.open_events() if e["kind"] in ("task", "followup_due")]
+                events = [e for e in self.store.open_events() if e["kind"] in OWN_EVENTS]
                 if not events:
                     return
                 for event in events:
-                    {"task": self.task, "followup_due": self.followup}[event["kind"]](event)
+                    {"task": self.task, "followup_due": self.followup, "pilot_agreed": self.pilot_signed}[event["kind"]](event)
                     self.send_ready()
                     self.store.finish_event(event["event_id"])
 
@@ -312,18 +355,50 @@ class _Work:
     # Sending
 
     def send_ready(self) -> None:
-        """First settle what is unclear, then send what may go out."""
+        """First settle what is unclear, then send what may go out: calls and orders first, because a message may speak of them."""
+        rewritten = False
         for status, act in (("sending", self.outbox.settle), ("ready", self.outbox.deliver)):
             rows = self.store.db.execute(
-                "SELECT step_name, company_id FROM outbox WHERE status = ? ORDER BY created_at, step_name", (status,)
+                "SELECT step_name, company_id, kind FROM outbox WHERE status = ? ORDER BY created_at, kind = 'email', step_name", (status,)
             ).fetchall()
             for row in rows:
+                if status == "ready" and row["kind"] == "email" and not self._true_by_now(row["step_name"]):
+                    rewritten = rewritten or self.outbox.get(row["step_name"])["status"] == "cancelled"
+                    continue
                 try:
                     with self._holding(row["company_id"]) as ticket:
                         act(row["step_name"], ticket, self.now)
                 except NotAllowed:
                     continue  # stopped or paused: it stays where it is
         self._after_sending()
+        if rewritten:
+            self.send_ready()
+
+    def _true_by_now(self, name: str) -> bool:
+        """A message saved together with a call or an order may say that it is done. It waits until that is so. If it did
+        not work, the message is dropped, and the person gets a new answer or the owner takes over."""
+        item = self.outbox.get(name)
+        if not item["last_try_at"] and item["decided_at"]:
+            return True  # the owner has read this text
+        done = self.store.db.execute(
+            """SELECT kind, status, receipt FROM outbox WHERE company_id = ? AND created_at = ? AND kind IN ('call', 'pilot_order')
+               AND status IN ('ready', 'sending', 'asked_owner', 'failed')""", (item["company_id"], item["created_at"])).fetchall()
+        broken = next((row for row in done if row["status"] == "failed"), None)
+        if broken is None or item["body"]["unasked"]:
+            return not done
+        what = "call" if broken["kind"] == "call" else "pilot order"
+        why = f"The {what} did not work: {broken['receipt']}"
+        self.store.db.execute(
+            """UPDATE outbox SET status = 'cancelled', receipt = ? WHERE company_id = ? AND created_at = ? AND (status = 'failed'
+               OR status = 'ready' AND kind = 'email')""", (why, item["company_id"], item["created_at"]))
+        self._note(f"{name}:not true", item["company_id"], why)
+        subject = Subject(item["company_id"], item["body"]["person_id"], item["body"]["product_id"])
+        if broken["kind"] == "call" and not name.startswith("again:"):
+            self.memory.remember("business", "refused", "last", {"item": name, "why": why}, name, self.now)
+            self._run("conversation", f"again:{name}", "reply", subject)
+        else:
+            self.memory.move(item["company_id"], item["body"]["product_id"], "handed_to_owner", why, self.now)
+        return False
 
     def _after_sending(self) -> None:
         """What a sent item changes. Saved with a mark, so it happens once even after a crash."""
@@ -339,7 +414,8 @@ class _Work:
                 if item["kind"] == "email" and body["unasked"]:
                     if self.memory.stage(company_id, product_id) == "found":
                         self.memory.move(company_id, product_id, "contacted", "First message sent", self.now)
-                    if not self.memory.recall("work", company_id, f"followup:{product_id}"):
+                    if (self.memory.stage(company_id, product_id) in ("contacted", "silent", "in_conversation")
+                            and not self.memory.recall("work", company_id, f"followup:{product_id}")):
                         plan_followup(self.memory, company_id, product_id, body["person_id"],
                                       self.now + value("followup_after_days") * DAY, "No answer yet",
                                       item["step_name"], self.now)
@@ -351,6 +427,15 @@ class _Work:
                 self.store.save_checkpoint(mark, {}, done=True)
 
     # Helpers
+
+    def _nothing_came_of(self, event_id: str) -> bool:
+        """An agent can end its work without an answer to a customer. A model's answer can be readable and still be empty."""
+        rows = self.store.db.execute("SELECT details FROM trace WHERE step_name = ? AND kind = 'action'",
+                                     (f"{event_id}:conversation",)).fetchall()
+        done = [json.loads(row["details"]) for row in rows]
+        return not any(d["tool"] in OUTCOMES and not {"error", "refused"} & set(d["result"])
+                       or d["tool"] == "classify_reply" and d["args"].get("kind") in ENDINGS and "error" not in d["result"]
+                       for d in done)
 
     def _run(self, agent_id: str, event_id: str, trigger: str, subject: Subject) -> None:
         with self._holding(subject.company_id):
@@ -370,6 +455,19 @@ class _Work:
         row = self.store.db.execute(
             "SELECT * FROM person WHERE address = ?", (address.strip().lower(),)).fetchone()
         return dict(row) if row else None
+
+    def _first_contact(self, person: dict, text: str) -> str | None:
+        """Someone at a company we know wrote before we did. The product is the one they name, or else the first."""
+        def plain(words):
+            return f" {re.sub(r'[^a-z0-9]+', ' ', words.lower()).strip()} "
+        for_sale = self.registry.sellable_products()
+        product_id = next((name for name, p in for_sale.items() if plain(name) in plain(text) or plain(p["name"]) in plain(text)),
+                          next(iter(for_sale), None))
+        if product_id:
+            self.memory.move(person["company_id"], product_id, "found", "They wrote to us first", self.now)
+            if not self.memory.recall("prospect", person["company_id"], "contact"):
+                self.memory.remember("prospect", person["company_id"], "contact", person["id"], "their message", self.now)
+        return product_id
 
     def _product_of(self, company_id: str) -> str | None:
         row = self.store.db.execute(

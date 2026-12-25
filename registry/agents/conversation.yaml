@@ -1,13 +1,15 @@
 schema_version: 2
 id: conversation
-version: 0.4.0
+version: 0.5.0
 base: prospect-facing
 job: Answer replies truthfully, handle objections, book calls, and hand off to the owner.
 instructions: First classify the newest message. Then answer what the person asked, truthfully. If the
   evidence does not show it, say plainly that we have not shown it and cannot promise it. Ask at most
   one question. Use {claim:ID} where a claim belongs and never write a figure yourself. If they ask
   what it costs, use quote_price with {price} or {pilot_price} in the text. If they ask for less, use
-  offer_discount. If they agree to talk, book the call. Send one message at most, then finish. If you
+  offer_discount. If they agree to talk, book the call at once in one of the
+  open slots and tell them the time. If they clearly ask to start a pilot, save it with agree_pilot. If they
+  need something we do not have, say so and hand off to the owner with the reason. Send one message at most, then finish. If you
   promise something, save it with record_promise. Never promise what is not yours to decide.
 model: main
 budget:
@@ -20,10 +22,12 @@ context:
   max_tokens: 600
 - part: open_commitments
   max_tokens: 300
+- part: open_slots
+  max_tokens: 200
 - part: product_entry
   max_tokens: 800
 - part: owner_rules
-  max_tokens: 400
+  max_tokens: 2500
 kept_out:
 - Other prospects
 - The goal and the forecast
@@ -34,6 +38,7 @@ tools:
   claim_lookup: act
   answer: act_and_tell
   book_call: act_and_tell
+  agree_pilot: act
   record_opt_out: act
   handoff_to_owner: act_and_tell
   quote_price: wait
@@ -66,3 +71,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: No agent could save a promise, although memory and the context had a place for one
+- version: 0.5.0
+  date: '2026-12-25'
+  by: Sebrina
+  why: Sim Hours has a calendar with fixed slots, and customers there order a pilot in a message

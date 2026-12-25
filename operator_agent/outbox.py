@@ -188,7 +188,8 @@ class Outbox:
             db.execute(
                 "UPDATE outbox SET status = 'asked_owner' WHERE step_name = ?", (item["step_name"],)
             )
-            self.store.pause_company(
-                item["company_id"], f"we cannot tell whether {item['step_name']} was sent"
-            )
+            if not self.channel.accepts_key:  # with a key nothing can happen twice, so their other work goes on
+                self.store.pause_company(
+                    item["company_id"], f"we cannot tell whether {item['step_name']} was sent"
+                )
         return "asked_owner"

@@ -1,6 +1,6 @@
 schema_version: 2
 id: pilot
-version: 0.3.0
+version: 0.4.0
 base: prospect-facing
 job: Turn a signed pilot into an order, track it, and keep the customer informed.
 instructions: Turn the signed terms into an order without changing them. Tell the customer what happens
@@ -20,7 +20,7 @@ context:
 - part: open_commitments
   max_tokens: 300
 - part: owner_rules
-  max_tokens: 400
+  max_tokens: 2500
 kept_out:
 - Other prospects
 - Prices offered to other customers
@@ -54,3 +54,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: No agent could save a promise, although memory and the context had a place for one
+- version: 0.4.0
+  date: '2026-12-25'
+  by: Sebrina
+  why: The owner's rules in Sim Hours are longer than the old limit, and no rule may be left out

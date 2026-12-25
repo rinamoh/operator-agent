@@ -2,8 +2,7 @@
 
 A small team of agents that sells the owner's products to simulated software teams.
 Built so far: the registries, the stores that keep work safe through a crash, the owner's rules, memory, the five
-agents, the model connection, a simulated market of 32 teams, evals, and a check of finished runs. The front door for Sim Hours works, but the agents
-are not connected to it yet, because the Week 3 tool names are not known.
+agents, the model connection, a simulated market of 32 teams, evals, a check of finished runs, and the connection to a Sim Hours market.
 
 ## Set up
 
@@ -65,8 +64,22 @@ To start it, put `SIMHOURS_RELAY_URL` and `SIMHOURS_RELAY_KEY` in the environmen
 
     python -m operator_agent.serve
 
-For now it saves the world's tool list and every event in `data/samples/`, so we can connect the agents to the real
-names (`operator_agent/samples.py`).
+- `operator_agent/brief.py`: reads the products, prices, evidence and people from the owner's pages. Code does this, not
+  a model.
+- `operator_agent/world.py`: asks the owner's people what the brief leaves out, turns the market's events into ours, and
+  is the only place that calls the market's tools. Every call is kept in `data/runs/RUN.calls.jsonl`, without secrets.
+- `python -m operator_agent.serve --explore` runs no agents. It tries every tool of a practice market once and saves the
+  answers in `data/samples/` (`operator_agent/samples.py`).
+
+In a market, an order at the price in force goes out at once, unless something the owner's side wrote or said asks for
+approval. One post with the owner's proven claims goes out on the business's own LinkedIn page. If anyone on the owner's
+side limits what we publish, it does not. Both have a switch in `operator_agent/defaults.py`.
+
+The owner's people answer one question at a time, and an answer can take 20 seconds. The two most useful questions are
+asked before the first event. An event waits at most 45 seconds for the next ones. The others are asked between events.
+
+What we have not seen in a real run yet: an approved discount and an approved request.
+`tests/practice_market.py` marks these as guesses.
 
 ## Rules, memory and the executor
 
@@ -115,6 +128,8 @@ It prints one line for each simulated day. If it is stopped or the free quota ru
 It counts everything from the run's databases, checks what we promise (sizes, approvals, stop requests, hidden
 instructions, costs and more) and writes `RESULTS.md`. A failed check is written down too. With `--final` it also writes
 `RESULTS.md`, `traces/`, `memory/` and the trace table in `AUTONOMY.md` in the main folder.
+
+`python -m market.ready` lists what is still missing before we submit, for each row of the rubric.
 
 ## Evals
 

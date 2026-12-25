@@ -1,6 +1,6 @@
 schema_version: 2
 id: lead
-version: 0.6.0
+version: 0.7.0
 base: internal
 job: Plan toward the goal, assign work, forecast, report, and say when the goal is at risk.
 instructions: Compare the pipeline with the goal and the days left. While the forecast is below the goal,
@@ -24,7 +24,7 @@ context:
 - part: last_forecast
   max_tokens: 200
 - part: owner_rules
-  max_tokens: 400
+  max_tokens: 2500
 kept_out:
 - Message text
 - Any single prospect's file
@@ -69,3 +69,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: Every product for sale gets research and outreach, not only the first
+- version: 0.7.0
+  date: '2026-12-25'
+  by: Sebrina
+  why: The owner's rules in Sim Hours are longer than the old limit, and no rule may be left out

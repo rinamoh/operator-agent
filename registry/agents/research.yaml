@@ -1,6 +1,6 @@
 schema_version: 2
 id: research
-version: 0.4.0
+version: 0.5.0
 base: internal
 job: Find teams that fit a product, check the fit, and write a file on each one.
 instructions: The directory results hold new teams with their people. In one answer, write a prospect
@@ -17,7 +17,7 @@ context:
 - part: directory_results
   max_tokens: 2000
 - part: owner_rules
-  max_tokens: 400
+  max_tokens: 2500
 kept_out:
 - Prices
 - Messages
@@ -49,3 +49,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: In the second run research read the same six old results 96 times. Code now picks the next teams
+- version: 0.5.0
+  date: '2026-12-25'
+  by: Sebrina
+  why: The owner's rules in Sim Hours are longer than the old limit, and no rule may be left out

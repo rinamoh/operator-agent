@@ -1,6 +1,6 @@
 schema_version: 2
 id: outreach
-version: 0.3.0
+version: 0.4.0
 base: prospect-facing
 job: Write the first message and the follow-ups for one prospect.
 instructions: Write one short message to one person, the way a careful person would. Give one reason this
@@ -24,7 +24,7 @@ context:
 - part: approved_templates
   max_tokens: 400
 - part: owner_rules
-  max_tokens: 400
+  max_tokens: 2500
 kept_out:
 - Other prospects
 - The goal and the forecast
@@ -57,3 +57,7 @@ lineage:
   date: '2026-12-24'
   by: Sebrina
   why: In the second run each follow-up read like a new first message, because outreach could not see the earlier ones
+- version: 0.4.0
+  date: '2026-12-25'
+  by: Sebrina
+  why: The owner's rules in Sim Hours are longer than the old limit, and no rule may be left out

@@ -18,9 +18,11 @@ MONEY = re.compile(
 PRICE_WORDS = re.compile(
     r"\d+(?:\.\d+)?\s?(?:%|percent\b)|\bhalf[- ](?:price|off)\b|\bdiscount|\bfor free\b|\bfree of charge\b"
     r"|\bno charge\b|\b(?:dollars|euros|pounds|birr)\b", re.I)
+MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 TIME = re.compile(
     r"\d{1,2}:\d{2}(?:\s?[ap]m)?|\d+(?:\s?(?:to|-)\s?\d+)?[- ]?(?:minutes?|hours?|days?|weeks?|months?|[ap]m)\b"
-    r"|\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)\b", re.I)
+    rf"|\d{{4}}-\d{{2}}-\d{{2}}(?=\b|T)|\bweek[- ]\d{{1,2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH}\b"
+    rf"|\b{MONTH} \d{{1,2}}(?:st|nd|rd|th)?\b(?:,? \d{{4}}\b)?", re.I)
 
 
 @dataclass
@@ -38,6 +40,7 @@ class Situation:
     body: dict
     now: int
     created_at: int | None = None  # set when the action was saved earlier
+    name: str = ""  # its name in the outbox, once it is saved
 
     @property
     def product(self) -> dict:
@@ -83,11 +86,12 @@ class Situation:
         return value(name) if changed is None else changed
 
     def unasked_this_week(self, field: str, wanted: str) -> int:
-        """Counts sent messages, and those that may have been sent."""
+        """Counts sent messages, and those that may have been sent. A message that is tried again does not count itself."""
         return self.memory.store.db.execute(
             f"""SELECT count(*) FROM outbox WHERE kind = 'email' AND json_extract(body, '$.unasked') = 1
-                AND status IN ('sending', 'sent', 'asked_owner') AND last_try_at > ? AND {field} = ?""",
-            (self.now - WEEK, wanted),
+                AND status IN ('sending', 'sent', 'asked_owner') AND last_try_at > ? AND {field} = ?
+                AND step_name != ?""",
+            (self.now - WEEK, wanted, self.name),
         ).fetchone()[0]
 
 
@@ -130,7 +134,12 @@ def new_template(s: Situation) -> str | None:
 
 
 def pilot_order(s: Situation) -> str | None:
-    return "wait" if s.kind == "pilot_order" else None
+    """Waits, unless this market's owner lets an order at the price in force go out."""
+    if s.kind != "pilot_order":
+        return None
+    at_the_price = s.body.get("terms", {}).get("price") == s.product.get("pilot", {}).get("amount")
+    allowed = s.memory.recall("business", "limits", "order_at_list_price_waits") is False
+    return None if allowed and at_the_price else "wait"
 
 
 def too_many_to_person(s: Situation) -> str | None:
@@ -177,12 +186,16 @@ def unknown_person(s: Situation) -> str | None:
 
 
 def out_of_date(s: Situation) -> str | None:
-    if s.created_at is None or not s.is_message:
+    agreed = s.kind == "pilot_order" and "price" in s.body.get("terms", {})
+    if s.created_at is None or not (s.is_message or agreed):
         return None
     if s.body.get("product_version") != s.product.get("version"):
         return "never"
+    if agreed:
+        return None
+    since = s.created_at - 1 if s.unasked else s.created_at  # a first message can cross their own in the same moment
     wrote_again = s.memory.store.db.execute(
-        "SELECT 1 FROM inbox WHERE person_id = ? AND happened_at > ?", (s.body["person_id"], s.created_at)
+        "SELECT 1 FROM inbox WHERE person_id = ? AND happened_at > ?", (s.body["person_id"], since)
     ).fetchone()
     return "never" if wrote_again else None
 
@@ -207,9 +220,9 @@ class Policy:
         self.rules = rules
 
     def decide(self, level: str, company_id: str, kind: str, body: dict, now: int,
-               created_at: int | None = None) -> Decision:
+               created_at: int | None = None, name: str = "") -> Decision:
         """The strictest answer wins: the agent's own level, or any rule."""
-        situation = Situation(self.memory, self.registry, company_id, kind, body, now, created_at)
+        situation = Situation(self.memory, self.registry, company_id, kind, body, now, created_at, name)
         reasons = []
         for rule in self.rules:
             answer = CHECKS[rule["check"]](situation)
@@ -220,7 +233,8 @@ class Policy:
 
     def before_send(self, item: dict, now: int) -> str | None:
         """For the Outbox. Returns the problem, or None if the item may go out now."""
-        decision = self.decide("act", item["company_id"], item["kind"], item["body"], now, item["created_at"])
+        decision = self.decide("act", item["company_id"], item["kind"], item["body"], now, item["created_at"],
+                               item["step_name"])
         if decision.level == "never" or (decision.level == "wait" and item["decided_at"] is None):
             return "; ".join(decision.reasons)
         return None

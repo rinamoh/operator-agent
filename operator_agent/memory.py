@@ -133,6 +133,11 @@ class Memory:
             "SELECT 1 FROM do_not_contact WHERE address_hash = ?", (address_hash(person["address"]),)
         ).fetchone() is not None
 
+    def colleague_of_someone_who_left(self, person_id: str) -> bool:
+        company_id = self.store.person(person_id)["company_id"]
+        return not self.has_opted_out(person_id) and self.store.db.execute(
+            "SELECT 1 FROM do_not_contact WHERE company_id = ?", (company_id,)).fetchone() is not None
+
     def colleague_opted_out(self, person_id: str) -> bool:
         """Whether a stop request in the company also covers this person. If we cannot tell, it does."""
         person = self.store.person(person_id)
