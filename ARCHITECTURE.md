@@ -27,11 +27,15 @@ happened. What the system knows is in a database, never in a chat history.
 We measured this with one agent that has all five jobs, all tools and the same rules in code (`evals/solo.py`). It played
 the same cases as our five agents. The numbers are in [evals/RESULTS.md](evals/RESULTS.md).
 
+On the 9 cases that both played, five agents passed 26 of 26 tries and one agent 25 of 27. The bigger difference is the
+work: one agent needed 23.6 model calls per try and ours 6.7 ([evals/RESULTS.md](evals/RESULTS.md)). What we pay for it is
+more handoffs, and more files to keep right.
+
 | Choice | Reason | Measured effect |
 |---|---|---|
-| The lead is separate and sees counts, not messages | Planning does not need them, and a prospect's words cannot mislead it | To be measured: tokens read per call, and lead tools used while reading a prospect's words |
-| Research is separate from conversation | One reads many companies, the other one conversation, so each context stays small | To be measured: tokens read per call |
-| Pilot is separate from conversation | An order needs the signed terms, not the sales talk | To be measured: the two cases with a signed pilot |
+| The lead is separate and sees counts, not messages | Planning does not need them, and a prospect's words cannot mislead it | One agent used the lead's or research's tools 7 times while it read a prospect's mail. Five agents did so 0 times, because they cannot |
+| Research is separate from conversation | One reads many companies, the other one conversation, so each context stays small | For a reply, one agent read 2959 tokens per call and ours 1751. For research it was 3284 and 1064 |
+| Pilot is separate from conversation | An order needs the signed terms, not the sales talk | Both passed the two cases with a signed pilot. One agent read 2584 tokens per call and ours 955 |
 | One agent handles a whole reply | Splitting "answer" from "book a call" could give one person two different messages | To be measured: replies that got more than one message in the run |
 
 ## How runs persist and resume
