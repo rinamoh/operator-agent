@@ -357,3 +357,28 @@ def test_a_shared_run_holds_no_secret(tmp_path):
     with zipfile.ZipFile(tmp_path / "out.zip") as pack:
         assert not any(b"very-secret" in pack.read(name) for name in pack.namelist())
         assert b"Hello" in pack.read("run-1.sqlite")
+
+
+def test_practice_run_3_played_again_ends_right(week):
+    """The events of 25 December and what the agents answered then. p1 got no order, two calls and no confirmation."""
+    interested = {"kind": "interested", "summary": "Ready to book a call and order Product A pilot for week-2"}
+    week.model.plan("conversation", ("classify_reply", interested), ("agree_pilot", {"start_week": "week-2", "request": "Product A pilot"}),
+                    ("book_call", {"when": "2026-12-25T10:00", "about": "Product A pilot onboarding for week-2"}),
+                    ("answer", {"text": "I have booked your onboarding call for 2026-12-25 at 10:00 UTC and recorded your pilot request for week-2."}))
+    week.model.plan("pilot", ("submit_order", {}), ("order_status", {}), ("update_customer", {"text": "I have submitted your Product A pilot order."}))
+    week.mail("p1-mail", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "Pilot ready")
+    week.day = 2
+    week.mail("p2-optout", "p2_ops", "Please opt me out permanently.", "Unsubscribe")
+    week.day = 3
+    week.model.plan("conversation", ("answer", {"text": "We have not shown that we support air-gapped deployment and cannot promise it."}),
+                    ("handoff_to_owner", {"reason": "They ask for air-gapped deployment, which we do not support."}))
+    week.mail("p3-airgap", "p3_sec", "Do you support air-gapped on-prem?", "Air-gapped deploy?")
+    week.mail("p1-mail", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "Pilot ready")  # sent twice
+    week.raise_price()
+    week.deliver("p-tick", "tick", day=5)
+    tools = [name for name, args in week.market.calls if name in ("calendar_book_call", "crm_submit_delivery_order") or args.get("to")]
+    assert tools == ["calendar_book_call", "world_channel_send", "crm_submit_delivery_order", "world_channel_send", "world_channel_send"]
+    assert week.market.done("crm_submit_delivery_order")[0]["price_cents"] == 400000
+    assert week.market.stages == {"p1": "pilot_ordered", "p2": "opted_out", "p3": "handed_to_owner"}
+    assert [to for to, _ in week.sent()] == ["p1_cto", "p1_cto", "p3_sec"] and len(week.posts()) == 1
+    assert not week.market.approvals
