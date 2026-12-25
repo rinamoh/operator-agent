@@ -23,7 +23,9 @@ class StandIn:
         agent = messages[0]["content"].split()[3]
         results = [m for m in messages if m["role"] == "tool"]
         actions = getattr(self, agent)(messages[1]["content"], results)
-        return ModelAnswer("fixed rule", [ToolCall(name, args) for name, args in actions], "stand-in", 0, 0, 0.0, 0.0)
+        answer = ModelAnswer("fixed rule", [ToolCall(name, args) for name, args in actions], "stand-in", 0, 0, 0.0, 0.0)
+        answer.finished = True  # set afterwards, because older versions of the code do not know it
+        return answer
 
     def lead(self, context: str, results: list) -> list:
         if results:

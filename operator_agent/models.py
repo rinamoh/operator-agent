@@ -39,8 +39,8 @@ CHOICES = {
 log = logging.getLogger(__name__)
 
 ANSWER_FORMAT = """Answer with one JSON object and nothing else:
-{"reason": "one short sentence", "actions": [{"tool": "tool_name", "args": {"parameter": "value"}}]}
-Fill in every parameter a tool lists. You can put several actions in one answer. An empty list of actions means you are finished. Your tools:
+{"reason": "one short sentence", "actions": [{"tool": "tool_name", "args": {"parameter": "value"}}], "finished": true}
+Fill in every parameter a tool lists. You can put several actions in one answer. "finished" is true when these actions complete your work, and false when you need a result first. Your tools:
 """
 
 
@@ -109,14 +109,14 @@ class ChatModel:
         if choice.get("finish_reason") == "length":
             raise _TryAgain("the answer was cut off")
         text = choice["message"].get("content") or ""
-        reason, calls = _read_answer(text)
+        reason, calls, finished = _read_answer(text)
         usage = data.get("usage") or {}
         tokens_in, tokens_out = usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
         price_in, price_out = LIST_PRICES[model.removeprefix("google/")]
         list_price = (tokens_in * price_in + tokens_out * price_out) / 1_000_000
         paid = provider == "openrouter"
         return ModelAnswer(reason, calls, f"{provider}:{model}", tokens_in, tokens_out,
-                           list_price if paid else 0.0, list_price, text)
+                           list_price if paid else 0.0, list_price, text, finished)
 
 
 def _error_code(response: httpx.Response) -> str:
@@ -161,11 +161,11 @@ def _parameters(action: dict) -> dict:
     return {k: v for k, v in action.items() if k not in ("tool", "args", "arguments", "parameters", "input")}
 
 
-def _read_answer(text: str) -> tuple[str, list[ToolCall]]:
+def _read_answer(text: str) -> tuple[str, list[ToolCall], bool]:
     """An answer we cannot read is asked for again. It is never treated as "finished"."""
     try:
         answer, _ = json.JSONDecoder().raw_decode(text, text.index("{"))  # the first object, if there are more
         calls = [ToolCall(str(action["tool"]), _parameters(action)) for action in answer.get("actions") or []]
-        return str(answer.get("reason", "")), calls
+        return str(answer.get("reason", "")), calls, answer.get("finished") is True
     except (ValueError, KeyError, TypeError, AttributeError) as error:
         raise _TryAgain("the answer was not the JSON we asked for") from error

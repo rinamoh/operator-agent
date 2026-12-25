@@ -33,6 +33,7 @@ class ModelAnswer:
     actual_usd: float
     list_price_usd: float
     raw: str = ""  # the answer exactly as it came
+    finished: bool = False  # the model needs no result, so we do not ask it again if every action worked
 
 
 class Model(Protocol):
@@ -61,6 +62,7 @@ class Tool:
     kind: str = "internal"  # "email" and "pilot_order" are checked as such by the rules
     # Turns the model's arguments into what would really go out, so the rules see the final text.
     prepare: Callable[[Step, dict], dict] = field(default=lambda step, args: args)
+    looks_up: bool = False  # its result is the reason to call it, so the model always sees it
 
 
 class Executor:
@@ -103,10 +105,12 @@ class Executor:
                 call = state["calls"][state["next_call"]]
                 result = self._act(step, call["name"], call["args"])
                 state["messages"].append({"role": "tool", "name": call["name"], "content": json.dumps(result)})
+                if "error" in result or "refused" in result or getattr(self.tools.get(call["name"]), "looks_up", False):
+                    state["finished"] = False
                 state["next_call"] += 1
                 state["total_calls"] += 1
                 self.store.save_checkpoint(step_name, state)
-            if state["turns"] and not state["calls"]:
+            if state["turns"] and (state.get("finished") or not state["calls"]):
                 return self._finish(step, "done", "The agent had nothing more to do")
             if state["turns"] >= agent["budget"]["turns"]:
                 return self._finish(step, "turns_used_up", f"{state['turns']} turns used")
@@ -117,7 +121,8 @@ class Executor:
             answer = self.model.ask(agent["model"], state["messages"], self._tool_list(agent))
             state["messages"].append({"role": "assistant", "content": answer.text,
                                       "calls": [vars(call) for call in answer.calls]})
-            state.update(turns=state["turns"] + 1, calls=[vars(c) for c in answer.calls], next_call=0)
+            state.update(turns=state["turns"] + 1, calls=[vars(c) for c in answer.calls], next_call=0,
+                         finished=answer.finished)
             with self.store.together():
                 self.trace(step, "model", {
                     "model": answer.model, "tokens_in": answer.tokens_in, "tokens_out": answer.tokens_out,

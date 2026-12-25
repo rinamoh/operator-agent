@@ -12,15 +12,17 @@ SUBJECT = Subject("kestrel", "tomas", PRODUCT)
 class ScriptedModel:
     """Gives the answers it was told to give, and counts how often it was asked."""
 
-    def __init__(self, *turns, usd=0.01):
+    def __init__(self, *turns, usd=0.01, finished=False):
         self.turns = list(turns)
+        self.finished = finished
         self.usd = usd
         self.asked = 0
 
     def ask(self, size, messages, tools):
         self.asked += 1
         calls = self.turns.pop(0) if self.turns else []
-        return ModelAnswer("because", [ToolCall(n, a) for n, a in calls], "scripted", 10, 5, 0.0, self.usd)
+        return ModelAnswer("because", [ToolCall(n, a) for n, a in calls], "scripted", 10, 5, 0.0, self.usd,
+                           finished=self.finished)
 
 
 @pytest.fixture
@@ -135,3 +137,17 @@ def test_a_call_without_its_parameters_is_told_which_are_missing(make):
     run(executor)
     assert done == []
     assert actions(store)[-1]["result"]["missing_parameters"] == ["text"]
+
+
+def test_a_model_that_says_it_is_finished_is_not_asked_again(make):
+    build, done, _, _ = make
+    model = ScriptedModel([("answer", {"text": "Hello"})], finished=True)
+    assert run(build(model)) == "done"
+    assert model.asked == 1 and len(done) == 1
+
+
+def test_a_failed_action_is_shown_to_the_model_even_if_it_said_it_was_finished(make):
+    build, _, _, _ = make
+    model = ScriptedModel([("answer", {})], finished=True)
+    run(build(model))
+    assert model.asked == 2

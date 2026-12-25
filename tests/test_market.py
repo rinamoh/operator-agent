@@ -117,7 +117,7 @@ class RunsOut(StandIn):
 
 
 def test_a_used_up_free_quota_pauses_the_run_and_loses_nothing(calm, tmp_path):
-    for answers in (3, 100, 150):
+    for answers in (3, 60, 80):
         with pytest.raises(ModelUnavailable):
             SalesWeek(tmp_path, RunsOut(answers), 28).run()
     week = SalesWeek(tmp_path, StandIn(), 28)

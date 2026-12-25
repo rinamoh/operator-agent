@@ -62,7 +62,7 @@ def test_a_refusal_is_not_an_agreement():
 
 def test_a_pause_keeps_what_is_finished_and_the_table_shows_failures(tmp_path):
     class RunsOut(StandIn):
-        left = 3
+        left = 1
 
         def ask(self, size, messages, tools):
             self.left -= 1

@@ -254,8 +254,9 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
     def order_status(step, args, needs_owner):
         return {"status": step.memory.recall("work", step.subject.company_id, "order_status") or "no order yet"}
 
-    def simple(description, do, **fields):
-        return Tool(description, {name: text if kind is str else kind for name, kind in fields.items()}, do)
+    def simple(description, do, looks_up=False, **fields):
+        return Tool(description, {name: text if kind is str else kind for name, kind in fields.items()}, do,
+                    looks_up=looks_up)
 
     number = {"type": "number"}
     slots = "{claim:ID} becomes one or two full sentences, so put it between sentences. Do not write figures or prices."
@@ -270,8 +271,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "write_prospect_file": simple(
             "Save a team that fits, with facts from its profile.", write_prospect_file,
             company_id=str, person_id=str, why_it_fits=str, facts={"type": "array", "items": text}),
-        "claim_lookup": simple("List the claims you may make, and what we have not shown.", claim_lookup),
-        "draft_message": simple(f"See how a message will look. {slots}", draft_message, text=str),
+        "claim_lookup": simple("List the claims you may make, and what we have not shown.", claim_lookup, looks_up=True),
+        "draft_message": simple(f"See how a message will look. {slots}", draft_message, looks_up=True, text=str),
         "schedule_followup": simple("Plan the next message.", schedule_followup, days=number, reason=str),
         "classify_reply": simple(
             f"Say what kind of reply this is: {', '.join(REPLY_KINDS)}. For not_now and out_of_office also "
@@ -282,7 +283,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "keep_promise": simple("Mark a promise as kept, once it is.", keep_promise, promise_id=str),
         "handoff_to_owner": simple("Give this conversation to the owner, with the reason.",
                                    handoff_to_owner, reason=str),
-        "order_status": simple("See where the order is.", order_status),
+        "order_status": simple("See where the order is.", order_status, looks_up=True),
         "send_message": Tool(f"Send a first message or a follow-up. {slots}", {"text": text, "template": text},
                              send, "email", lambda step, args: message(step, args, unasked=True)),
         "answer": Tool(f"Answer the person. {slots}", {"text": text}, send, "email",
