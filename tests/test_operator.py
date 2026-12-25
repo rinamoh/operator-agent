@@ -437,3 +437,16 @@ def test_an_old_quote_waits_for_the_owner_after_a_price_change(game):
     game.event("owner.changed", product_id=PRODUCT, changes={"pilot": {"amount": 333, "currency": "USD", "covers": "x"}})
     game.reply("Can we keep the old price?", ("answer", {"text": "Yes, it stays 222 USD."}))
     assert len(game.items("waiting")) == 1 and "Yes, it stays 222 USD." not in game.sent_texts()
+
+
+def test_a_booked_call_stays_in_view_until_it_is_over(game):
+    def context():
+        return json.loads(game.store.db.execute(
+            "SELECT details FROM trace WHERE kind = 'start' ORDER BY id DESC LIMIT 1").fetchone()[0])["context"]
+    game.first_message()
+    game.reply("Can we talk on Tuesday?", ("book_call", {"when": "1970-04-14T14:00", "about": "a pilot"}))
+    game.reply("What did we agree?", ("answer", {"text": "We talk on Tuesday."}))
+    assert "A call is booked for 1970-04-14T14:00 UTC, about: a pilot" in context() and "null" not in context()
+    game.now += 10 * DAY
+    game.reply("Thank you for the call.", ("answer", {"text": "Thank you."}))
+    assert "A call is booked" not in context()

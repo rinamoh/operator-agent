@@ -111,15 +111,20 @@ class ContextBuilder:
             (subject.person_id,)).fetchall()
         sent = self.store.db.execute(
             """SELECT last_try_at AS at, json_extract(body, '$.text') AS text FROM outbox
-               WHERE status = 'sent' AND json_extract(body, '$.person_id') = ?""",
+               WHERE status = 'sent' AND kind = 'email' AND json_extract(body, '$.person_id') = ?""",
             (subject.person_id,)).fetchall()
         messages = [(row["at"], "They wrote", row["text"]) for row in received if row["text"]]
         messages += [(row["at"], "We wrote", row["text"]) for row in sent]
         return [f"{who}: {json.dumps(text)}" for _, who, text in sorted(messages)]
 
     def open_commitments(self, subject: Subject, now: int) -> list[str]:
-        return [f"{p['id']}: {p['text']} (due in {(p['due'] - now) // DAY} days)"
-                for p in self.memory.open_promises(subject.company_id)]
+        calls = self.store.db.execute(
+            """SELECT json_extract(body, '$.when') AS due, json_extract(body, '$.about') AS about FROM outbox
+               WHERE kind = 'call' AND status = 'sent' AND company_id = ?
+               AND strftime('%s', json_extract(body, '$.when')) + 0 > ? ORDER BY 1""", (subject.company_id, now))
+        return [*(f"A call is booked for {call['due'][:16]} UTC, about: {call['about']}" for call in calls),
+                *(f"{p['id']}: {p['text']} (due in {(p['due'] - now) // DAY} days)"
+                  for p in self.memory.open_promises(subject.company_id))]
 
     def product_entry(self, subject: Subject, now: int) -> list[str]:
         product = self.registry.products[subject.product_id]
