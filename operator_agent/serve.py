@@ -1,5 +1,7 @@
 """Run with: python -m operator_agent.serve
 
+With --explore it tries every tool of a practice market and saves the answers in data/samples/.
+
 Needs SIMHOURS_RELAY_URL and SIMHOURS_RELAY_KEY in the environment. Never put them in the repository.
 """
 
@@ -27,7 +29,7 @@ def main() -> int:
     if registry.rejected or registry.uncovered_work():
         print("The registry has problems. Run: python -m operator_agent.check")
         return 1
-    door = FrontDoor(Path("data/runs"), registry, SampleSaver("data/samples"))
+    door = FrontDoor(Path("data/runs"), registry, SampleSaver("data/samples", explore="--explore" in sys.argv))
     door.resume()
     print("Connected out to Sim Hours. Press Ctrl+C to end.")
     try:
