@@ -458,3 +458,10 @@ def test_the_pilot_agent_hears_that_a_saved_order_goes_out_after_it_finishes(gam
     game.reply("Please start the pilot in week 2.", ("agree_pilot", {"start_week": "week 2", "request": "A small page"}))
     results = [json.loads(row[0]) for row in game.store.db.execute("SELECT details FROM trace WHERE kind = 'action' AND agent_id = 'pilot'")]
     assert "goes out after you finish" in results[-1]["result"]["status"]
+
+
+def test_an_empty_answer_of_the_model_does_not_leave_a_customer_waiting(game):
+    game.first_message()
+    game.reply("Is it reliable?", ("classify_reply", {"kind": "question", "summary": "reliability"}))
+    assert game.stage() == "handed_to_owner"
+    assert any("gave no answer" in note["text"] for note in game.memory.about("work", "owner_notes").values())

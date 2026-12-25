@@ -1,6 +1,7 @@
 """Decides what each event sets in motion, and which agent wakes up for it."""
 
 import copy
+import json
 import re
 import threading
 import time
@@ -18,6 +19,10 @@ from .tools import Directory, build_tools, drop_followup, plan_followup, stop_co
 
 # Work the agents give each other. It goes on with any event.
 OWN_EVENTS = ("task", "followup_due", "pilot_agreed")
+
+# What a customer's message may lead to. Without any of these it would end in silence.
+OUTCOMES = ("answer", "quote_price", "offer_discount", "book_call", "agree_pilot", "handoff_to_owner", "record_opt_out")
+ENDINGS = ("no", "not_now", "stop", "out_of_office", "unclear")  # kinds of reply that need no answer or go to the owner
 
 # Caught by code before any agent reads the message.
 STOP_WORDS = re.compile(
@@ -145,7 +150,15 @@ class _Work:
             if self.memory.stage(company_id, product_id) == "found":
                 self.memory.move(company_id, product_id, "contacted", "They wrote first", self.now)
             self.memory.move(company_id, product_id, "in_conversation", "They wrote to us", self.now)
-        self._run("conversation", event_id, "reply", Subject(company_id, person["id"], product_id))
+        subject = Subject(company_id, person["id"], product_id)
+        self._run("conversation", event_id, "reply", subject)
+        if self._nothing_came_of(event_id):
+            self._run("conversation", f"again:{event_id}", "reply", subject)
+            if self._nothing_came_of(f"again:{event_id}"):
+                why = "They wrote to us, and the agent gave no answer and no reason"
+                if self.memory.stage(company_id, product_id) == "in_conversation":
+                    self.memory.move(company_id, product_id, "handed_to_owner", why, self.now)
+                self._note(f"{event_id}:no answer", company_id, why)
         return f"Read the message from {person['name']}."
 
     def approval(self, event: dict) -> str:
@@ -410,6 +423,15 @@ class _Work:
                 self.store.save_checkpoint(mark, {}, done=True)
 
     # Helpers
+
+    def _nothing_came_of(self, event_id: str) -> bool:
+        """An agent can end its work without an answer to a customer. A model's answer can be readable and still be empty."""
+        rows = self.store.db.execute("SELECT details FROM trace WHERE step_name = ? AND kind = 'action'",
+                                     (f"{event_id}:conversation",)).fetchall()
+        done = [json.loads(row["details"]) for row in rows]
+        return not any(d["tool"] in OUTCOMES and not {"error", "refused"} & set(d["result"])
+                       or d["tool"] == "classify_reply" and d["args"].get("kind") in ENDINGS and "error" not in d["result"]
+                       for d in done)
 
     def _run(self, agent_id: str, event_id: str, trigger: str, subject: Subject) -> None:
         with self._holding(subject.company_id):
