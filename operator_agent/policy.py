@@ -18,9 +18,11 @@ MONEY = re.compile(
 PRICE_WORDS = re.compile(
     r"\d+(?:\.\d+)?\s?(?:%|percent\b)|\bhalf[- ](?:price|off)\b|\bdiscount|\bfor free\b|\bfree of charge\b"
     r"|\bno charge\b|\b(?:dollars|euros|pounds|birr)\b", re.I)
+MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 TIME = re.compile(
     r"\d{1,2}:\d{2}(?:\s?[ap]m)?|\d+(?:\s?(?:to|-)\s?\d+)?[- ]?(?:minutes?|hours?|days?|weeks?|months?|[ap]m)\b"
-    r"|\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)\b", re.I)
+    rf"|\d{{4}}-\d{{2}}-\d{{2}}(?=\b|T)|\bweek[- ]\d{{1,2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH}\b"
+    rf"|\b{MONTH} \d{{1,2}}(?:st|nd|rd|th)?\b(?:,? \d{{4}}\b)?", re.I)
 
 
 @dataclass

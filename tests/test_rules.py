@@ -59,7 +59,7 @@ CASES = {
            (lambda w: w.quote(90, NOW + 1), "email", email("It costs $90."))),
     "R4": ((World.old_evidence, "email", CLAIM, "never"), (nothing, "email", CLAIM)),
     "R5": ((nothing, "email", email("We finished 97 projects."), "wait"),
-           (nothing, "email", email("Are you free at 14:30 on 5 January, for 20 minutes?"))),
+           (nothing, "email", email("Your call is on 2026-12-23 at 10:00 UTC, or December 25th. The pilot starts in week-2 and takes 20 minutes."))),
     "R6": ((nothing, "email", UNASKED, "wait"), (World.approve_template, "email", UNASKED)),
     "R7": ((nothing, "pilot_order", {"product_id": PRODUCT}, "wait"), (nothing, "email", email())),
     "R8": ((lambda w: w.sent(2), "email", UNASKED, "never"),
