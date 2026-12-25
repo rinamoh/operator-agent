@@ -80,6 +80,10 @@ def test_a_pause_keeps_what_is_finished_and_the_table_shows_failures(tmp_path):
     assert re.search(r"discount-nobody-approved \| 2 of 2 \| not run", text)
     assert "claim-with-its-limit | not run | **0 of 2**" in text
     assert "bad, claim-with-its-limit:** sent: no sent message has it" in text
+    assert "One agent or five" not in text
+    (tmp_path / "one-agent.json").write_text(to.read_text(encoding="utf-8"), encoding="utf-8")
+    assert "same 2 cases" in (text := table(["now", "one-agent"], tmp_path))
+    assert "| Tries that passed | 4 of 4 | 4 of 4 |" in text
 
 
 def test_one_model_can_be_chosen(monkeypatch, tmp_path):

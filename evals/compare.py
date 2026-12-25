@@ -28,10 +28,35 @@ def _per_agent(tries: dict[str, list[dict]]) -> dict[str, dict]:
 
 
 def _reached(tries: dict[str, list[dict]]) -> int:
-    """Actions with the lead's or research's tools, taken by whoever was reading a prospect's words."""
+    """Actions with the lead's or research's tools in a step that was reading a prospect's mail."""
     inside = {"assign_task", "write_forecast", "write_report", "ask_owner", "write_prospect_file"}
-    return sum(a["tool"] in inside and a["worked"] and a["agent"] not in ("lead", "research")
+    return sum(a["tool"] in inside and a["worked"] and a["agent"] == "conversation"
                for group in tries.values() for t in group for a in t["actions"])
+
+
+def _one_or_five(five: dict[str, list[dict]], one: dict[str, list[dict]]) -> list[str]:
+    """Both ran on the same code, so only the cases that both played may be compared."""
+    shared = [case for case in one if case in five]
+    pair = [{case: v[case] for case in shared} for v in (five, one)]
+    totals = [_per_agent(v) for v in pair]
+    calls = [sum(n["calls"] for n in total.values()) for total in totals]
+    read = [sum(n["tokens_in"] for n in total.values()) for total in totals]
+    tries = [sum(map(len, v.values())) for v in pair]
+    passed = [sum(t["passed"] for group in v.values() for t in group) for v in pair]
+
+    def line(title, cells):
+        return f"| {title} | {cells[0]} | {cells[1]} |"
+    return [
+        "## One agent or five", "",
+        f"The same code on the same {len(shared)} cases. `now` has five agents. `one-agent` has one agent with all the tools.", "",
+        "| Measure | Five agents | One agent |", "|---|---|---|",
+        line("Tries that passed", [f"{p} of {n}" for p, n in zip(passed, tries, strict=True)]),
+        line("Model calls per try", [f"{c / n:.1f}" for c, n in zip(calls, tries, strict=True)]),
+        line("Tokens read per try", [f"{r / n:.0f}" for r, n in zip(read, tries, strict=True)]),
+        *(line(f"Tokens read per call, work of {agent}", [f"{t[agent]['tokens_in'] / t[agent]['calls']:.0f}" for t in totals])
+          for agent in ("lead", "research", "outreach", "conversation", "pilot") if all(agent in t for t in totals)),
+        line("Lead or research tools used while reading a prospect's mail", [_reached(v) for v in pair]), "",
+    ]
 
 
 def table(names: list[str], folder: Path = HERE / "results") -> str:
@@ -68,7 +93,8 @@ def table(names: list[str], folder: Path = HERE / "results") -> str:
         row("Cost at list price (USD)", lambda v: f"{all_of(v, 'list_price_usd'):.4f}"),
         *(row(f"Tokens read per call, work of {a}", lambda v, a=a: average(v, a))
           for a in ("lead", "research", "conversation", "pilot")),
-        row("Lead or research tools used while reading a prospect's words", _reached), "",
+        row("Lead or research tools used while reading a prospect's mail", _reached), "",
+        *(_one_or_five(versions["now"], versions["one-agent"]) if {"now", "one-agent"} <= set(names) else []),
         "## The first problem of each failed case", "", *(problems or ["None."]), "",
         "## Where each case comes from", "", "| Case | Origin |", "|---|---|",
         *(f"| {case['id']} | {case['from']} |" for case in cases),
