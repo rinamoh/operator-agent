@@ -26,6 +26,9 @@ What we say about the system, and the file that shows it. Figures from the submi
   with the same words can stop a conversation by mistake.
 - Code finds a rule about approvals in the owner's text by its wording, so an unusual wording can be missed.
 
+- Code finds a missing signature by its words, and only in the customer's last mail. If they say it in an unusual way,
+  only the agent's own judgement stops the order.
+
 **Memory**
 - A promise is kept in view only if the agent saves it. A promise in a mail that was not saved can be forgotten.
 - After a request to be forgotten, the name can stay in the raw log of calls to Sim Hours. That log is not in this

@@ -24,6 +24,8 @@ The main choices, what each one costs us, and the ones the evidence proved wrong
 
 **4. Let the model choose which teams to look at.** In the same week research looked at the same six teams each time, and 26 were never reached ([results/README.md](results/README.md)). Now code picks the next teams, and the model judges if they fit.
 
+**5. Trust a perfect practice score.** We let customers order a pilot in a message and then scored 100 three times ([results/sim-hours/README.md](results/sim-hours/README.md)). The full evals then failed: a pilot was ordered before the customer's director had signed ([FAILURES.md](FAILURES.md)). No practice customer had written such a mail. Now code refuses that order, and the full evals run after every change to the agents.
+
 ## What we learned from them
 
 Our own market was kinder than the real one. It approved everything, answered at once and was never down for long. A test
