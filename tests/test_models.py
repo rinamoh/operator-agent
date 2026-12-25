@@ -119,3 +119,24 @@ def test_the_reason_of_another_refusal_is_shown_without_what_we_sent(ask):
     with pytest.raises(ModelUnavailable, match="HTTP 400 context_length_exceeded") as problem:
         ask(refused, refused)
     assert "secret" not in str(problem.value)
+
+
+def test_thoughts_before_the_answer_are_skipped(ask):
+    thoughts = '<thought>I could use {"tool": "answer"} or {"actions": []}.</thought> Maybe {so}. ' + GOOD
+    answer, _ = ask(said(thoughts))
+    assert answer.calls[0].args == {"text": "Yes"}
+
+
+def test_gemma_gets_no_json_setting_and_waits_for_its_tokens_a_minute(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    seen, waits = [], []
+
+    def respond(request):
+        seen.append(json.loads(request.content))
+        return said(GOOD)
+    model = ChatModel({"main": ["gemini:gemma-4-31b-it"]}, httpx.MockTransport(respond), sleep=waits.append)
+    long = [{"role": "user", "content": "x" * 40_000}]  # about 10,000 tokens, and 16,000 a minute are allowed
+    model.ask("main", long, [])
+    assert waits == [] and "response_format" not in seen[0]
+    model.ask("main", long, [])
+    assert len(waits) == 1 and 55 < waits[0] <= 60

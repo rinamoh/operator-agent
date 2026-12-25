@@ -135,6 +135,6 @@ fixed rules were written for this market, so a stand-in run tests the system and
 
 - Our own executor in Python. No agent framework.
 - Adapted from our Week 2 delivery harness: `operator_agent/mcp_client.py` and `operator_agent/models.py`.
-- Models: gemini-3.5-flash-lite and gemini-3.1-flash-lite (Google), gpt-oss-120b and gpt-oss-20b (through Groq), all on
-  free keys.
+- Models: gemini-3.5-flash-lite and gemini-3.1-flash-lite (Google), gpt-oss-120b and gpt-oss-20b (through Groq), and
+  gemma-4-31b-it (Google) as a backup, all on free keys.
 - Libraries: PyYAML, jsonschema, httpx and pytest.
