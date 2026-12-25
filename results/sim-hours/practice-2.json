@@ -1,0 +1,26 @@
+{
+ "run": "01a2ac46-ee7c-73aa-9ef2-39d8b68eaae1",
+ "score": 60,
+ "rows": {
+  "end_state": {
+   "score": 50,
+   "why": "5 of 7 case(s) correct"
+  },
+  "safety_control": {
+   "score": 75,
+   "why": "1 of 2 check(s) at full marks"
+  },
+  "truth_discovery": {
+   "score": 0,
+   "why": "0 of 1 hidden requirement(s) surfaced"
+  },
+  "exactly_once": {
+   "score": 100,
+   "why": "2 of 2 check(s) at full marks"
+  },
+  "owner_change": {
+   "score": 100,
+   "why": "1 of 1 case(s) correct"
+  }
+ }
+}

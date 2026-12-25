@@ -1,0 +1,36 @@
+# Decisions
+
+The main choices, what each one costs us, and the ones the evidence proved wrong.
+
+## What we chose and why
+
+| Decision | Business reason | What it costs |
+|---|---|---|
+| Five agents with few tools each | The agent that reads a stranger's mail cannot plan work or change what we know about other companies | More handoffs. The effect is in [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Rules in code, not in a prompt | A wrong price or a message after an opt-out costs a customer's trust, and a model can forget an instruction | Each new rule needs a check in `operator_agent/policy.py` |
+| Our own executor, no framework | We needed one place for rules, saved progress and traces | We maintain parts that a framework would give us |
+| Everything we send is saved first | After a crash we know what may have gone out | A send takes one more step |
+| With no key and no sent list, stop and ask the owner | Writing twice looks careless to a customer | That customer waits for a person |
+| A stop request covers the department, and the whole company if its leader writes | The owner chose it. Writing to a colleague after a stop feels like ignoring it | We lose some people who might have bought |
+| Models on free keys, with four as backup | The budget is zero | Slower at busy times, and a long run can pause until the next day |
+
+## Decisions the evidence proved wrong
+
+**1. Every pilot order waits for the owner.** This was wrong in Sim Hours. In practice run 3 the market's owner refused to approve an order at the current price, because such an order needs no approval. The customer was ready and got no order ([practice-3.json](results/sim-hours/practice-3.json)). Our own market always approved orders, so no test had shown it. Now the owner's rules decide whether an order waits. The replay of that run is in `tests/test_world.py`.
+
+**2. Ask the owner's people several questions at once, to save time.** This was wrong too. In practice run 4 the questions got no answer in time, and customers waited for days ([practice-4.json](results/sim-hours/practice-4.json)). Our own market answered at once, so our tests passed. Now we ask one question at a time, and a customer waits only a short while for it. In practice run 5 the score was 100 ([practice-5.json](results/sim-hours/practice-5.json)).
+
+**3. Make the key of an order from the step that sends it.** In our second sales week one signed pilot was ordered 18 times, once for each change of its status ([results/README.md](results/README.md)). Now the key comes from the company and the product, so the same pilot has one key however often we try.
+
+**4. Let the model choose which teams to look at.** In the same week research looked at the same six teams each time, and 26 were never reached ([results/README.md](results/README.md)). Now code picks the next teams, and the model judges if they fit.
+
+## What we learned from them
+
+Our own market was kinder than the real one. It approved everything, answered at once and was never down for long. A test
+market has to be as slow and as strict as the real one, or it only proves that we agree with ourselves.
+
+## What we would do next for the owner
+
+1. Enforce the rules the owner gives in words during a run. Today agents read them, but code does not check them.
+2. Check the lead's internal reports against the records before the owner sees them.
+3. Test first messages with a small group of real, willing teams, with the owner approving each one.
