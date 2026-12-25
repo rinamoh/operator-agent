@@ -402,9 +402,9 @@ def test_practice_run_3_played_again_ends_right(week):
 
 def test_a_customer_does_not_wait_for_all_the_questions(week, monkeypatch):
     """Practice run 4: 23 questions side by side got no answer, and three customers waited four days."""
-    monkeypatch.setattr("operator_agent.world.value", lambda name: {"question_seconds": 0.03, "questions_seconds": 0.05}.get(name, value(name)))
+    monkeypatch.setattr("operator_agent.world.value", lambda name: {"question_seconds": 0.3, "questions_seconds": 0.5}.get(name, value(name)))
     slow = Week(week.folder / "slow")
-    slow.market.answer_seconds = 0.03
+    slow.market.answer_seconds = 0.3
     slow.door.start_session(SESSION)
     asked = len(slow.market.done("ask_person"))
     slow.model.plan("conversation", ("answer", {"text": "Thank you, I will look at it."}))
