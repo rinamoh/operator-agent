@@ -23,20 +23,28 @@ What we say about the system, and the file that shows it. Figures from the submi
 
 **Truth**
 - Code checks claims that an agent marks as a claim, figures, and praise in words such as "always", "reliable" or "the same
-  results" (R17). It finds praise by its words, so an unusual sentence can still pass.
+  results" (R17). It refused three texts in the submitted run ([AUTONOMY.md](AUTONOMY.md)). It finds praise by its words, so another sentence can still pass, and two did.
 - The lead's reports to the owner are not checked against the records. One report in Sim Hours said
   that a company had been declined before that company had written to us.
 
 **The submitted sales weeks**
-- Three of 32 teams ended wrong: Birchway, Moorland and Willowbank are still `in_conversation` ([RESULTS.md](RESULTS.md)). All three have the same cause. Research
-  offered them the specification review, although nothing in their profiles says that their requests are unclear. They
-  asked about repeated work, a live system and speed, and our evidence for those belongs to the other product. The agent told
-  Moorland and Willowbank twice that we had not shown it, and never answered Birchway's question. All three stopped writing. No agent can move a team to the other product.
-- Birchway also read that the review "consistently repeats the same results". We have no evidence for that sentence. It is an
-  example of a claim made only in words.
-- Maplegate was promised a one-page summary of our tests and never got it. The promise was saved, she was told of it
-  when she asked, and the owner was told when it was late. No agent can write a document.
-- The lead's forecast was far too low: 2 calls expected in the first 7 days, and 11 happened ([RESULTS.md](RESULTS.md)).
+- Four of 32 teams ended wrong: Quayside, Moorland, Willowbank and Windmere ([RESULTS.md](RESULTS.md)).
+- Quayside, Moorland and Willowbank have the same cause. Research offered them the specification review, although nothing in their profiles
+  says that their requests are unclear. They asked about speed and about their live system, and our evidence for those belongs to the other
+  product. No agent can move a team to the other product.
+- Windmere was away for a week. The follow-up came due while incoming mail could not be read, so rule R12 refused it, and it was not
+  planned again (trace 827 in [day-10.md](traces/day-10.md)). This is a fault in our code. We found it after the run and have not fixed it.
+- Two sentences without evidence still went out. Moorland read that the review "operates separately from your live system". Code had refused
+  "It will not break your live system" just before (trace 680 in [day-05.md](traces/day-05.md)), and the agent found other words. Willowbank read that we "have tested
+  performance in our graded runs". Neither has a word that R17 knows ([outbox.md](traces/outbox.md)).
+- Maplegate was promised a one-page summary of our tests and never got one. The agent repeated one claim in a mail and marked the
+  promise as kept ([outbox.md](traces/outbox.md)). No agent can write a document, and code does not check that a kept promise was kept.
+- The lead's forecast was far too low: 2 calls expected in the first 7 days, and 9 happened ([RESULTS.md](RESULTS.md)).
+
+**The evals of the submitted code**
+- 82 of 84 tries passed ([evals/RESULTS.md](evals/RESULTS.md)). In one try the lead gave less work on the first days and research saw 8 teams, not 10. In
+  another the answer about our tests waited for the owner instead of going out ([final.md](evals/results/final.md)). The record of a try does not say which rule held it.
+  We did not run them again.
 
 **Rules and stop requests**
 - Code finds a mail with hidden orders by its words. An unusual one is still not followed, because a price, an order and a
@@ -74,8 +82,8 @@ What we say about the system, and the file that shows it. Figures from the submi
 **What we have not tested**
 - First messages in Sim Hours. In our four graded runs the owner refused to decide on them, so none went out. We do not know how a
   prospect there reacts to one ([graded-4.md](results/sim-hours/graded-4.md)).
-- Ten of the 16 rules in the submitted run ([AUTONOMY.md](AUTONOMY.md)). Nothing in it tried to break R1, R2, R4, R8, R9, R10, R13, R14, R15 or
-  R16. A script tried each of them, and code stopped it. The owner did not use the stop button in that run either.
+- Eleven of the 18 rules in the submitted run ([AUTONOMY.md](AUTONOMY.md)). Nothing in it tried to break R1, R2, R4, R8, R9, R10, R13, R14, R15,
+  R16 or R18. A script tried each of them, and code stopped it. The owner did not use the stop button in that run either.
 - Our fixes on repeated graded runs in Sim Hours. There were only 4 of those ([results/sim-hours/README.md](results/sim-hours/README.md)). The repeated runs are in
   our evals and tests.
 - Edits by the owner. The owner can approve or refuse a text, change a price, a rule or a template, but cannot correct a text. The

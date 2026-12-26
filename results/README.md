@@ -85,4 +85,10 @@ We put 2 and 3 into code (rules R17 and R18) and ran the four weeks again.
 
 ## sales-week: 26 December 2026, the run we submit
 
-Same market and model, and the same code as the evals named `final`. The figures and the checks are in [RESULTS.md](../RESULTS.md).
+Same market and model, and the same code as the evals named `final`. 12 calls booked (goal 6), 4 pilots ordered, 109 emails, all 32 teams
+written to and 28 ended right. 289 model calls for 0.17 USD. The figures and the checks are in [RESULTS.md](../RESULTS.md).
+
+It stopped twice and went on: once on purpose in the middle of a send, and once on day 18, when the model gave no usable answer.
+
+Two calls and one right end fewer than run-5. The four wrong ends, and two sentences without evidence that still went out, are in
+[CLAIMS.md](../CLAIMS.md).

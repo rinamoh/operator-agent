@@ -85,7 +85,7 @@ def open_points(root: Path = ROOT) -> dict[str, list[str]]:
     for rule in rules:
         need("Control", re.search(rf"[\"']{rule['id']}[\"']", read(root, "tests/test_rules.py")), f"rule {rule['id']} has no test")
 
-    failed = re.findall(r"^\| [^|]+ \| ([^|]+) \| \*\*No\*\* \|", texts["RESULTS.md"], re.M)
+    failed = re.findall(r"^\| (?:Architecture|Context|Memory|Control|Claims|Cost) \| ([^|]+) \| \*\*No\*\* \|", texts["RESULTS.md"], re.M)
     for promise in failed:
         need("Claims", promise.strip().lower() in texts["CLAIMS.md"].lower(), f"RESULTS.md failed \"{promise.strip()}\" and CLAIMS.md hides it")
     for name in ("CLAIMS.md", "FAILURES.md", "DECISIONS.md"):

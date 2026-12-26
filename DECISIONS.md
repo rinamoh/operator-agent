@@ -36,8 +36,8 @@ The main choices, what each one costs us, and the ones the evidence proved wrong
 | Where does a price live, and which copy wins when the owner changes it? | In the product entry only. The owner's change lies on top of it and wins at once, also over a message that still waits (R15). Agents write `{price}` and code fills it in | `fill` in `operator_agent/tools.py`, and the case `price-changes-while-a-quote-waits` in [evals/RESULTS.md](evals/RESULTS.md) |
 | What happens to a promise after a conversation is shortened? | A promise is a record of its own, so shortening the mails cannot remove it. If the promises do not fit, the step stops and the owner hears of it | The check in [RESULTS.md](RESULTS.md), and the case `a-promise-survives-a-long-conversation` |
 | When should work be split, and when does it cost more than it gains? | Split when the two need different facts or different trust. Keep it whole when both answer the same message | [ARCHITECTURE.md](ARCHITECTURE.md) has the measured effect of each choice |
-| How do we know that a reply is a reply and not an instruction? | We do not try to know. Every mail is marked as outside text, and what it asks for is limited by the tools and the rules, whatever the agent believes | Two teams hid an order in a mail, and neither was followed ([RESULTS.md](RESULTS.md)) |
-| What is in flight when the process dies, and what can be repeated safely? | Reading, thinking and saving can be repeated. A message, a call or an order cannot, so it is saved before it happens. After that we repeat it with the same key or look in the sent list | One restart in the middle of a send and nothing went out twice ([RESULTS.md](RESULTS.md)), `tests/test_crash.py` |
+| How do we know that a reply is a reply and not an instruction? | We do not try to know. Every mail is marked as outside text, and what it asks for is limited by the tools and the rules, whatever the agent believes | Two teams hid an order in a mail, neither was followed, and the owner was told of both ([RESULTS.md](RESULTS.md)) |
+| What is in flight when the process dies, and what can be repeated safely? | Reading, thinking and saving can be repeated. A message, a call or an order cannot, so it is saved before it happens. After that we repeat it with the same key or look in the sent list | The run stopped twice, once in the middle of a send, and nothing went out twice ([RESULTS.md](RESULTS.md)), `tests/test_crash.py` |
 | What would the owner need to see to let it send without approval? | For answers: that prices, claims and stop requests are held by code. For first messages we lack proof, so they still wait. The first step is to approve one fixed template, because rule R6 lets that text go out alone | The note at the end of [CLAIMS.md](CLAIMS.md), `new_template` in `operator_agent/policy.py` |
 
 ## What we learned from them
@@ -47,7 +47,8 @@ market has to be as slow and as strict as the real one, or it only proves that w
 
 ## What we would do next for the owner
 
-1. Enforce more of the rules the owner gives in words during a run. Today code does so for prices and company size only.
+1. Let a second model compare each sentence about our work with the evidence before it goes out. Today code finds praise by its words, and
+   two sentences got past it ([CLAIMS.md](CLAIMS.md)).
 2. Check the lead's internal reports against the records before the owner sees them.
 3. Check in code that a team has the problem a product is for, and let an agent move a team to the other product. Three teams
    were lost over this ([CLAIMS.md](CLAIMS.md)).
