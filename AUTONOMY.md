@@ -23,7 +23,7 @@ cannot choose its own level. The strictest answer wins, from the tool's level or
 | Sell a product the owner has not made active | R13 |
 | Write to anyone outside the simulated market | R14 |
 | Send an approved text after the price changed or the person wrote again | R15 |
-| Do anything while the kill switch is on | `operator_agent/store.py`, `outbox.py` |
+| Do anything while the kill switch is on | `operator_agent/stop.py`, `store.py`, `outbox.py` |
 
 ## Waits for the owner, whatever the tool's level
 

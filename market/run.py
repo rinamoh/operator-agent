@@ -14,7 +14,7 @@ from operator_agent.memory import Memory
 from operator_agent.models import ChatModel, ModelUnavailable
 from operator_agent.operator import OWN_EVENTS, Operator, current_registry
 from operator_agent.registry import load_registry
-from operator_agent.store import Store
+from operator_agent.store import NotAllowed, Store
 
 from .owner import REASON, SCRIPT, approves, schedule_script
 from .sandbox import DAY, HOUR, SandboxMarket
@@ -22,6 +22,10 @@ from .stand_in import StandIn
 
 START = int(datetime(2027, 1, 4, tzinfo=timezone.utc).timestamp())  # a Monday
 TICK_HOURS = 6
+
+
+class Stopped(Exception):
+    """The owner used the stop button."""
 
 
 class SalesWeek:
@@ -33,6 +37,7 @@ class SalesWeek:
         self.store = Store(self.folder / "operator.sqlite")
         self.store.program_started(self.market.now)
         self.operator = Operator(load_registry(), model, self.market, self.market)
+        self.operator.wait_for_resume = True
         self._watch_outbox(stop_at)
         schedule_script(self.market, START)
         for hour in range(8, days * 24, TICK_HOURS):
@@ -66,7 +71,15 @@ class SalesWeek:
 
     def _deliver(self, event: dict) -> None:
         self.store.receive(event["event_id"], event["kind"], event["happened_at"], event["body"])
-        self.operator.handle(self.store, event)
+        if self.store.kill_switch_is_on():
+            raise Stopped
+        try:
+            self.operator.handle(self.store, event)
+        except NotAllowed:
+            if not self.store.kill_switch_is_on():
+                raise
+        if self.store.kill_switch_is_on():  # the event stays open, so it is finished after the owner resumes
+            raise Stopped
         self.store.finish_event(event["event_id"])
 
     def _owner_looks(self, event: dict) -> None:
@@ -146,6 +159,10 @@ def main() -> int:
     week = SalesWeek(args.folder, StandIn() if args.stand_in else ChatModel(), args.days, args.stop_at)
     try:
         week.run()
+    except Stopped:
+        print("Stopped by the owner. Nothing is lost. To go on, run this and then the same command as before:\n"
+              f"python -m operator_agent.stop --folder {args.folder} --resume")
+        return 1
     except ModelUnavailable as problem:
         day = (week.market.now - START) // DAY + 1
         print(f"Paused on day {day} of {args.days}: no model answered. Nothing is lost. "

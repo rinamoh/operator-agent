@@ -44,6 +44,7 @@ class Operator:
         self.write_lock = write_lock or threading.Lock()
         self.hold_clock = hold_clock
         self.at_point: Callable[[str], None] = lambda point: None  # used by the crash test
+        self.wait_for_resume = False  # our own market goes on after a stop. A Sim Hours run is over then
         self.internal_lock = threading.Lock()  # agents' own tasks are done by one event at a time
 
     def handle(self, store: Store, event: dict) -> tuple[str, str]:
@@ -90,7 +91,7 @@ class _Work:
         last = self.memory.recall("work", "lead", "last_look")
         if last and last["counts"] == counts and self.now - last["at"] < DAY:
             return "Nothing needs the lead."
-        self.executor.run(f"{event['event_id']}:lead", "lead", "heartbeat", Subject(), self.now)
+        self._step(f"{event['event_id']}:lead", "lead", "heartbeat", Subject(), self.now)
         self.memory.remember("work", "lead", "last_look", {"counts": counts, "at": self.now},
                              event["event_id"], self.now)
         return "The lead looked at the pipeline."
@@ -294,7 +295,7 @@ class _Work:
                 self.memory.remember("work", "shown_to_research", product_id, shown, name, self.now)
                 self.memory.remember("work", "research", "directory",
                                      [self.op.directory.profile(team["id"]) for team in teams], name, self.now)
-            self.executor.run(name, "research", "task", Subject(product_id=product_id), self.now)
+            self._step(name, "research", "task", Subject(product_id=product_id), self.now)
             return f"Research looked at {len(teams)} teams."
         if "company_id" not in body:  # one task for each team, best first
             rows = self.store.db.execute(
@@ -439,9 +440,15 @@ class _Work:
 
     def _run(self, agent_id: str, event_id: str, trigger: str, subject: Subject) -> None:
         with self._holding(subject.company_id):
-            ending = self.executor.run(f"{event_id}:{agent_id}", agent_id, trigger, subject, self.now)
+            ending = self._step(f"{event_id}:{agent_id}", agent_id, trigger, subject, self.now)
         if ending in ("needs_owner", "turns_used_up", "over_budget"):
             self._note(f"{event_id}:{agent_id}", subject.company_id, f"The {agent_id} agent stopped early: {ending}")
+
+    def _step(self, *args) -> str:
+        ending = self.executor.run(*args)
+        if ending == "stopped" and self.op.wait_for_resume:
+            raise NotAllowed("the owner stopped the agents")  # as after a crash, the event stays open
+        return ending
 
     def _holding(self, company_id: str):
         return _Hold(self.store, company_id, self.op.hold_clock)
