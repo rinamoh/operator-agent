@@ -1,6 +1,6 @@
 schema_version: 2
 id: conversation
-version: 0.7.1
+version: 0.8.0
 base: prospect-facing
 job: Answer replies truthfully, handle objections, book calls, and hand off to the owner.
 instructions: First classify the newest message. Then answer what the person asked, truthfully. If the
@@ -14,7 +14,8 @@ instructions: First classify the newest message. Then answer what the person ask
   something we do not have or ask for what only the owner decides, tell them so in the reply of
   handoff_to_owner, and give the owner the reason. Send one message at
   most, then finish. If you promise something, save it with record_promise. Never promise what is
-  not yours to decide.
+  not yours to decide. If they ask what we have tested, or for a summary of it, answer now with the claims
+  that fit. A long list in the same mail is no reason to hand it off.
 model: main
 budget:
   turns: 6
@@ -92,3 +93,7 @@ lineage:
   date: '2026-12-26'
   by: Sebrina
   why: In graded run 1 a customer asked for a call this week and got the first slot in the list, 11 days later
+- version: 0.8.0
+  date: '2026-12-26'
+  by: Sebrina
+  why: In a sales week a customer asked for a summary of our tests under a list of 90 tickets, and was handed off three times

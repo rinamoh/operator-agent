@@ -224,7 +224,7 @@ def test_the_lead_sees_the_days_and_the_work_that_is_left(game):
     game.event("tick")
     seen = json.loads(game.store.db.execute(
         "SELECT details FROM trace WHERE kind = 'start' ORDER BY id DESC LIMIT 1").fetchone()[0])["context"]
-    assert "Today is day 2 of 28" in seen and "Teams nobody has looked at: 1" in seen
+    assert "Today is day 2 of 28" in seen and "Teams that research can still look at: 1" in seen
     assert '"target": 6' in seen
 
 
@@ -240,13 +240,25 @@ def test_the_owner_is_asked_one_question_at_a_time(game):
     assert [q["answer"] for q in game.memory.about("work", "questions").values()] == ["The second.", None]
 
 
-def test_a_team_that_was_not_chosen_comes_back_once_and_no_more(game):
-    for day in range(4):
+def test_a_team_that_was_not_chosen_comes_back_twice_and_no_more(game):
+    for day in range(5):
         game.model.plan("lead", ("assign_task", {"agent": "research", "product_id": PRODUCT, "teams": 1}))
         game.event("tick")
         game.now += DAY
     steps = game.store.db.execute("SELECT count(*) FROM trace WHERE kind = 'start' AND agent_id = 'research'")
-    assert steps.fetchone()[0] == 2
+    assert steps.fetchone()[0] == 3
+
+
+def test_the_lead_hears_of_a_skipped_team_until_its_looks_are_used_up(game):
+    """In a sales week research skipped seven teams, and the lead read that no teams were left."""
+    seen = []
+    for day in range(5):
+        game.model.plan("lead", *(("assign_task", {"agent": "research", "product_id": p, "teams": 1})
+                                  for p in (PRODUCT, "spec-and-mold-review")))
+        game.event("tick")
+        seen.append(game.memory.recall("work", "market", "teams_left"))
+        game.now += DAY
+    assert seen == [1, 1, 1, 0, 0]
 
 
 def test_research_can_only_save_a_team_it_was_shown(game, monkeypatch):

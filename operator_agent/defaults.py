@@ -46,7 +46,7 @@ DEFAULTS = {
     "lowest_offer_percent": Default(50, "build", "An offer below half our lowest price is taken for a mistake"),
     "prospect_facts": Default(8, "build", "Keeps a prospect file short enough to be read in full"),
     "teams_per_task": Default(6, "build", "One research step can still read every profile it is given"),
-    "looks_per_team": Default(2, "build", "A team that was not chosen gets one more look, after all the others"),
+    "looks_per_team": Default(3, "build", "A team that was not chosen gets two more looks, after all the others"),
     "answer_tokens": Default(4000, "build", "Enough for files on six teams in one answer. 1200 may have cut some off"),
     "model_tries": Default(4, "build", "Enough for a short rate limit"),
     "model_short_rest_seconds": Default(20, "build", "Free limits count requests a minute"),

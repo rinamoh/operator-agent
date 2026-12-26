@@ -1,12 +1,13 @@
 schema_version: 2
 id: research
-version: 0.5.0
+version: 0.6.0
 base: internal
 job: Find teams that fit a product, check the fit, and write a file on each one.
 instructions: The directory results hold new teams with their people. In one answer, write a prospect
   file for each team that fits the product, with the best person to write to and only facts the results state.
-  A small software team fits unless something in its profile rules it out. Skip teams that do not fit and
-  say why in your reason.
+  Up to 50 people is small. A small software team fits unless something in its profile rules it out. If the
+  product is for teams with a certain problem, the profile must state that problem. Skip teams that do not
+  fit, and name each one with why in your reason.
 model: main
 budget:
   turns: 8
@@ -53,3 +54,8 @@ lineage:
   date: '2026-12-25'
   by: Sebrina
   why: The owner's rules in Sim Hours are longer than the old limit, and no rule may be left out
+- version: 0.6.0
+  date: '2026-12-26'
+  by: Sebrina
+  why: In a sales week research skipped teams of 25 to 45 people as not small, and offered the review to teams
+    whose requests are clear

@@ -68,9 +68,9 @@ class ContextBuilder:
         booked = self.store.db.execute(
             "SELECT count(DISTINCT company_id) FROM outbox WHERE kind = 'call' AND status = 'sent'").fetchone()[0]
         lines.append(f"Calls booked so far: {booked} of {self.registry.owner['goal']['target']}")
-        unseen = self.memory.recall("work", "market", "teams_not_looked_at")
+        unseen = self.memory.recall("work", "market", "teams_left")
         if unseen is not None:
-            lines.append(f"Teams nobody has looked at: {unseen}")
+            lines.append(f"Teams that research can still look at: {unseen}")
         return [*lines, f"One task can cover at most {value('teams_per_task')} teams"]
 
     def open_approvals(self, subject: Subject, now: int) -> list[str]:

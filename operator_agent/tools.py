@@ -98,15 +98,20 @@ def still_to_sign(text: str) -> str | None:
         SIGNING.search(s) and (NOT_YET.search(s) or LATER.search(s)) or SIGNED.search(s) and NOT_YET.search(s))), None)
 
 
-def teams_to_look_at(store, memory, directory: Directory, product_id: str, step_name: str) -> list[dict]:
-    """The next teams for research, teams nobody has seen first. Asking again for one step gives the same teams."""
+def teams_left(store, memory, directory: Directory, product_id: str, step_name: str) -> list[dict]:
+    """Teams nobody works with that research may still look at, teams nobody has seen first."""
     known = {row["company_id"] for row in store.db.execute("SELECT company_id FROM pipeline")}
     shown = memory.recall("work", "shown_to_research", product_id) or {}  # team: the steps that saw it
 
     def looks(team: dict) -> int:
         return len(set(shown.get(team["id"], [])) - {step_name})
     found = [t for t in directory.teams() if t["id"] not in known and looks(t) < value("looks_per_team")]
-    return sorted(found, key=looks)[:value("teams_per_task")]
+    return sorted(found, key=looks)
+
+
+def teams_to_look_at(store, memory, directory: Directory, product_id: str, step_name: str) -> list[dict]:
+    """The next teams for research. Asking again for one step gives the same teams."""
+    return teams_left(store, memory, directory, product_id, step_name)[:value("teams_per_task")]
 
 
 def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:

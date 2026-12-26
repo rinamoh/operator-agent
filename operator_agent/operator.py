@@ -15,7 +15,7 @@ from .outbox import Channel, Outbox
 from .policy import Policy
 from .registry import Registry
 from .store import NotAllowed, Store
-from .tools import Directory, build_tools, drop_followup, plan_followup, stop_contact, teams_to_look_at
+from .tools import Directory, build_tools, drop_followup, plan_followup, stop_contact, teams_left, teams_to_look_at
 
 # Work the agents give each other. It goes on with any event.
 OWN_EVENTS = ("task", "followup_due", "pilot_agreed")
@@ -106,13 +106,11 @@ class _Work:
         return "The lead looked at the pipeline."
 
     def _count_market(self, source: str) -> None:
-        """So the lead knows how much work is left."""
-        known = {row["company_id"] for row in self.store.db.execute("SELECT company_id FROM pipeline")}
-        for shown in self.memory.about("work", "shown_to_research").values():
-            known |= set(shown)
-        count = sum(team["id"] not in known for team in self.op.directory.teams())
-        if count != self.memory.recall("work", "market", "teams_not_looked_at"):
-            self.memory.remember("work", "market", "teams_not_looked_at", count, source, self.now)
+        """So the lead knows how much work is left. A team that research skipped counts until its looks are used up."""
+        count = len({team["id"] for product_id in self.registry.sellable_products()
+                     for team in teams_left(self.store, self.memory, self.op.directory, product_id, "")})
+        if count != self.memory.recall("work", "market", "teams_left"):
+            self.memory.remember("work", "market", "teams_left", count, source, self.now)
 
     def _score_forecast(self, source: str) -> None:
         forecast = self.memory.recall("work", "lead", "forecast_to_score")
