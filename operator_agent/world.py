@@ -567,7 +567,7 @@ class World:
         if approved and self._is_discount(body) and item not in self.state["discounts"]:
             if not self._discount(store, item, row["company_id"], body, 2):
                 approved, reason = False, "there is no written decision for this discount; offer the list price"
-        return {"item": item, "approved": approved, "reason": reason}
+        return {"item": item, "approved": approved, "reason": "" if approved else reason}
 
     def _is_discount(self, body: dict) -> bool:
         return body.get("quoted") is not None and self._percent_off(body) > 0

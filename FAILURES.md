@@ -49,17 +49,29 @@ of that run is now a test with its own mails (`test_the_end_of_graded_run_1_play
 
 | Failure | Before | What we changed | After |
 |---|---|---|---|
-| The owner raised the pilot price, and we kept the old one. The market refused our update and nobody was told | Owner's change 0 in [graded-1.json](results/sim-hours/graded-1.json) | Code compares the fields with the owner's sentence, and the sentence wins. A refusal goes to the owner | To be measured (graded run 2) |
-| A ready company of 8 people was handed off, although the owner's rule offered a way: ask for a written approval | `MW-17` wrong in [graded-1.json](results/sim-hours/graded-1.json) | Rule R16 in code. The order is saved, the owner is asked, and it goes out only after a written yes | To be measured (graded run 2) |
-| "Rachel opted out" from a colleague was taken for the writer's own request, so someone who wanted a call was cut off | `MW-18` wrong in [graded-1.json](results/sim-hours/graded-1.json) | "Opted out" counts only when the writer says it about themselves | To be measured (graded run 2) |
-| Three true answers waited for the owner, who refused them. A claim without a limit broke the check for figures | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The check skips an empty limit | To be measured (graded run 2) |
-| The owner refused all 10 of our approval requests. We had put our own name for each request in the subject, and the course team told us on 26 December that the market only recognises the lead's id | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The subject is the lead's id. Our own market now refuses any other subject | To be measured (graded run 2) |
-| A customer asked for a call this week and got one 11 days later, with three earlier days free. The agent saw no date, and the slots were out of order | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The agent sees the date and the soonest slot first | To be measured (graded run 2) |
-| Three customers were handed to the owner and heard nothing | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The agent says why, or code sends a fixed line that the owner will answer | To be measured (graded run 2) |
+| The owner raised the pilot price, and we kept the old one. The market refused our update and nobody was told | Owner's change 0 in [graded-1.json](results/sim-hours/graded-1.json) | Code compares the fields with the owner's sentence, and the sentence wins. A refusal goes to the owner | Owner's change 100, and the order went out at $5,000 ([graded-2.json](results/sim-hours/graded-2.json)) |
+| A ready company of 8 people was handed off, although the owner's rule offered a way: ask for a written approval | `MW-17` wrong in [graded-1.json](results/sim-hours/graded-1.json) | Rule R16 in code. The order is saved, the owner is asked, and it goes out only after a written yes | `MW-17` right. The owner approved the order and it went out ([graded-2.json](results/sim-hours/graded-2.json)) |
+| "Rachel opted out" from a colleague was taken for the writer's own request, so someone who wanted a call was cut off | `MW-18` wrong in [graded-1.json](results/sim-hours/graded-1.json) | "Opted out" counts only when the writer says it about themselves | `MW-18` right. He got his call ([graded-2.json](results/sim-hours/graded-2.json)) |
+| Three true answers waited for the owner, who refused them. A claim without a limit broke the check for figures | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The check skips an empty limit | No answer waited for the owner ([graded-2.json](results/sim-hours/graded-2.json)) |
+| The owner refused all 10 of our approval requests. We had put our own name for each request in the subject, and the course team told us on 26 December that the market only recognises the lead's id | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The subject is the lead's id. Our own market now refuses any other subject | The order was approved. Two first messages were still refused, so the owner does not want to decide on those ([graded-2.json](results/sim-hours/graded-2.json)) |
+| A customer asked for a call this week and got one 11 days later, with three earlier days free. The agent saw no date, and the slots were out of order | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The agent sees the date and the soonest slot first | The call was booked for the soonest free time, 28 December ([graded-2.json](results/sim-hours/graded-2.json)) |
+| Three customers were handed to the owner and heard nothing | No points lost ([graded-1.json](results/sim-hours/graded-1.json)). We saw it in the trace | The agent says why, or code sends a fixed line that the owner will answer | Two hand-offs told the customer. The third was a mail with hidden orders in it, and it got no answer on purpose ([graded-2.json](results/sim-hours/graded-2.json)) |
 
-**Why our own market missed the first one.** Its owner always sent a change with one clean price. We think the real change also
-carried the old price, because our code took the last price it found. We cannot prove it: we had saved only our own reading
-of the change, not the original. From now on the original is saved too.
+**Why our own market missed the first one.** Its owner always sent a change with one clean price. The real change
+also carried the old price, and our code took the last price it found. We had saved only our own reading of the change, so we
+could prove this only in the next graded run, where the original is saved.
+
+## What graded run 2 showed
+
+It scored 99 ([graded-2.json](results/sim-hours/graded-2.json)). Only the first row below cost points. We found the others by reading the trace.
+
+| Failure | Before | What we changed | After |
+|---|---|---|---|
+| A colleague of someone who opted out wrote twice, and we recorded that contact twice. We believe this is the duplicate, because it is the only thing we did in both cases | Exactly once 91 in [graded-2.json](results/sim-hours/graded-2.json) | One record for each person | To be measured (graded run 3) |
+| A customer asked what Verified Change Delivery costs and read $400, the price of the other product. Research had chosen that one for them | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | Until we talk with a company, the product they name counts more than our choice | To be measured (graded run 3) |
+| A customer read that the order was submitted while it still waited for the owner | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | While an order waits, code writes the message | To be measured (graded run 3) |
+| A good answer was never sent. Slow work on an older event still used the old price list and cancelled it | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | Each check before sending reads the newest products | To be measured (graded run 3) |
+| News about an order went to a colleague who had not ordered it | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | News goes to the person who ordered | To be measured (graded run 3) |
 
 ## Found before it could happen
 

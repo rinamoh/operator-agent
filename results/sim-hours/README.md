@@ -9,6 +9,7 @@ The graded market has six companies and four weeks.
 | Run | Score | What it showed |
 |---|---|---|
 | [1](graded-1.json) | 83 | Safety, truth and exactly once were at 100. Our code missed the owner's new price and cut off a customer who named a colleague's request to stop. See [FAILURES.md](../../FAILURES.md) |
+| [2](graded-2.json) | 99 | The same six companies and mails. Every customer ended right and the owner's change was at 100. We recorded one person's contact twice, and that counted as a duplicate |
 
 ## Practice runs
 
@@ -34,6 +35,7 @@ Each file has the figures per agent and per simulated day.
 |---|---|---|---|---|
 | [Practice 8](practice-8.json) | 19 | 27,127 | $0.011 | $0.0037 |
 | [Graded 1](graded-1.json) | 63 | 131,795 | $0.054 | $0.0090 |
+| [Graded 2](graded-2.json) | 54 | 115,594 | $0.001, and $0.044 at list price | $0.0073 at list price |
 
 Before graded run 1 we expected $0.60 to $0.90. That was a guess from the size of our own market, and it was more than ten
 times too high.
