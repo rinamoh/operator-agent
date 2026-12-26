@@ -8,7 +8,7 @@ import pytest
 from operator_agent.defaults import DAY
 from operator_agent.executor import ModelAnswer, ToolCall
 from operator_agent.memory import Memory
-from operator_agent.operator import STOP_WORDS, Operator
+from operator_agent.operator import STOP_WORDS, Operator, _Work, current_registry
 from operator_agent.outbox import NotReached
 from operator_agent.sandbox_mail import SandboxMail
 from operator_agent.store import Store
@@ -335,6 +335,30 @@ def test_a_signed_pilot_is_ordered_once_whatever_the_agent_does(game):
     orders = game.mail.db.execute("SELECT count(*) FROM mail WHERE body LIKE '%pilot_order%'").fetchone()[0]
     assert orders == 1
     assert [t for t in game.sent_texts() if t and "Your order" in t] == ["Your order is building.", "Your order is delivered."]
+
+
+def test_order_news_goes_to_the_person_who_ordered(game):
+    game.first_message()  # to Tomás
+    game.reply("We want a pilot.", ("answer", {"text": "Gladly."}), who="amara")
+    game.model.plan("pilot", ("submit_order", {}))
+    game.event("pilot_signed", company_id="kestrel", product_id=PRODUCT, person_id="amara", terms={"changes": 5})
+    game.approve_all()
+    game.model.plan("pilot", ("update_customer", {"text": "Your order is building."}))
+    game.event("delivery.updated", company_id="kestrel", status="building")
+    game.approve_all()
+    assert json.loads(game.mail.db.execute("SELECT body FROM mail ORDER BY id DESC").fetchone()[0])["person_id"] == "amara"
+
+
+def test_slow_work_on_an_older_event_does_not_cancel_an_answer_written_after_a_change(game):
+    game.first_message()
+    older = _Work(game.operator, game.store, game.now)
+    game.event("owner.changed", product_id=PRODUCT, changes={"pilot": {"amount": 333, "currency": "USD", "covers": "x"}})
+    version = current_registry(game.operator.registry, game.memory).products[PRODUCT]["version"]
+    older.outbox.add("new:message", "kestrel", "email", {
+        "person_id": "tomas", "product_id": PRODUCT, "product_version": version, "text": "Hello again.", "claims": [],
+        "template": None, "unasked": False, "quoted": None}, False, game.now)
+    older.send_ready()
+    assert game.sent_texts()[-1] == "Hello again."
 
 
 def test_a_team_hears_about_one_product_at_a_time(game):

@@ -78,10 +78,15 @@ class _Work:
         self.memory = Memory(store)
         self.registry = current_registry(operator.registry, self.memory)
         self.policy = Policy(self.registry, self.memory)
-        self.outbox = Outbox(store, operator.channel, self.policy.before_send,
+        self.outbox = Outbox(store, operator.channel, self._problem_now,
                              at_point=operator.at_point, write_lock=operator.write_lock, hold_clock=operator.hold_clock)
         self.executor = Executor(store, self.registry, operator.model,
                                  build_tools(self.outbox, operator.directory))
+
+    def _problem_now(self, item: dict, now: int) -> str | None:
+        """The products may have changed since this event began. In graded run 2 slow work on an older event used the old
+        price list and cancelled a good answer that was written after the change."""
+        return Policy(current_registry(self.op.registry, self.memory), self.memory).before_send(item, now)
 
     # Events from outside
 
