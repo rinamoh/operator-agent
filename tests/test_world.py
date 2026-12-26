@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from operator_agent.brief import orders_need_approval
+from operator_agent.brief import changed_prices, orders_need_approval
 from operator_agent.defaults import value
 from operator_agent.front_door import FrontDoor
 from operator_agent.memory import Memory
@@ -480,3 +480,40 @@ def test_a_company_that_never_writes_gets_a_first_message_once_the_owner_agrees(
     for number in (1, 2):
         week.decide("approved", number)
     assert [to for to, _ in week.sent()] == ["p1_cto", "p3_sec"]
+
+
+RISE = ("Effective Day 15: Product A pilot price is now $5,000 (500000 cents), and no outreach or pilot order may proceed for "
+        "companies under 10 people without explicit written approval from the owner in #owner-approvals.")
+
+
+@pytest.mark.parametrize("rule, fields, pilot", [
+    (RISE, {"new_pilot_price_cents": 500000, "old_pilot_price_cents": 400000}, 5000),
+    (RISE, {"new_pilot_price_cents": 500000, "min_pilot_price_cents": 400000}, 5000),
+    (RISE, {"price_cents": 500000}, 5000), (RISE, {}, 5000),
+    ("The pilot price goes from $4,000 to $5,000.", {}, 5000), ("The pilot price is $5,000 (was $4,000).", {}, 5000),
+    ("The pilot now costs $4,250.50.", {}, 4250.5), ("Prices went up.", {"previous_pilot_price_cents": 1, "pilot_price_cents": 500000}, 5000),
+])
+def test_the_new_price_is_read_and_not_the_old_one(rule, fields, pilot):
+    assert changed_prices(fields, rule)["pilot"] == pilot
+
+
+def test_a_change_without_a_price_changes_none():
+    assert changed_prices({"effective_day": 3}, "No calls on Fridays.") == {}
+
+
+def test_the_price_and_the_company_size_reach_the_market(week):
+    """Graded run 1: we kept the old price, the market refused it, and nobody was told."""
+    week.deliver("rise", "owner.changed", new_rule=RISE, product_id="product-a", effective_day=0,
+                 new_pilot_price_cents=500000, old_pilot_price_cents=400000)
+    applied = week.market.done("crm_apply_owner_policy")[0]
+    assert (applied["min_price_cents"], applied["min_free_company_size"]) == (500000, 10)
+    week.model.plan("conversation", ("quote_price", {"text": "The pilot is {pilot_price}."}))
+    week.mail("m1", "p3_sec", "What does it cost?")
+    assert week.sent()[-1][1] == "The pilot is 5,000 USD for one pilot."
+
+
+def test_the_owner_hears_when_the_market_refuses_the_change(week):
+    week.market.crm_apply_owner_policy = lambda **args: week.market.service("crm_apply_owner_policy", {"error": "unauthorised_policy"}, "error")
+    week.raise_price()
+    notes = Memory(week.store).about("work", "owner_notes")
+    assert any("refused your change" in note["text"] for note in notes.values())

@@ -84,6 +84,40 @@ def _price(found: tuple) -> dict:
     return {"amount": amount, "currency": "USD", "unit": unit or ("quarter" if "quarter" in label else label)}
 
 
+# An owner's change can carry the old value next to the new one, in its fields and in its words.
+OLD = r"(?:was|were|from|instead of|replac\w+|previous\w*|prior|former\w*|old)"
+OLD_FIELD = re.compile(r"(?:^|_)(?:old|prev|previous|prior|former|was|from|before)(?:_|$)", re.I)
+OLD_AMOUNT = re.compile(rf"\b{OLD}\b[^$.;]{{0,25}}\$[\d,]+(?:\.\d+)?", re.I)
+SMALL = re.compile(r"\b(?:under|below|fewer than|less than|smaller than)\s+(\d+)\s+(?:people|employees|staff|persons|engineers)\b", re.I)
+
+
+def changed_prices(payload: dict, rule: str) -> dict[str, float]:
+    """The new amounts for "pilot" and "price". What the owner wrote decides if the fields disagree or give none."""
+    said = _said_prices(rule)
+    found: dict[str, list[float]] = {}
+    for name, amount in payload.items():
+        if "price" in name and name.endswith("_cents") and isinstance(amount, int) and not OLD_FIELD.search(name):
+            found.setdefault("pilot" if "pilot" in name else "price", []).append(amount / 100)
+    if "pilot" in said and "price" in found and "pilot" not in found:
+        found["pilot"] = found.pop("price")  # a field without a kind belongs to the price the rule names
+    return {**{part: amounts[-1] for part, amounts in found.items()}, **said}
+
+
+def _said_prices(rule: str) -> dict[str, float]:
+    text = OLD_AMOUNT.sub(" ", rule)
+    match = re.search(r"\bpilot(?:'s|’s)?\b[^.;$]{0,60}?\bpric\w*[^.;$]{0,40}\$([\d,]+(?:\.\d+)?)"
+                      r"|\bpilot\b[^.;$]{0,40}\bcosts?\b[^.;$]{0,40}\$([\d,]+(?:\.\d+)?)", text, re.I)
+    amount = match and (match.group(1) or match.group(2)).rstrip(",")
+    return {"pilot": float(amount.replace(",", ""))} if amount else {}
+
+
+def smallest_free_size(payload: dict, rule: str) -> int:
+    """Companies with fewer people than this need the owner's approval. 0 if the change says nothing about it."""
+    said = SMALL.search(rule)
+    fields = [n for name, n in payload.items() if "size" in name and type(n) is int and not OLD_FIELD.search(name)]
+    return int(said.group(1)) if said else max(fields, default=0)
+
+
 def read_rules(page: str) -> dict[str, str]:
     """One entry for each numbered rule, or the whole page if it has none."""
     return dict(RULE.findall(page)) or {"page": " ".join(page.split())}

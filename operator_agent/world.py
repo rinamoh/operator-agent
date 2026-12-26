@@ -12,8 +12,8 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from .brief import (CHANNEL, orders_need_approval, posts_are_limited, read_people, read_products, read_rules, says_no_approval_needed,
-                    slot_time, write_post)
+from .brief import (CHANNEL, changed_prices, orders_need_approval, posts_are_limited, read_people, read_products, read_rules,
+                    says_no_approval_needed, slot_time, smallest_free_size, write_post)
 from .defaults import DAY, value
 from .front_door import seconds
 from .mcp_client import McpClient
@@ -365,6 +365,8 @@ class World:
     def _translate(self, store: Store, event: dict) -> tuple[str, dict | None, str]:
         """The market's fields in our words. The body we saved is replaced, so the conversation shows it."""
         kind, p = event["kind"], event["body"]
+        if kind == "owner.changed":
+            self._keep(kind, {"event_id": event["event_id"], **p})  # as it came, so our reading of it can be checked later
         if kind == "mail.received" and "from_person" in p:
             body = self._mail(store, event)
         elif kind == "owner.changed" and "changes" not in p and "rule" not in p:
@@ -408,11 +410,8 @@ class World:
         body: dict = {"rule": p.get("new_rule") or p.get("rule") or json.dumps(p)}
         product_id = p.get("product_id") or next(iter(self.state["products"]))
         product = self.state["products"].get(product_id)
-        changes = {}
-        for name, amount in p.items():
-            if product and "price" in name and name.endswith("_cents") and isinstance(amount, int):
-                part = "pilot" if "pilot" in name else "price"
-                changes[part] = {**product[part], "amount": amount / 100}
+        changes = {part: {**product[part], "amount": amount}
+                   for part, amount in (changed_prices(p, body["rule"]) if product else {}).items()}
         if changes:
             body.update(product_id=product_id, changes=changes)
         return body
@@ -437,9 +436,15 @@ class World:
         self._approve_brief_prices(store, registry, now)
         pilot = body.get("changes", {}).get("pilot")
         if pilot:
-            size = next((n for name, n in event["body"].items() if "size" in name and isinstance(n, int)), 0)
-            self._try(self.write, store, "crm_apply_owner_policy", f"{event['event_id']}:policy",
-                      min_price_cents=cents(pilot["amount"]), min_free_company_size=size)
+            size = smallest_free_size(event["body"], body.get("rule", ""))
+            try:
+                self.write(store, "crm_apply_owner_policy", f"{event['event_id']}:policy",
+                           min_price_cents=cents(pilot["amount"]), min_free_company_size=size)
+            except Refused as problem:  # then we may have read the change wrongly, so a person looks at it
+                Memory(store).remember("work", "owner_notes", f"{event['event_id']}:refused", {
+                    "company_id": None, "text": f"The pipeline record refused your change: {problem}"}, event["event_id"], now)
+            except (NoAnswer, NotReached):
+                pass
         for page in list(self.state["pages"]):
             if "evidence" not in page:
                 answer = self._try(self.call, "policy_read", page_id=page)
