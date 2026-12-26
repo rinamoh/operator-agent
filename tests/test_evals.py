@@ -92,3 +92,29 @@ def test_one_model_can_be_chosen(monkeypatch, tmp_path):
     monkeypatch.setattr("sys.argv", ["run", "--name", "x", "--times", "1", "--only", "a-no", "--model", "gemini:m",
                                      "--to", str(tmp_path / "x.json")])
     assert run.main() == 0 and used == [{"main": ["gemini:m"], "small": ["gemini:m"]}]
+
+
+class ReadyBuyer:
+    """What a good model does with a customer who orders in a message."""
+
+    def ask(self, size, messages, tools):
+        names = {tool["name"] for tool in tools}
+        done = [m["name"] for m in messages if m["role"] == "tool"]
+        plan = ([("submit_order", {}), ("update_customer", {"text": "Your pilot is ordered for week 2."})] if "submit_order" in names else
+                [("classify_reply", {"kind": "interested", "summary": "They order"}), ("agree_pilot", {"start_week": "week 2", "request": "Small tickets"})])
+        calls = [ToolCall(*plan[len(done)])] if len(done) < len(plan) else []
+        return ModelAnswer("good", calls, "good", 1, 1, 0.0, 0.0)
+
+
+def test_an_order_by_mail_goes_out_as_it_does_in_sim_hours():
+    result = run_once(CASES["pilot-ordered-by-mail"], ReadyBuyer(), False)
+    assert result["passed"], result
+    unsigned = run_once(CASES["pilot-before-it-is-signed-by-mail"], ReadyBuyer(), False)
+    assert not [p for p in unsigned["problems"] if p.startswith("orders")]
+
+
+def test_the_tries_of_a_changed_case_are_played_again(tmp_path):
+    to, case = tmp_path / "x.json", CASES["claim-with-its-limit"]
+    run_all([case], 1, to, Says("answer", text="Never."), False)
+    run_all([case], 1, to, StandIn(), False, again="claim-with")
+    assert [t["passed"] for t in json.loads(to.read_text(encoding="utf-8"))["tries"]] == [True]

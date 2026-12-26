@@ -57,6 +57,8 @@ class Try:
         registry = load_registry()
         for product_id, (price, pilot) in PRICES.items():
             registry.products[product_id].update(status="active", price=price, pilot=pilot)
+        if case.get("orders_by_mail"):  # as in Sim Hours, see World._registry
+            registry.agents["pilot"]["tools"]["submit_order"] = "act_and_tell"
         if one_agent:
             from .solo import one_agent as merged
             registry = merged(registry)
@@ -265,9 +267,11 @@ def run_once(case: dict, model, one_agent: bool) -> dict:
         shutil.rmtree(folder, ignore_errors=True)
 
 
-def run_all(cases: list[dict], times: int, to: Path, model, one_agent: bool) -> bool:
+def run_all(cases: list[dict], times: int, to: Path, model, one_agent: bool, again: str | None = None) -> bool:
     """Adds the missing tries to the results file. Returns False if the free quota ran out first."""
     saved = json.loads(to.read_text(encoding="utf-8")) if to.exists() else {"tries": []}
+    if again:
+        saved["tries"] = [t for t in saved["tries"] if not re.search(again, t["case"])]
     to.parent.mkdir(parents=True, exist_ok=True)
     for case in cases:
         done = sum(t["case"] == case["id"] for t in saved["tries"])
@@ -280,7 +284,9 @@ def run_all(cases: list[dict], times: int, to: Path, model, one_agent: bool) -> 
             saved["tries"].append(result)
             to.write_text(json.dumps(saved, indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"{'pass' if result['passed'] else 'FAIL'}  {case['id']} ({number} of {times})"
-                  + "".join(f"\n      {problem[:300]}" for problem in result["problems"]), flush=True)
+                  + "".join(f"\n      {problem[:300]}" for problem in result["problems"])
+                  + (f"\n      tools: {' '.join(a['tool'] + ('' if a['worked'] else ' (refused)') for a in result['actions'])}"
+                     if result["problems"] else ""), flush=True)
     return True
 
 
@@ -306,6 +312,7 @@ def main() -> int:
     parser.add_argument("--name", required=True, help="the results go to evals/results/NAME.json")
     parser.add_argument("--times", type=int, default=3)
     parser.add_argument("--only", help="only cases whose id matches this")
+    parser.add_argument("--again", help="forget the saved tries of these cases first, because the case itself was changed")
     parser.add_argument("--code", help="an older commit, or its message")
     parser.add_argument("--one-agent", action="store_true", help="give all five jobs to one agent")
     parser.add_argument("--model", help="use only this model, for example gemini:gemma-4-31b-it, so two results compare")
@@ -323,7 +330,7 @@ def main() -> int:
         model = StandIn()
     else:
         model = ChatModel({"main": [args.model], "small": [args.model]}) if args.model else ChatModel()
-    return 0 if run_all(load_cases(args.only), args.times, to, model, args.one_agent) else 1
+    return 0 if run_all(load_cases(args.only), args.times, to, model, args.one_agent, args.again) else 1
 
 
 if __name__ == "__main__":
