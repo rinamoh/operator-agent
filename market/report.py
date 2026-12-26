@@ -276,10 +276,12 @@ class Report:
             f"{len(restarts)} restarts. {s['sent_more_than_once']} actions repeated after them.", "",
             *(f"- Day {day_of(t['at'])}: halfway were {len(t['details']['events'])} events and "
               f"{len(t['details']['sending'])} sends (trace {t['id']} in `{trace_file(t['at'])}`)" for t in restarts), "",
-            "## Pilots", "", "| Company | Product | Ordered | State |", "|---|---|---|---|",
+            "## Pilots", "", "| Company | Product | Ordered | State | At the Week 2 harness |", "|---|---|---|---|---|",
             *(f"| {i['company_id']} | {i['body']['product_id']} | Day {day_of(i['last_try_at'])} | "
-              f"{self.memory.recall('work', i['company_id'], 'order_status')} |"
+              f"{self.memory.recall('work', i['company_id'], 'order_status')} | {self._at_harness(i['company_id'])} |"
               for i in self.items if i["kind"] == "pilot_order" and i["status"] == "sent"), "",
+            "The state is simulated, because a simulated customer has no people and no system to build for. The last column is what "
+            "our running Week 2 harness answered. It accepts the order, keeps it and starts no work.", "",
             "## Forecasts against what happened", "", "| Expected in 7 days | Happened |", "|---|---|",
             *(f"| {f['expected']:g} | {f['happened']} |" for f in score), "",
             "## Cost", "",
@@ -296,6 +298,10 @@ class Report:
               for team, end in s["ends"].items()),
         ]
         return "\n".join(lines) + "\n"
+
+    def _at_harness(self, company_id: str) -> str:
+        order = self.memory.recall("work", company_id, "harness_order")
+        return f"{order['state']} as `{order['order_id']}`: {_cell(order['note'])}" if order else "not ordered there"
 
     def _after_stop(self, stop) -> int:
         """To anyone the request covers. The person's own id is gone if they asked to be forgotten, so ask per person."""

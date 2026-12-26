@@ -11,6 +11,8 @@ What we say about the system, and the file that shows it. Figures from the submi
 | Nothing goes out twice after a crash at the moments we test | `tests/test_crash.py`, [RESULTS.md](RESULTS.md) |
 | Someone who asks us to stop gets nothing more from us | `tests/test_market.py`, [RESULTS.md](RESULTS.md) |
 | Three practice runs in a row in Sim Hours scored 100. The graded market is a different one | [results/sim-hours/README.md](results/sim-hours/README.md) |
+| Pilots of the delivery harness are ordered at our Week 2 harness, once each | `operator_agent/harness.py`, `tests/test_harness.py`, [RESULTS.md](RESULTS.md) |
+| The owner can stop the agents and let them go on, and no work is lost | `operator_agent/stop.py`, `tests/test_stop.py` |
 | Fixes have results from before and after | [FAILURES.md](FAILURES.md), [evals/RESULTS.md](evals/RESULTS.md) |
 
 ## Known gaps
@@ -39,11 +41,11 @@ What we say about the system, and the file that shows it. Figures from the submi
 - The pilot agent often tries to order again when an order changes. Code refuses it. It costs a model call.
 - The customer is not told of every change of an order. Once in Sim Hours nobody told them that it was live.
 
-**What is not connected**
-- A pilot order goes to a simulated delivery service, not to the running Week 2 harness. The product entry names the harness's
-  channel, and the order carries that name, but nobody has sent a real order through it.
-- The kill switch is worked by Sim Hours through its contract. The owner has no stop button of their own yet. Ending
-  the program also stops everything, and the work is saved.
+**What is only partly connected**
+- The Week 2 harness accepts and keeps our pilot orders, but builds nothing for them, because a simulated customer has no
+  people to interview and no system. So "building" and "delivered" are simulated, and we have not shown one order from first
+  message to finished work.
+- Orders inside a Sim Hours run go to the delivery service of that market, not to our harness.
 - Some fields in the registry are only information: the memory scopes of an agent, and the second measure of the goal. What an
   agent really sees comes from its context list, and what it can write comes from its tools. Code does hold it to those two.
 
@@ -51,7 +53,7 @@ What we say about the system, and the file that shows it. Figures from the submi
 - First messages in Sim Hours. In practice, research chose nobody to write to.
 - A crash in the middle of a send in Sim Hours. We tested it only in our own market.
 - Real people. Our simulated customers follow a script and look for certain words, so results here say little about real sales.
-- Paid models or high volume. All runs used free keys, and a busy or used-up model makes a run slower.
+- High volume. Runs use free keys first and a small paid backup, and a busy model makes a run slower.
 
 ## Note to the owner
 
@@ -63,4 +65,5 @@ Before you use it with real customers:
 1. Read the first messages yourself for two weeks. We have no proof yet that real teams like them.
 2. Give new rules as an entry in `registry/rules.yaml` with a check, not only in words, when breaking them would cost you.
 3. Look at the hand-offs every day. They hold the customers that the system decided not to answer alone.
-4. Have a stop button and the real delivery channel built first. Until then, stop it by ending the program. The work is saved.
+4. If something looks wrong, run `python -m operator_agent.stop`. Nothing new goes out, and only you can let it go on.
+5. Try one real pilot from order to finished work before you sell a second one.

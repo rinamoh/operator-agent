@@ -10,9 +10,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from operator_agent.harness import CHANNEL, Harness, WithHarness
 from operator_agent.memory import Memory
 from operator_agent.models import ChatModel, ModelUnavailable
 from operator_agent.operator import OWN_EVENTS, Operator, current_registry
+from operator_agent.outbox import NoAnswer, NotReached, Refused
 from operator_agent.registry import load_registry
 from operator_agent.store import NotAllowed, Store
 
@@ -29,14 +31,15 @@ class Stopped(Exception):
 
 
 class SalesWeek:
-    def __init__(self, folder: Path, model, days: int, stop_at: str | None = None):
+    def __init__(self, folder: Path, model, days: int, stop_at: str | None = None, harness: Harness | None = None):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.end = START + days * DAY
         self.market = SandboxMarket(self.folder / "market.sqlite", START)
         self.store = Store(self.folder / "operator.sqlite")
         self.store.program_started(self.market.now)
-        self.operator = Operator(load_registry(), model, self.market, self.market)
+        self.harness = harness and WithHarness(self.market, harness, self.folder.name)
+        self.operator = Operator(load_registry(), model, self.harness or self.market, self.market)
         self.operator.wait_for_resume = True
         self._watch_outbox(stop_at)
         schedule_script(self.market, START)
@@ -56,6 +59,7 @@ class SalesWeek:
             if day != shown:
                 shown = day
                 print(self._progress(day + 1), flush=True)
+                self._ask_harness(event)
             if event["kind"] == "owner_looks":
                 self._owner_looks(event)
             else:
@@ -81,6 +85,22 @@ class SalesWeek:
         if self.store.kill_switch_is_on():  # the event stays open, so it is finished after the owner resumes
             raise Stopped
         self.store.finish_event(event["event_id"])
+
+    def _ask_harness(self, event: dict) -> None:
+        """Once a day: where the pilots are that we ordered at the Week 2 harness."""
+        if not self.harness:
+            return
+        memory = Memory(self.store)
+        for row in self.store.db.execute("SELECT * FROM outbox WHERE kind = 'pilot_order' AND status = 'sent'").fetchall():
+            if json.loads(row["body"])["channel"] != CHANNEL:
+                continue
+            order_id = self.harness.order_id(row["step_name"])
+            try:
+                now = {"order_id": order_id, **self.harness.harness.status(order_id)}
+            except (NoAnswer, NotReached, Refused):
+                continue  # asked again tomorrow
+            if now != memory.recall("work", row["company_id"], "harness_order"):
+                memory.remember("work", row["company_id"], "harness_order", now, "order_status of the harness", event["happened_at"])
 
     def _owner_looks(self, event: dict) -> None:
         self._answer_questions(event)
@@ -154,9 +174,19 @@ def main() -> int:
     parser.add_argument("--folder", type=Path, required=True)
     parser.add_argument("--days", type=int, default=28)
     parser.add_argument("--stop-at", help="kill the program at a risky moment, such as sent_not_recorded:10")
+    parser.add_argument("--harness", help="the address of our running Week 2 harness, for example http://127.0.0.1:8080/mcp. "
+                                          "HARNESS_SECRET holds the secret it was started with")
     parser.add_argument("--stand-in", action="store_true", help="use fixed rules in place of a model")
     args = parser.parse_args()
-    week = SalesWeek(args.folder, StandIn() if args.stand_in else ChatModel(), args.days, args.stop_at)
+    harness = None
+    if args.harness:
+        try:
+            harness = Harness(args.harness, os.environ.get("HARNESS_SECRET", ""))
+            print(f"Pilots are ordered at {harness.check()}.")
+        except (NoAnswer, NotReached, Refused) as problem:
+            print(f"The harness did not answer as it should, so nothing was started: {problem}")
+            return 1
+    week = SalesWeek(args.folder, StandIn() if args.stand_in else ChatModel(), args.days, args.stop_at, harness)
     try:
         week.run()
     except Stopped:

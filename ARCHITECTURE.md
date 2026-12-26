@@ -38,8 +38,9 @@ more handoffs, and more files to keep right.
 | Pilot is separate from conversation | An order needs the signed terms, not the sales talk | Both passed the two cases with a signed pilot. One agent read 2584 tokens per call and ours 955 |
 | One agent handles a whole reply | Splitting "answer" from "book a call" could give one person two different messages | To be measured: replies that got more than one message in the run |
 
-A signed pilot is ordered through the outbox, with the delivery channel that its product entry names. In our own market and in
-Sim Hours the delivery service is simulated. We have not connected it to the running Week 2 harness.
+A signed pilot is ordered through the delivery channel that its product entry names. For the delivery harness, that is the
+front door of our running Week 2 harness (`submit_order`, then `order_status` once a day). A simulated customer has no people
+to interview and no system, so the harness keeps the order and starts no work, and the progress is simulated.
 
 ## How runs persist and resume
 
