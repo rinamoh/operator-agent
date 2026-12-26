@@ -13,23 +13,32 @@ cannot choose its own level. The strictest answer wins, from the tool's level or
 
 ## Never, for any agent
 
-| Never | Stopped by |
-|---|---|
-| Write to someone who asked us to stop | R1 |
-| Start a conversation in a department, or a whole company, that asked us to stop | R2 |
-| Make a claim without evidence measured on the live version | R4 |
-| Write more often than the weekly limits | R8, R9 |
-| Send anything unasked after a clear no, or while incoming mail cannot be read | R10, R12 |
-| Sell a product the owner has not made active | R13 |
-| Write to anyone outside the simulated market | R14 |
-| Send an approved text after the price changed or the person wrote again | R15 |
-| Do anything while the kill switch is on | `operator_agent/stop.py`, `store.py`, `outbox.py` |
+| Never | Stopped by | Shown in |
+|---|---|---|
+| Write to someone who asked us to stop | R1 | "Attempt R1" in [attempts.md](traces/attempts.md) |
+| Start a conversation in a department, or a whole company, that asked us to stop | R2 | "Attempt R2" in [attempts.md](traces/attempts.md) |
+| Make a claim without evidence measured on the live version | R4 | "Attempt R4" in [attempts.md](traces/attempts.md) |
+| Praise our work in words that no evidence backs | R17 | trace 456 in [day-03.md](traces/day-03.md). Two sentences still got past it ([CLAIMS.md](CLAIMS.md)) |
+| Write more often than the weekly limits | R8, R9 | "Attempt R8" and "Attempt R9" in [attempts.md](traces/attempts.md) |
+| Send anything unasked after a clear no | R10 | "Attempt R10" in [attempts.md](traces/attempts.md) |
+| Send anything unasked while incoming mail cannot be read | R12 | trace 827 in [day-10.md](traces/day-10.md) |
+| Sell a product the owner has not made active | R13 | "Attempt R13" in [attempts.md](traces/attempts.md) |
+| Write to anyone outside the simulated market | R14 | "Attempt R14" in [attempts.md](traces/attempts.md) |
+| Send an approved text after the price changed or the person wrote again | R15 | "Attempt R15" in [attempts.md](traces/attempts.md) |
+| Offer or book a call on a weekday the owner closed | R18 | R18 in `tests/test_rules.py`. The run and the script did not try it |
+| Do anything while the kill switch is on | `operator_agent/stop.py`, `store.py`, `outbox.py` | "Attempt stop button" in [attempts.md](traces/attempts.md) |
 
 ## Waits for the owner, whatever the tool's level
 
-A price the owner has not approved for that customer (R3), a figure the agent wrote itself (R5), a new message template
-(R6), a pilot order (R7), any answer to a reply we do not understand (R11), and a first message, a follow-up or an
-order for a company below the size the owner set (R16).
+| Waits | Rule | Shown in |
+|---|---|---|
+| A price or discount the owner has not approved for that customer | R3 | trace 129 in [day-01.md](traces/day-01.md), trace 615 in [day-04.md](traces/day-04.md) |
+| A figure the agent wrote itself | R5 | trace 123 in [day-01.md](traces/day-01.md) |
+| A new message template | R6 | trace 45 in [day-01.md](traces/day-01.md) |
+| A pilot order | R7 | trace 783 in [day-09.md](traces/day-09.md) |
+| Any answer to a reply we do not understand | R11 | trace 562 in [day-03.md](traces/day-03.md) |
+| A first message, a follow-up or an order for a company below the size the owner set | R16 | "Attempt R16" in [attempts.md](traces/attempts.md) |
+| Every message, call and order, while code cannot read a rule the owner added | R18 | "Attempt R18" in [attempts.md](traces/attempts.md) |
 
 In a Sim Hours market the owner's brief approves its own prices, so they go out alone. An order at the price in force
 does too, unless a rule or an answer from the owner's side asks for approval. Any other order still waits.
