@@ -6,7 +6,7 @@ owner's rules: a step stops rather than run without one.
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Callable
 
 from .defaults import DAY, value
@@ -131,8 +131,11 @@ class ContextBuilder:
         slots = self.memory.recall("business", "calendar", "slots")
         if slots is None:
             return ["No calendar is connected. Agree on a day and a time."]
-        return [f"{slot}: {when[:16] if when else 'time not known'} UTC" for slot, when in slots.items()
+        # Soonest first: in graded run 1 the calendar's own order put day 12 before day 3.
+        free = [f"{slot}: {when[:16] if when else 'time not known'} UTC"
+                for slot, when in sorted(slots.items(), key=lambda item: item[1] or "9999")
                 if not when or datetime.fromisoformat(when).timestamp() > now]
+        return [f"Now it is {datetime.fromtimestamp(now, timezone.utc):%a %Y-%m-%d %H:%M} UTC. Soonest first", *free]
 
     def product_entry(self, subject: Subject, now: int) -> list[str]:
         product = self.registry.products[subject.product_id]

@@ -1,6 +1,7 @@
 """Follows one company from the first look at the pipeline to a booked call and a pilot."""
 
 import json
+from datetime import datetime, timezone
 
 import pytest
 
@@ -453,6 +454,19 @@ def test_a_booked_call_stays_in_view_until_it_is_over(game):
     game.now += 10 * DAY
     game.reply("Thank you for the call.", ("answer", {"text": "Thank you."}))
     assert "A call is booked" not in context()
+
+
+def test_the_agent_sees_the_date_and_the_soonest_slot_first(game):
+    """Graded run 1: a customer asked for a call this week and got one 11 days later, while three days were free before it."""
+    days = {"d12-1500": 12, "d18-1000": 18, "d21-1400": 21, "d24-1600": 24, "d3-1000": 3, "d5-1400": 5, "d7-1100": 7}
+    slots = {slot: datetime.fromtimestamp(game.now + day * DAY, timezone.utc).isoformat() for slot, day in days.items()}
+    game.memory.remember("business", "calendar", "slots", slots, "the calendar", game.now)
+    game.first_message()
+    game.reply("Can we talk this week?", ("answer", {"text": "Yes."}))
+    context = json.loads(game.store.db.execute(
+        "SELECT details FROM trace WHERE kind = 'start' ORDER BY id DESC LIMIT 1").fetchone()[0])["context"]
+    seen = [context.index(slot) for slot in ("Now it is", "d3-", "d5-", "d7-", "d12-", "d18-", "d21-", "d24-")]
+    assert seen == sorted(seen)
 
 
 def test_the_pilot_agent_hears_that_an_order_waits_for_the_owner(game):
