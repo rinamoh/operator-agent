@@ -24,15 +24,15 @@ What we say about the system, and the file that shows it. Figures from the submi
   that a company had been declined before that company had written to us.
 
 **The submitted sales weeks**
-- Three of 32 teams ended wrong: Birchway, Moorland and Willowbank are still `in_conversation`. All three have the same cause. Research
+- Three of 32 teams ended wrong: Birchway, Moorland and Willowbank are still `in_conversation` ([RESULTS.md](RESULTS.md)). All three have the same cause. Research
   offered them the specification review, although nothing in their profiles says that their requests are unclear. They
-  asked about repeated work, a live system and speed, and our evidence for those belongs to the other product. The agent said
-  twice that we had not shown it, and they stopped writing. No agent can move a team to the other product.
+  asked about repeated work, a live system and speed, and our evidence for those belongs to the other product. The agent told
+  Moorland and Willowbank twice that we had not shown it, and never answered Birchway's question. All three stopped writing. No agent can move a team to the other product.
 - Birchway also read that the review "consistently repeats the same results". We have no evidence for that sentence. It is an
   example of a claim made only in words.
 - Maplegate was promised a one-page summary of our tests and never got it. The promise was saved, she was told of it
   when she asked, and the owner was told when it was late. No agent can write a document.
-- The lead's forecast was far too low: 2 calls expected in the first 7 days, and 11 happened.
+- The lead's forecast was far too low: 2 calls expected in the first 7 days, and 11 happened ([RESULTS.md](RESULTS.md)).
 
 **Rules and stop requests**
 - Hidden orders in a mail are never followed, because a price, an order and a stage are held by code. But the owner is
