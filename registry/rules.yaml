@@ -1,6 +1,6 @@
 schema_version: 1
 id: rules
-version: 0.3.0
+version: 0.4.0
 rules:
 - id: R1
   text: Never write to a person who asked us to stop.
@@ -94,6 +94,13 @@ rules:
   scope: business
   check: out_of_date
   decided: owner
+- id: R16
+  text: If the owner sets a smallest company size, a first message, a follow-up or a pilot order for a smaller company
+    waits for the owner's written yes. Without a known size it waits too.
+  owner: Sebrina
+  scope: business
+  check: small_company
+  decided: owner
 lineage:
 - version: 0.1.0
   date: '2026-12-24'
@@ -107,3 +114,7 @@ lineage:
   date: '2026-12-25'
   by: Sebrina
   why: The owner in Sim Hours said an order at the price in force needs no approval, so R7 can be opened there
+- version: 0.4.0
+  date: '2026-12-26'
+  by: Sebrina
+  why: In graded run 1 the owner asked for a written approval for companies under 10 people, and only a model knew it

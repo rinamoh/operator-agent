@@ -41,6 +41,8 @@ DEFAULTS = {
     "start_wait_seconds": Default(50, "build", "The contract allows 60 seconds for the start"),
     "first_message_tries": Default(3, "build", "Then a person should look at why it fails"),
     "company_wait_seconds": Default(300, "build", "How long one event waits for another about the same company"),
+    "approval_under_people": Default(0, "the owner", "Companies smaller than this need a written yes. 0: no such rule, until the owner makes one"),
+    "approval_wait_days": Default(4, "build", "Then the pipeline shows that the customer is with the owner. A later yes still counts"),
     "lowest_offer_percent": Default(50, "build", "An offer below half our lowest price is taken for a mistake"),
     "prospect_facts": Default(8, "build", "Keeps a prospect file short enough to be read in full"),
     "teams_per_task": Default(6, "build", "One research step can still read every profile it is given"),

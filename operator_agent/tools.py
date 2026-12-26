@@ -8,6 +8,7 @@ from typing import Protocol
 from .defaults import DAY, value
 from .executor import Step, Tool
 from .outbox import Outbox
+from .policy import needs_written_yes
 
 REPLY_KINDS = ["question", "interested", "objection", "not_now", "no", "stop", "referral",
                "out_of_office", "unclear"]
@@ -237,6 +238,13 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         if step.store.db.execute("SELECT 1 FROM outbox WHERE company_id = ? AND status = 'waiting'",
                                  (step.subject.company_id,)).fetchone():
             raise ValueError("the owner already has your message to approve; no hand-off is needed")
+        company_id, memory = step.subject.company_id, step.memory
+        if (needs_written_yes(memory, company_id) and not memory.recall("work", company_id, "pilot_terms")
+                and memory.recall("prospect", step.subject.person_id, "last_reply") == "interested"
+                and not memory.recall("work", company_id, "told_about_approval")):  # said once; after that it may hand off
+            memory.remember("work", company_id, "told_about_approval", True, step.name, step.now)
+            raise ValueError("if they asked to start a pilot, use agree_pilot. Code then asks the owner for the written approval "
+                             "this company needs, and orders only after a yes. Hand off if they did not ask for a pilot")
         return hand_off(step, args["reason"])
 
     def record_opt_out(step, args, needs_owner):
@@ -306,6 +314,9 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
             step.memory.remember("work", subject.company_id, "pilot_terms", terms, step.name, step.now)
             step.store.receive(f"{step.name}:pilot", "pilot_agreed", step.now, {
                 "company_id": subject.company_id, "product_id": product["id"], "person_id": subject.person_id, "terms": terms})
+        if needs_written_yes(step.memory, subject.company_id):
+            return {"saved": terms, "next": "the owner is asked for a written approval now. Tell them our price with quote_price, "
+                                            "and that the order waits for the owner's approval"}
         return {"saved": terms, "next": "the order is handled after this; do not say that it is ordered"}
 
     # Pilot

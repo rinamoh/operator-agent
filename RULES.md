@@ -23,3 +23,4 @@ staying quiet when it should.
 | R13 | Sell only products the owner has made active. | Sebrina | business | `product_not_active` | the brief |
 | R14 | Write only to people in the simulated market. | Sebrina | business | `unknown_person` | the brief |
 | R15 | An approval covers one exact text. If the price changes or the person writes again before it is sent, it does not go out. | Sebrina | business | `out_of_date` | the owner |
+| R16 | If the owner sets a smallest company size, a first message, a follow-up or a pilot order for a smaller company waits for the owner's written yes. Without a known size it waits too. | Sebrina | business | `small_company` | the owner |

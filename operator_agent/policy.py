@@ -143,6 +143,18 @@ def pilot_order(s: Situation) -> str | None:
     return None if allowed and at_the_price else "wait"
 
 
+def needs_written_yes(memory: Memory, company_id: str) -> bool:
+    """Whether the owner wants to approve everything for a company of this size. If we do not know the size, they do."""
+    limit = memory.recall("business", "limits", "approval_under_people")
+    limit = value("approval_under_people") if limit is None else limit
+    size = memory.recall("business", "company_size", company_id)
+    return bool(limit) and (size is None or size < limit)
+
+
+def small_company(s: Situation) -> str | None:
+    return "wait" if (s.kind == "pilot_order" or s.unasked) and needs_written_yes(s.memory, s.company_id) else None
+
+
 def too_many_to_person(s: Situation) -> str | None:
     if not s.unasked:
         return None
@@ -205,7 +217,7 @@ CHECKS: dict[str, Callable[[Situation], str | None]] = {
     check.__name__: check for check in (
         opted_out, department_opted_out, unapproved_price, claim_without_evidence, figure_without_source,
         new_template, pilot_order, too_many_to_person, too_many_to_company, said_no, unclear_reply,
-        mail_not_readable, product_not_active, unknown_person, out_of_date,
+        mail_not_readable, product_not_active, unknown_person, out_of_date, small_company,
     )
 }
 

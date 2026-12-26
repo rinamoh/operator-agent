@@ -54,7 +54,7 @@ class Operator:
             "tick": work.tick, "mail.received": work.mail, "approval.decided": work.approval,
             "owner.changed": work.owner_change, "task": work.task, "followup_due": work.followup,
             "pilot_signed": work.pilot_signed, "pilot_agreed": work.pilot_signed, "delivery.updated": work.delivery, "call.updated": work.call,
-            "mail.status": work.mail_status,
+            "mail.status": work.mail_status, "chat.message": work.chat,
         }.get(event["kind"])
         if action is None:
             return "ignored", f"Unknown kind of event: {event['kind']}"
@@ -252,6 +252,10 @@ class _Work:
                   Subject(company_id, self.memory.recall("prospect", company_id, "contact"),
                           self._product_of(company_id)))
         return f"The order of {company_id} is now {body['status']}."
+
+    def chat(self, event: dict) -> str:
+        """Our own team chat. The market's side of the code saves it as the owner's words and looks at open approvals."""
+        return f"Read a chat message from {event['body'].get('from_person') or 'someone'}."
 
     def mail_status(self, event: dict) -> str:
         """While incoming mail cannot be read, someone may have asked us to stop. Rule R12 then holds what is unasked."""

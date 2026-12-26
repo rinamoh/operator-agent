@@ -19,7 +19,7 @@ log = logging.getLogger("operator_agent.front_door")
 
 EVENT_KINDS = {
     "tick", "mail.received", "approval.decided", "owner.changed",
-    "call.updated", "delivery.updated",
+    "call.updated", "delivery.updated", "chat.message",
 }
 
 # Does the work for one event. Returns a status ("handled" or "ignored") and a short summary.

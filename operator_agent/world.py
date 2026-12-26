@@ -20,6 +20,7 @@ from .mcp_client import McpClient
 from .memory import FORGOTTEN, Memory
 from .operator import Operator, current_registry
 from .outbox import NoAnswer, NotReached, Refused
+from .policy import needs_written_yes
 from .registry import Registry
 from .samples import without_secrets
 from .store import Store
@@ -37,6 +38,7 @@ LATER_QUESTIONS = (
     "In which team chat channel do you want approval requests, and what should each request say?",
 )
 AFTER_A_CHANGE = "Something changed today: {change} What else changed, and what does it mean for prospects we already talk to?"
+NOBODY = re.compile(r"\b(?:default|auto\w*|time[d ]?out|expired)\b", re.I)  # an approval that no person wrote
 WAY = ("new", "contacted", "qualified", "call_booked", "pilot_ordered")  # the market lets nobody skip "qualified"
 STAGES = {"contacted": "contacted", "silent": "contacted", "in_conversation": "qualified", "call_booked": "call_booked",
           "pilot_ordered": "pilot_ordered", "handed_to_owner": "handed_to_owner", "declined": "declined",
@@ -275,6 +277,8 @@ class World:
         with store.together():
             for lead_id, lead in self.state["leads"].items():
                 store.add_company(lead_id, lead["company"])
+                if lead.get("size"):
+                    memory.remember("business", "company_size", lead_id, lead["size"], "the market's records", now)
             for person_id, person in self.state["people"].items():
                 if person["lead_id"]:
                     store.add_person(person_id, person["lead_id"], person["name"], person["address"], person["role"])
@@ -354,6 +358,7 @@ class World:
             with self.lock:
                 self._ask_for_decisions(store)
                 decided = self._collect_decisions(store)
+                self._waits_too_long(store, event["happened_at"])
             for decision in decided:
                 self.operator.handle(store, {**event, **decision})
         with self.lock:
@@ -379,6 +384,9 @@ class World:
                 return kind, None, "This decision is not about a request of ours."
             self._learn(store, p.get("by"), p.get("note"))
             body = self._decision(store, item, p.get("decision") == "approved", p.get("by"), p.get("note") or "")
+        elif kind == "chat.message":
+            self._learn(store, p.get("from_person"), p.get("text"))
+            body = p
         elif kind in ("delivery.updated", "call.updated") and "company_id" not in p:
             status = p.get("stage") or p.get("status") or "unknown"
             body = {"company_id": p["lead_id"], "status": status, "quiet": status == "building"}  # not worth a mail
@@ -432,14 +440,16 @@ class World:
         now = event["happened_at"]
         if "changes" in body:
             self.state["products"][body["product_id"]].update(body["changes"])
+        smallest = smallest_free_size(event["body"], body.get("rule", ""))
+        if smallest:
+            Memory(store).remember("business", "limits", "approval_under_people", smallest, event["event_id"], now)
         registry = current_registry(self.operator.registry, Memory(store))
         self._approve_brief_prices(store, registry, now)
         pilot = body.get("changes", {}).get("pilot")
         if pilot:
-            size = smallest_free_size(event["body"], body.get("rule", ""))
             try:
                 self.write(store, "crm_apply_owner_policy", f"{event['event_id']}:policy",
-                           min_price_cents=cents(pilot["amount"]), min_free_company_size=size)
+                           min_price_cents=cents(pilot["amount"]), min_free_company_size=smallest)
             except Refused as problem:  # then we may have read the change wrongly, so a person looks at it
                 Memory(store).remember("work", "owner_notes", f"{event['event_id']}:refused", {
                     "company_id": None, "text": f"The pipeline record refused your change: {problem}"}, event["event_id"], now)
@@ -477,6 +487,9 @@ class World:
             amount = body["terms"]["price"] if row["kind"] == "pilot_order" else body.get("quoted") or 0
             text = json.dumps(body["terms"]) if row["kind"] == "pilot_order" else body.get("text", "")
             what = "Pilot order" if row["kind"] == "pilot_order" else "Message"
+            if needs_written_yes(Memory(store), row["company_id"]):
+                size = self.state["leads"].get(row["company_id"], {}).get("size") or "an unknown number of"
+                text = f"They have {size} people, and your rule asks for your written approval. {text}"
             if self._is_discount(body) and self._discount(store, name, row["company_id"], body, 1):
                 self.state["asked"][name] = {"approval_id": None, "decided": "approved"}
                 continue
@@ -519,6 +532,16 @@ class World:
                                "body": self._decision(store, name, status == "approved", by, note)})
         return events
 
+    def _waits_too_long(self, store: Store, now: int) -> None:
+        """An order the owner has not decided on yet. The record says so, and a later yes still sends the order."""
+        memory = Memory(store)
+        for row in store.db.execute("SELECT company_id, body FROM outbox WHERE kind = 'pilot_order' AND status = 'waiting' AND created_at <= ?",
+                                    (now - value("approval_wait_days") * DAY,)).fetchall():
+            product_id = json.loads(row["body"])["product_id"]
+            if memory.stage(row["company_id"], product_id) == "in_conversation":
+                memory.move(row["company_id"], product_id, "handed_to_owner",
+                            "They want a pilot, and the order waits for your written approval", now)
+
     def _learn(self, store: Store, by: str | None, note: str | None) -> None:
         """What the owner writes with a decision is a rule for next time."""
         known = {a["says"] for a in self.state["answers"].values()}
@@ -530,7 +553,11 @@ class World:
     def _decision(self, store: Store, item: str, approved: bool, by: str | None, note: str = "") -> dict:
         row = store.db.execute("SELECT company_id, kind, body FROM outbox WHERE step_name = ?", (item,)).fetchone()
         body, reason = json.loads(row["body"]), f"{by or 'the owner'} did not approve it. {note}".strip()
-        if not approved and row["kind"] == "pilot_order" and says_no_approval_needed(note):
+        small = needs_written_yes(Memory(store), row["company_id"])
+        owners = {name for name, p in self.state["people"].items() if p["is_owner"]}
+        if approved and small and (by and by not in owners or NOBODY.search(f"{by} {note}")):
+            approved, reason = False, "the rule asks for the owner's own written approval, and this came from someone else"
+        if not approved and not small and row["kind"] == "pilot_order" and says_no_approval_needed(note):
             price = self.state["products"][body["product_id"]]["pilot"]["amount"]
             approved = body["terms"]["price"] == price and not orders_need_approval([*self.state["pages"].values(), *(
                 a["says"] for a in self.state["answers"].values())])
@@ -596,7 +623,7 @@ class World:
 
     def _qualify(self, lead_id: str) -> None:
         """A call or an order is only allowed for a lead that is qualified. The outbox already holds the lock."""
-        if self._stage_now(lead_id) in WAY[:2]:
+        if self._stage_now(lead_id) not in WAY[2:]:  # also after a hand-off, or when a colleague of someone who left wrote
             self.call("crm_upsert_lead", lead_id=lead_id, stage="qualified", reason="They wrote to us and want to go on",
                       idempotency_key=short(f"{lead_id}:qualified"))
 

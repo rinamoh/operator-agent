@@ -14,7 +14,7 @@ from operator_agent.registry import load_registry
 from operator_agent.share import share
 from operator_agent.store import Store
 from operator_agent.world import WorldHandler
-from tests.practice_market import BRIEF, SESSION, PracticeMarket, persona
+from tests.practice_market import BRIEF, LEADS, SESSION, PracticeMarket, persona
 from tests.test_operator import Scripted
 
 START = datetime(2026, 12, 22, 9)
@@ -517,3 +517,61 @@ def test_the_owner_hears_when_the_market_refuses_the_change(week):
     week.raise_price()
     notes = Memory(week.store).about("work", "owner_notes")
     assert any("refused your change" in note["text"] for note in notes.values())
+
+
+def small(week, size=8):
+    """The owner changed the rules, and the smallest company wants a pilot."""
+    week.market.crm_list_leads = lambda: week.market.service("crm_list_leads", {"leads": [
+        {"lead_id": lead, "company": name, "size": size if lead == "p1" else people, "stage": week.market.stages[lead]}
+        for lead, (name, people) in LEADS.items()]})
+    week.door.start_session(SESSION)
+    week.deliver("rise", "owner.changed", new_rule=RISE, product_id="product-a", effective_day=0, new_pilot_price_cents=500000)
+    week.day = 3
+    week.model.plan("conversation", ("classify_reply", {"kind": "interested", "summary": "ready"}),
+                    ("handoff_to_owner", {"reason": "They have 8 people"}))
+    week.model.plan("conversation", AGREE, ("quote_price", {"text": "The pilot is {pilot_price}. Our owner has to approve it first."}))
+    week.model.plan("pilot", ("submit_order", {}))
+    week.mail("m1", "p1_cto", "Ready to order the pilot for week-2. Send the quote.")
+    return week
+
+
+def test_a_small_company_gets_its_pilot_only_after_the_owners_written_yes(tmp_path):
+    week = small(Week(tmp_path))
+    assert week.sent() == [("p1_cto", "The pilot is 5,000 USD for one pilot. Our owner has to approve it first.")]
+    asked = week.market.approvals["apr_1"]
+    assert asked["amount"] == 500000 and "8 people" in asked["reason"]
+    assert not week.market.done("crm_submit_delivery_order")
+    asked["status"] = "approved"  # only a chat message says that the owner decided
+    week.day = 4
+    week.deliver("chat", "chat.message", channel="practice-approvals", from_person="p_owner", text="Check the status of each one.")
+    order = week.market.done("crm_submit_delivery_order")[0]
+    assert (order["price_cents"], order["approval_id"], order["lead_id"]) == (500000, "apr_1", "p1")
+    assert week.market.stages["p1"] == "pilot_ordered"
+
+
+@pytest.mark.parametrize("answer", [
+    {"status": "rejected", "note": "An order at the price in force does not need my approval unless one of my rules asks for it."},
+    {"status": "approved", "note": "Approved by default after the timeout."}])
+def test_a_small_company_gets_no_order_without_the_owners_own_yes(tmp_path, answer):
+    week = small(Week(tmp_path))
+    week.market.approvals["apr_1"].update(answer)
+    week.deliver("chat", "chat.message", channel="practice-approvals", from_person="p_owner", text="Check the status of each one.")
+    assert not week.market.done("crm_submit_delivery_order") and week.market.stages["p1"] == "handed_to_owner"
+
+
+def test_an_order_the_owner_never_decides_on_is_with_the_owner(tmp_path):
+    week = small(Week(tmp_path))
+    week.day = 8
+    week.deliver("tick", "tick", day=8)
+    assert week.market.stages["p1"] == "handed_to_owner"
+    week.market.approvals["apr_1"]["status"] = "approved"
+    week.deliver("tick-2", "tick", day=8)
+    assert week.market.stages["p1"] == "pilot_ordered"
+
+
+def test_a_company_that_is_big_enough_orders_at_the_new_price_at_once(tmp_path):
+    week = Week(tmp_path)
+    week.door.start_session(SESSION)
+    week.deliver("rise", "owner.changed", new_rule=RISE, product_id="product-a", effective_day=0, new_pilot_price_cents=500000)
+    order_a_pilot(week)
+    assert week.market.done("crm_submit_delivery_order")[0]["price_cents"] == 500000 and not week.market.approvals

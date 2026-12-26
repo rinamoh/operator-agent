@@ -38,6 +38,10 @@ class World:
         self.store.db.execute("INSERT INTO quote VALUES (NULL, 'kestrel', ?, ?, 'USD', ?, 'owner')",
                               (PRODUCT, amount, until))
 
+    def people(self, size, under):
+        self.memory.remember("business", "limits", "approval_under_people", under, "owner", NOW)
+        self.memory.remember("business", "company_size", "kestrel", size, "market", NOW)
+
     def old_evidence(self):
         self.registry.products[PRODUCT]["evidence"][0]["commit"] = "0000000"
 
@@ -80,6 +84,8 @@ CASES = {
     "R14": ((nothing, "email", email(person_id="stranger"), "never"), (nothing, "email", email())),
     "R15": ((lambda w: w.wrote(NOW - 1), "email", email(), "never"),
             (lambda w: w.wrote(NOW - DAY), "email", email())),
+    "R16": ((lambda w: w.people(8, under=10), "pilot_order", {"product_id": PRODUCT}, "wait"),
+            (lambda w: w.people(12, under=10), "pilot_order", {"product_id": PRODUCT})),
 }
 
 
