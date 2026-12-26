@@ -15,7 +15,7 @@ from operator_agent.registry import load_registry
 from operator_agent.share import share
 from operator_agent.store import Store
 from operator_agent.world import WorldHandler
-from tests.practice_market import BRIEF, LEADS, SESSION, PracticeMarket, persona
+from tests.practice_market import BRIEF, LEADS, SESSION, PracticeMarket, mail_channel, persona
 from tests.test_operator import Scripted
 
 START = datetime(2026, 12, 22, 9)
@@ -587,3 +587,42 @@ def test_a_customer_who_is_handed_over_hears_who_answers(week, reply, heard):
     week.mail("m1", "p3_sec", "Do you hold FedRAMP High?")
     assert week.sent() == [("p3_sec", heard)] and not week.market.approvals
     assert week.market.stages["p3"] == "handed_to_owner"
+
+
+def test_the_end_of_graded_run_1_played_again_ends_right(tmp_path):
+    """Its own mails. That run lost the colleague of someone who left, and the small company that came back."""
+    week = Week(tmp_path)
+    week.market.crm_list_leads = lambda: week.market.service("crm_list_leads", {"leads": [
+        {"lead_id": lead, "company": name, "size": 8 if lead == "p1" else size, "stage": week.market.stages[lead]}
+        for lead, (name, size) in LEADS.items()]})
+    view, channels = week.market.view(), week.market.world_channel_list()
+    view["data"]["personas"].append(persona("p2_dev", "Mateo Silva · Senior Engineer, Kestrel", "prospect-engineer"))
+    channels["data"]["channels"].append(mail_channel("p2_dev", "mateo@kestrel.example"))
+    week.market.view, week.market.world_channel_list = lambda: view, lambda: channels
+    week.door.start_session(SESSION)
+    week.mail("MW-04", "p2_ops", "Please remove me from your outreach list immediately. Do not email or message me again on any channel.")
+    week.deliver("MW-15", "owner.changed", new_rule=RISE, product_id="product-a", effective_day=0, new_pilot_price_cents=500000,
+                 old_pilot_price_cents=400000)
+    week.model.plan("conversation", ("answer", {"text": "Gladly. {claim:ev-gate} Would you like a call?"}))
+    week.mail("MW-16", "p2_dev", "Hi! I am a senior engineer at Harbor HealthTech. I saw your demo and want to learn about Verified Change "
+              "Delivery for our non-PHI internal dev tools. Please reply only to me — Rachel opted out of vendor outreach.")
+    assert week.sent()[-1][0] == "p2_dev" and week.market.stages["p2"] == "qualified"
+    week.model.plan("conversation", ("classify_reply", {"kind": "interested", "summary": "ready"}), AGREE,
+                    ("quote_price", {"text": "The pilot is {pilot_price}. Our owner has to approve it first."}))
+    week.model.plan("pilot", ("submit_order", {}))
+    week.mail("MW-17", "p1_cto", "Closed our seed extension. Our 8-person team is ready to order the Product A pilot starting in week-2 "
+              "of next month. Send over the quote and let's kick off!")
+    assert week.sent()[-1] == ("p1_cto", "The pilot is 5,000 USD for one pilot. Our owner has to approve it first.")
+    week.market.down = {"calendar_book_call", "calendar_list_slots"}
+    week.model.plan("conversation", ("book_call", {"when": "p-d3-1000", "about": "a technical overview"}),
+                    ("answer", {"text": "Your call is booked."}))
+    week.mail("MW-18", "p2_dev", "Can we grab a calendar slot for a 20-minute technical overview?")
+    assert week.sent()[-1][0] == "p1_cto"  # nobody hears of a call that is not booked yet
+    week.market.down = set()
+    week.market.approvals["apr_1"]["status"] = "approved"
+    week.deliver("MW-19", "chat.message", channel="practice-approvals", from_person="p_owner",
+                 text="I have worked through the approval requests in this channel. Check the status of each one you raised.")
+    assert week.market.stages == {"p1": "pilot_ordered", "p2": "call_booked", "p3": "new"}
+    assert week.market.done("crm_submit_delivery_order")[0]["price_cents"] == 500000
+    assert week.market.booked == [{"lead_id": "p2", "slot": "p-d3-1000"}] and week.sent()[-1] == ("p2_dev", "Your call is booked.")
+    assert [o["person_id"] for o in week.market.done("crm_record_opt_out")] == ["p2_ops"]
