@@ -37,4 +37,6 @@ market has to be as slow and as strict as the real one, or it only proves that w
 
 1. Enforce more of the rules the owner gives in words during a run. Today code does so for prices and company size only.
 2. Check the lead's internal reports against the records before the owner sees them.
-3. Test first messages with a small group of real, willing teams, with the owner approving each one.
+3. Check in code that a team has the problem a product is for, and let an agent move a team to the other product. Three teams
+   were lost over this ([CLAIMS.md](CLAIMS.md)).
+4. Test first messages with a small group of real, willing teams, with the owner approving each one.

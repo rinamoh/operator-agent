@@ -7,6 +7,7 @@ AUTONOMY.md. A failed check is written down like any other. It is never left out
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -376,7 +377,10 @@ def write(report: Report, to: Path, root: Path | None = None) -> list[Check]:
     checks = report.checks()
     to.mkdir(parents=True, exist_ok=True)
     text = report.results(checks)
-    (to / "RESULTS.md").write_text(text, encoding="utf-8")
+    here = text
+    if to.resolve().is_relative_to(Path.cwd()):  # this copy is in another folder, so its links need the way back
+        here = text.replace("](", f"]({Path(os.path.relpath(Path.cwd(), to)).as_posix()}/")
+    (to / "RESULTS.md").write_text(here, encoding="utf-8")
     shutil.copy(report.folder / "summary.json", to / "summary.json")
     if root:
         (root / "RESULTS.md").write_text(text, encoding="utf-8")
