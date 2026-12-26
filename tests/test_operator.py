@@ -280,6 +280,13 @@ def test_a_claim_does_not_end_with_two_full_stops(game):
     assert ".." not in game.sent_texts()[-1] and "310 of 312" in game.sent_texts()[-1]
 
 
+def test_a_claim_is_not_said_twice_in_a_row(game):
+    game.first_message()
+    said = "310 of 312 cases were completed exactly once"
+    game.reply("Is it reliable?", ("answer", {"text": f"We saw that {said.lower()}. {{claim:exactly-once}} Does that help?"}))
+    assert game.sent_texts()[-1].count(said) == 1 and "We saw that 310 of 312" in game.sent_texts()[-1]
+
+
 def test_a_promise_is_seen_until_it_is_kept_and_the_owner_hears_when_it_is_late(game):
     def context():
         return json.loads(game.store.db.execute(

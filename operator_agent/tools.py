@@ -62,6 +62,8 @@ def fill(step: Step, text: str, quote: float | None = None, may_quote: bool = Fa
         raise ValueError(f"unknown slot {match.group()}")
 
     written = re.sub(r"\.\.(?!\.)", ".", SLOT.sub(replace, text))  # a claim brings its own full stop
+    for claim in {evidence[name]["claim"] for name in claims}:  # the agent wrote the claim in its own text as well
+        written = re.sub(rf"{re.escape(claim.rstrip('.'))}[.,:]?\s+(?={re.escape(claim)})", "", written, flags=re.I)
     return written, claims, quoted
 
 
