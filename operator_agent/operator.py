@@ -33,6 +33,10 @@ FORGET_WORDS = re.compile(
     r"\b(?:delete|erase|remove|forget)\b.{0,40}\b(?:my|our) (?:data|details|information|address)\b", re.I)
 
 
+# Sent when an agent handed a customer to the owner and wrote nothing they may read now.
+HANDED_OVER = "Thank you for your message. I cannot decide this myself, so I have passed it to the owner, who will answer you."
+
+
 class Operator:
     def __init__(self, registry: Registry, model: Model, channel: Channel, directory: Directory,
                  write_lock: threading.Lock | None = None,
@@ -160,7 +164,22 @@ class _Work:
                 if self.memory.stage(company_id, product_id) == "in_conversation":
                     self.memory.move(company_id, product_id, "handed_to_owner", why, self.now)
                 self._note(f"{event_id}:no answer", company_id, why)
+        self._say_who_answers(event_id, subject)
         return f"Read the message from {person['name']}."
+
+    def _say_who_answers(self, event_id: str, subject: Subject) -> None:
+        """Graded run 1 scored full marks for two hand-offs, and both customers heard nothing."""
+        steps = (f"{event_id}:conversation", f"again:{event_id}:conversation")
+        handed = any(self.store.db.execute("SELECT 1 FROM outbox WHERE step_name = ?", (f"{step}:note to the owner",)).fetchone()
+                     for step in steps)
+        answered = any(self.store.db.execute("SELECT 1 FROM outbox WHERE step_name = ? AND status != 'refused'", (f"{step}:message",)).fetchone()
+                       for step in steps)
+        unclear = self.memory.recall("prospect", subject.person_id, "last_reply") == "unclear"  # rule R11 has its own line
+        if handed and not answered and not unclear and not self.memory.has_opted_out(subject.person_id):
+            self.outbox.add(f"{steps[0]}:who answers", subject.company_id, "email", {
+                "person_id": subject.person_id, "product_id": subject.product_id,
+                "product_version": self.registry.products[subject.product_id]["version"], "text": HANDED_OVER, "claims": [],
+                "template": None, "unasked": False, "quoted": None}, False, self.now)
 
     def approval(self, event: dict) -> str:
         name, approved = event["body"]["item"], event["body"]["approved"]

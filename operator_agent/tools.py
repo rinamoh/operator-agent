@@ -8,7 +8,7 @@ from typing import Protocol
 from .defaults import DAY, value
 from .executor import Step, Tool
 from .outbox import Outbox
-from .policy import needs_written_yes
+from .policy import Policy, needs_written_yes
 
 REPLY_KINDS = ["question", "interested", "objection", "not_now", "no", "stop", "referral",
                "out_of_office", "unclear"]
@@ -245,7 +245,20 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
             memory.remember("work", company_id, "told_about_approval", True, step.name, step.now)
             raise ValueError("if they asked to start a pilot, use agree_pilot. Code then asks the owner for the written approval "
                              "this company needs, and orders only after a yes. Hand off if they did not ask for a pilot")
+        tell_them(step, args.get("reply"))
         return hand_off(step, args["reason"])
+
+    def tell_them(step, reply):
+        """What they hear at a hand-off. A text that would wait for the owner is dropped; then code sends a fixed line."""
+        if not reply or step.store.db.execute("SELECT 1 FROM outbox WHERE step_name = ?", (f"{step.name}:message",)).fetchone():
+            return
+        try:
+            body = message(step, {"text": reply}, unasked=False)
+        except (KeyError, ValueError):
+            return
+        level = Policy(step.registry, step.memory).decide("act", step.subject.company_id, "email", body, step.now).level
+        if level == "act":
+            save(step, body, False, "email", "message")
 
     def record_opt_out(step, args, needs_owner):
         if step.memory.recall("prospect", step.subject.person_id, "last_reply") == "no":
@@ -375,8 +388,10 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "record_promise": simple("Save something we promised them, and in how many days it is due.",
                                  record_promise, text=str, days=number),
         "keep_promise": simple("Mark a promise as kept, once it is.", keep_promise, promise_id=str),
-        "handoff_to_owner": simple("Give this conversation to the owner, with the reason.",
-                                   handoff_to_owner, reason=str),
+        "handoff_to_owner": simple("Give this conversation to the owner, with the reason. `reply` is what the customer hears now, unless "
+                                   "you already answered: say plainly what we do not have or cannot promise, and that the owner "
+                                   "will answer. No prices, percentages or the word discount in it.",
+                                   handoff_to_owner, reason=str, reply=str),
         "agree_pilot": simple("They clearly want to start a pilot. Save it, with the start week they asked for, such as "
                               "week-2, and what they want built, in their own words. The order is handled after that.",
                               agree_pilot, start_week=str, request=str),

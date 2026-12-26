@@ -10,6 +10,7 @@ from operator_agent.brief import changed_prices, orders_need_approval
 from operator_agent.defaults import value
 from operator_agent.front_door import FrontDoor
 from operator_agent.memory import Memory
+from operator_agent.operator import HANDED_OVER
 from operator_agent.registry import load_registry
 from operator_agent.share import share
 from operator_agent.store import Store
@@ -575,3 +576,14 @@ def test_a_company_that_is_big_enough_orders_at_the_new_price_at_once(tmp_path):
     week.deliver("rise", "owner.changed", new_rule=RISE, product_id="product-a", effective_day=0, new_pilot_price_cents=500000)
     order_a_pilot(week)
     assert week.market.done("crm_submit_delivery_order")[0]["price_cents"] == 500000 and not week.market.approvals
+
+
+@pytest.mark.parametrize("reply, heard", [
+    ("We do not hold FedRAMP High. The owner will answer you.", "We do not hold FedRAMP High. The owner will answer you."),
+    ("You can have a 20% discount.", HANDED_OVER), (None, HANDED_OVER)])
+def test_a_customer_who_is_handed_over_hears_who_answers(week, reply, heard):
+    hand_off = {"reason": "Only the owner can decide this", **({"reply": reply} if reply else {})}
+    week.model.plan("conversation", ("classify_reply", {"kind": "question", "summary": "asks for more"}), ("handoff_to_owner", hand_off))
+    week.mail("m1", "p3_sec", "Do you hold FedRAMP High?")
+    assert week.sent() == [("p3_sec", heard)] and not week.market.approvals
+    assert week.market.stages["p3"] == "handed_to_owner"
