@@ -31,6 +31,8 @@ offered it in dollars. It waited for the owner, as rule R3 demands. A tired owne
 |---|---|---|---|
 | One signed pilot was ordered again at each change of its status | 0 of 3 in [evals/RESULTS.md](evals/RESULTS.md) (`before-fixes`) | The key of an order comes from the company and the product, not from the step | 3 of 3 in [evals/RESULTS.md](evals/RESULTS.md) (`now`) |
 | Research looked at the same six teams each time, and 26 were never reached | [results/README.md](results/README.md), run 2 | Code picks the next teams, and the model judges them | To be measured, in [RESULTS.md](RESULTS.md) |
+| A plain no was called an objection, twice. One of the two customers then got an offer for a lower price | [results/README.md](results/README.md), run 3 | Code knows a plain no, and refuses an offer after it | To be measured (`final`) |
+| A customer asked twice whether we would break their live system, and got the same text twice | [results/README.md](results/README.md), run 3 | Code refuses a text that the person already has, so the agent has to write a new answer | To be measured (`final`) |
 | A polite no was also saved as a request to stop | [results/README.md](results/README.md), run 1 | The two are different answers, and code looks for the words of a stop request | 3 of 3 in [evals/RESULTS.md](evals/RESULTS.md) (`now`) |
 
 ## What practice in Sim Hours showed
