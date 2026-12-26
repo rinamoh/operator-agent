@@ -2,7 +2,7 @@
 
 A good run never meets some rules, because no agent tries to break them. Here a fixed script takes the place of the model and
 tries each of those, in our own market, with the same code as every run. It also uses the tools and the stop button that a
-normal week may not need. Every step goes to traces/attempts.jsonl, and AUTONOMY.md links to it. Nothing here is a sales result.
+normal week may not need. Every step goes to traces/attempts.jsonl, and AUTONOMY.md links to the page beside it. Nothing here is a sales result.
 """
 
 import json
@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from evals.run import START, Try
+from market import pages
 from market.sandbox import DAY, HOUR
 from operator_agent.context import Subject
 from operator_agent.executor import ModelAnswer, ToolCall
@@ -169,6 +170,7 @@ def main() -> int:
     lines = [json.dumps({**row, "id": number}, ensure_ascii=False) for number, row in enumerate(rows, 1)]
     (ROOT / "traces").mkdir(exist_ok=True)
     (ROOT / "traces" / "attempts.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    pages.write(ROOT)
     print(f"{len(ATTEMPTS)} attempts saved in traces/attempts.jsonl")
     return 0
 

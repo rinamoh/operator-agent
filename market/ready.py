@@ -53,6 +53,7 @@ def open_points(root: Path = ROOT) -> dict[str, list[str]]:
             need("Files", not UNFINISHED.search(line), f"{name} line {number} is not finished: {line.strip()[:90]}")
         for path in sorted(set(PATH.findall(text))):
             need("Files", (root / path).exists(), f"{name} names {path}, which is not there")
+            need("Claims", not path.endswith((".json", ".jsonl")), f"{name} cites {path}. Cite the page beside it, which every reader can open")
     results = texts["RESULTS.md"]
     for row in ("Architecture", "Context", "Memory", "Control", "Claims", "Cost"):
         need(row, re.search(rf"^\| {row} \|.*\| Yes \|", results, re.M), "no check on the submitted run has passed yet")
@@ -72,6 +73,13 @@ def open_points(root: Path = ROOT) -> dict[str, list[str]]:
     versions = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((root / "evals/results").glob("*.json"))]
     tried = [{t["case"] for t in version["tries"]} for version in versions]
     need("Validation", len(versions) >= 2, f"{len(versions)} versions have eval results; before and after needs 2")
+    table = read(root, "evals/RESULTS.md")
+    need("Validation", "not run" not in table, "evals/RESULTS.md has cases that were not run on a version")
+    replayed = re.findall(r"^\| \d+ \| .* \| (\d) of (\d) passed \| (\d) of (\d) passed \|", read(root, "evals/FIXES.md"), re.M)
+    need("Validation", replayed and all(b == "0" and a == n for b, _, a, n in replayed), "evals/FIXES.md does not show every fix failing before and passing after")
+    for record in [*(root / "traces").glob("*.jsonl"), *(root / "memory").glob("*.json"), *(root / "evals/results").glob("*.json"),
+                   *(root / "results/sim-hours").glob("*.json"), *(root / "results").glob("*/summary.json")]:
+        need("Files", record.with_suffix(".md").exists(), f"{record.relative_to(root).as_posix()} has no page beside it. Run python -m market.pages")
     need("Validation", any({case["id"] for case in cases} <= names for names in tried), "no version has a result for every eval case")
     rules = yaml.safe_load(read(root, "registry/rules.yaml"))["rules"]
     for rule in rules:

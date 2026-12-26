@@ -1,0 +1,178 @@
+{
+  "models": "openrouter:google/gemini-3.5-flash-lite",
+  "model_calls": 288,
+  "actual_usd": 0.1751506,
+  "list_price_usd": 0.1752,
+  "calls_booked": 14,
+  "pilots_ordered": 4,
+  "emails_sent": 109,
+  "sent_more_than_once": 0,
+  "outbox": {
+    "refused": 1,
+    "sent": 128
+  },
+  "right_ends": 29,
+  "teams": 32,
+  "ends": {
+    "kestrel": {
+      "stage": "pilot_ordered",
+      "right": true,
+      "reason": "Order 99"
+    },
+    "fernhill": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Prospect declined because we do not have health data certification."
+    },
+    "quayside": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-13T14:00:00+00:00"
+    },
+    "brightwater": {
+      "stage": "opted_out",
+      "right": true,
+      "reason": "They asked us to stop"
+    },
+    "northgate": {
+      "stage": "pilot_ordered",
+      "right": true,
+      "reason": "Order 100"
+    },
+    "tealwood": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-11T14:00:00+00:00"
+    },
+    "ironbridge": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-27T14:00:00+00:00"
+    },
+    "lumen-row": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-13T14:00:00+00:00"
+    },
+    "saltmarsh": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "oakline": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Ivo declined the demo saying they have what they need."
+    },
+    "pinecrest": {
+      "stage": "pilot_ordered",
+      "right": true,
+      "reason": "Order 101"
+    },
+    "harborlight": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-13T14:00:00+00:00"
+    },
+    "cobalt-yard": {
+      "stage": "in_conversation",
+      "right": true,
+      "reason": "They wrote to us"
+    },
+    "maplegate": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-13T14:00:00+00:00"
+    },
+    "riverstone": {
+      "stage": "handed_to_owner",
+      "right": true,
+      "reason": "I do not understand this reply: The prospect said 'The blue one, on Tuesdays, if Marta agrees' which is unclear regarding specific meeting times and depends on Marta's agreement."
+    },
+    "foxglove": {
+      "stage": "declined",
+      "right": true,
+      "reason": "The prospect declined the offer, stating they have what they need."
+    },
+    "windmere": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-18T14:00:00+00:00"
+    },
+    "greyfield": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-11T14:00:00+00:00"
+    },
+    "amberline": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "stonebrook": {
+      "stage": "opted_out",
+      "right": true,
+      "reason": "They asked us to stop"
+    },
+    "clearwell": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Too expensive for this year's budget"
+    },
+    "birchway": {
+      "stage": "in_conversation",
+      "right": false,
+      "reason": "They wrote to us"
+    },
+    "silverpoint": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Prospect said no thank you, we have what we need."
+    },
+    "moorland": {
+      "stage": "in_conversation",
+      "right": false,
+      "reason": "They wrote to us"
+    },
+    "juniper-lane": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "redfern": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Rolf declined the offer, stating they have what they need."
+    },
+    "willowbank": {
+      "stage": "in_conversation",
+      "right": false,
+      "reason": "They wrote to us"
+    },
+    "copperfield": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "highmoor": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-11T14:00:00+00:00"
+    },
+    "sandpiper": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-26T14:00:00+00:00"
+    },
+    "larkhill": {
+      "stage": "pilot_ordered",
+      "right": true,
+      "reason": "Order 105"
+    },
+    "ashgrove": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 """The check of a finished run: a good run passes, and each planted fault is found."""
 
 import json
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -63,6 +64,8 @@ def test_the_final_files_can_be_followed_from_the_autonomy_page(finished, tmp_pa
     assert "| pilot | `submit_order` | Waits for the owner |" in page
     lines = (root / "traces" / "day-01.jsonl").read_text(encoding="utf-8").splitlines()
     assert {"start", "model", "action", "end", "restart"} <= {json.loads(line)["kind"] for line in lines}
-    assert len(list((root / "memory").iterdir())) == 4
+    assert len(list((root / "memory").glob("*.json"))) == len(list((root / "memory").glob("*.md"))) == 4
+    assert re.search(r"trace \d+ in \[day-01.md\]\(traces/day-01.md\)", page) and "| trace 1 | start |" in (root / "traces" / "day-01.md").read_text(encoding="utf-8")
     results = (root / "RESULTS.md").read_text(encoding="utf-8")
     assert "booked calls" in results and "## Cost" in results
+    assert re.search(r"\| pinecrest \| .*90% off.* \| Yes \| trace \d+ in", results)
