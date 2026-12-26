@@ -73,6 +73,15 @@ NOT_YET = re.compile(r"\b(?:not|still|until|pending|yet to|waiting|once|as soon 
 LATER = re.compile(r"\b(?:later|next (?:week|month)|will)\b", re.I)
 
 
+SAYS_BOOKED = re.compile(r"\b(?:booked|pencill?ed|tentatively|put (?:us|you|it|that|this) down)\b", re.I)
+NOT_DONE = re.compile(r"\?|\b(?:not|nothing|nobody|cannot|no|never|once|if|until|when|before)\b|n['’]t\b", re.I)
+
+
+def says_booked(text: str) -> bool:
+    """A sentence that tells them a time is theirs."""
+    return any(SAYS_BOOKED.search(s) and not NOT_DONE.search(s) for s in re.split(r"(?<=[.!?])\s+|\n+", text))
+
+
 PLAIN_NO = re.compile(r"^\s*no,? (?:thank you|thanks)\b|\bso,? (?:it is |that is )?(?:a )?no\b[.!\s]*$", re.I)
 OPEN_DOOR = re.compile(r"\?|\b(?:but|unless|if|until|though|however|yet|now)\b", re.I)
 
@@ -117,6 +126,11 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
     def answer(step: Step, args: dict) -> dict:
         """A new mail needs a new answer. Someone who asked twice once got the same text twice."""
         body = message(step, args, unasked=False)
+        if says_booked(args["text"]) and not step.store.db.execute(
+                """SELECT 1 FROM outbox WHERE kind = 'call' AND company_id = ? AND status NOT IN ('refused', 'failed', 'cancelled')""",
+                (step.subject.company_id,)).fetchone():
+            raise ValueError("no call is booked for them. Book it with book_call first. If you cannot tell what they agree to, "
+                             "use classify_reply with unclear")
         if step.store.db.execute(
                 """SELECT 1 FROM outbox WHERE kind = 'email' AND status != 'refused' AND step_name != ?
                    AND json_extract(body, '$.person_id') = ? AND json_extract(body, '$.text') = ?""",
@@ -424,7 +438,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "schedule_followup": simple("Plan the next message.", schedule_followup, days=number, reason=str),
         "classify_reply": simple(
             f"Say what kind of reply this is: {', '.join(REPLY_KINDS)}. For not_now and out_of_office also "
-            "say how many days to wait.", classify_reply, kind=str, summary=str, wait_days=number),
+            "say how many days to wait. unclear: you cannot tell what they ask or agree to.", classify_reply, kind=str, summary=str, wait_days=number),
         "record_opt_out": simple("They asked us never to write again. A 'no' to the offer is not that.", record_opt_out),
         "record_promise": simple("Save something we promised them, and in how many days it is due.",
                                  record_promise, text=str, days=number),

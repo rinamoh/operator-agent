@@ -12,7 +12,7 @@ from operator_agent.operator import STOP_WORDS, Operator, _Work, current_registr
 from operator_agent.outbox import NotReached
 from operator_agent.sandbox_mail import SandboxMail
 from operator_agent.store import Store
-from operator_agent.tools import still_to_sign
+from operator_agent.tools import says_booked, still_to_sign
 from tests.helpers import PRODUCT, active_registry
 
 START = 100 * DAY
@@ -300,6 +300,26 @@ def test_an_offer_is_lower_than_the_price(game):
     game.reply("Can you do 25% off?", ("offer_discount", {"text": "We can offer {quote}.", "amount": 7500}),
                ("answer", {"text": "I cannot promise that."}))
     assert not game.items("waiting") and game.sent_texts()[-1] == "I cannot promise that."
+
+
+def test_nobody_hears_of_a_call_that_nobody_booked(game):
+    """In a sales week an unreadable reply was answered with "I have tentatively put us down for next Tuesday"."""
+    game.first_message()
+    game.reply("The blue one, on Tuesdays, if Marta agrees.",
+               ("answer", {"text": "I have tentatively put us down for next Tuesday, pending Marta's agreement."}),
+               ("classify_reply", {"kind": "unclear", "summary": "a blue one on Tuesdays"}))
+    assert "tentatively" not in str(game.sent_texts())
+    assert game.stage() == "handed_to_owner"
+
+
+@pytest.mark.parametrize("text, booked", [
+    ("That is booked for Tuesday.", True),
+    ("Nothing is booked yet.", False),
+    ("Shall I put you down for Tuesday?", False),
+    ("I will write once it is booked.", False),
+])
+def test_what_counts_as_saying_that_a_call_is_booked(text, booked):
+    assert says_booked(text) == booked
 
 
 def test_nobody_gets_the_same_answer_twice(game):
