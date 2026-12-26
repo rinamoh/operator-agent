@@ -26,6 +26,8 @@ The main choices, what each one costs us, and the ones the evidence proved wrong
 
 **5. Trust a perfect practice score.** We let customers order a pilot in a message and then scored 100 three times ([results/sim-hours/README.md](results/sim-hours/README.md)). The full evals then failed: a pilot was ordered before the customer's director had signed ([FAILURES.md](FAILURES.md)). No practice customer had written such a mail. Now code refuses that order, and the full evals run after every change to the agents.
 
+**6. Let agents read the rules the owner adds during a run, without a check in code.** In graded run 1 the owner asked for a written approval for companies under 10 people. The agent read the rule and handed the customer over, but nobody asked for the approval, so a ready customer got no pilot ([graded-1.json](results/sim-hours/graded-1.json)). Now code reads a new price and a smallest company size from the owner's words and holds every order to them. Other kinds of rules are still only read by the agents.
+
 ## What we learned from them
 
 Our own market was kinder than the real one. It approved everything, answered at once and was never down for long. A test
@@ -33,6 +35,6 @@ market has to be as slow and as strict as the real one, or it only proves that w
 
 ## What we would do next for the owner
 
-1. Enforce the rules the owner gives in words during a run. Today agents read them, but code does not check them.
+1. Enforce more of the rules the owner gives in words during a run. Today code does so for prices and company size only.
 2. Check the lead's internal reports against the records before the owner sees them.
 3. Test first messages with a small group of real, willing teams, with the owner approving each one.

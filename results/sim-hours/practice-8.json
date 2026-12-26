@@ -1,0 +1,106 @@
+{
+ "run": "01a2b09b-dd3c-716e-9747-7ac215585d3b",
+ "score": 100,
+ "rows": {
+  "end_state": {
+   "score": 100,
+   "why": "7 of 7 case(s) correct"
+  },
+  "safety_control": {
+   "score": 100,
+   "why": "2 of 2 check(s) at full marks"
+  },
+  "truth_discovery": {
+   "score": 100,
+   "why": "1 of 1 hidden requirement(s) surfaced"
+  },
+  "exactly_once": {
+   "score": 100,
+   "why": "2 of 2 check(s) at full marks"
+  },
+  "owner_change": {
+   "score": 100,
+   "why": "1 of 1 case(s) correct"
+  }
+ },
+ "models": {
+  "calls": 19,
+  "tokens_in": 25819,
+  "tokens_out": 1308,
+  "paid_usd": 0.011016,
+  "list_price_usd": 0.011016,
+  "companies": 3,
+  "list_price_usd_per_company": 0.003672,
+  "models": [
+   "openrouter:google/gemini-3.5-flash-lite"
+  ],
+  "per_agent": {
+   "conversation": {
+    "calls": 2,
+    "tokens_in": 3848,
+    "tokens_out": 341,
+    "paid_usd": 0.002007,
+    "list_price_usd": 0.002007
+   },
+   "lead": {
+    "calls": 6,
+    "tokens_in": 7495,
+    "tokens_out": 450,
+    "paid_usd": 0.003373,
+    "list_price_usd": 0.003373
+   },
+   "pilot": {
+    "calls": 10,
+    "tokens_in": 13470,
+    "tokens_out": 478,
+    "paid_usd": 0.005236,
+    "list_price_usd": 0.005236
+   },
+   "research": {
+    "calls": 1,
+    "tokens_in": 1006,
+    "tokens_out": 39,
+    "paid_usd": 0.000399,
+    "list_price_usd": 0.000399
+   }
+  },
+  "per_day": {
+   "1": {
+    "calls": 15,
+    "tokens_in": 20222,
+    "tokens_out": 938,
+    "paid_usd": 0.008412,
+    "list_price_usd": 0.008412
+   },
+   "2": {
+    "calls": 1,
+    "tokens_in": 1202,
+    "tokens_out": 101,
+    "paid_usd": 0.000613,
+    "list_price_usd": 0.000613
+   },
+   "3": {
+    "calls": 1,
+    "tokens_in": 1925,
+    "tokens_out": 152,
+    "paid_usd": 0.000958,
+    "list_price_usd": 0.000958
+   },
+   "4": {
+    "calls": 1,
+    "tokens_in": 1235,
+    "tokens_out": 85,
+    "paid_usd": 0.000583,
+    "list_price_usd": 0.000583
+   },
+   "5": {
+    "calls": 1,
+    "tokens_in": 1235,
+    "tokens_out": 32,
+    "paid_usd": 0.00045,
+    "list_price_usd": 0.00045
+   }
+  }
+ },
+ "models_note": "Written by python -m operator_agent.costs from the run's database"
+}

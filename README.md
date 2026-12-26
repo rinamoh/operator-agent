@@ -69,6 +69,7 @@ To start it, put `SIMHOURS_RELAY_URL` and `SIMHOURS_RELAY_KEY` in the environmen
   a model.
 - `operator_agent/world.py`: asks the owner's people what the brief leaves out, turns the market's events into ours, and
   is the only place that calls the market's tools. Every call is kept in `data/runs/RUN.calls.jsonl`, without secrets.
+- `operator_agent/costs.py`: what a finished run cost, per agent and per day: `python -m operator_agent.costs data/runs/RUN.sqlite`.
 - `python -m operator_agent.serve --explore` runs no agents. It tries every tool of a practice market once and saves the
   answers in `data/samples/` (`operator_agent/samples.py`).
 

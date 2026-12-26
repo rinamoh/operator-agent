@@ -28,7 +28,8 @@ cannot choose its own level. The strictest answer wins, from the tool's level or
 ## Waits for the owner, whatever the tool's level
 
 A price the owner has not approved for that customer (R3), a figure the agent wrote itself (R5), a new message template
-(R6), a pilot order (R7), and any answer to a reply we do not understand (R11).
+(R6), a pilot order (R7), any answer to a reply we do not understand (R11), and a first message, a follow-up or an
+order for a company below the size the owner set (R16).
 
 In a Sim Hours market the owner's brief approves its own prices, so they go out alone. An order at the price in force
 does too, unless a rule or an answer from the owner's side asks for approval. Any other order still waits.

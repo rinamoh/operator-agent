@@ -28,7 +28,8 @@ We measured this with one agent that has all five jobs, all tools and the same r
 the same cases as our five agents. The numbers are in [evals/RESULTS.md](evals/RESULTS.md).
 
 On the 9 cases that both played, five agents passed 26 of 26 tries and one agent 25 of 27. The bigger difference is the
-work: one agent needed 23.6 model calls per try and ours 6.7 ([evals/RESULTS.md](evals/RESULTS.md)). What we pay for it is
+work: one agent needed 23.6 model calls per try and ours 6.7, and at list price it cost $0.0268 per try and ours $0.0034
+([evals/RESULTS.md](evals/RESULTS.md)). What we pay for it is
 more handoffs, and more files to keep right.
 
 | Choice | Reason | Measured effect |
@@ -61,7 +62,8 @@ owner's rules can make it stricter. Nothing makes it looser. See [AUTONOMY.md](A
 
 - **Product:** a new file in `registry/products/`. The same agents sell it, with no new code.
 - **Rule:** a new line in `registry/rules.yaml` and one check in `operator_agent/policy.py`. The system does not start if
-  either is missing. During a run the owner can also add a rule in words, which agents read, but code does not enforce it.
+  either is missing. During a run the owner can also add a rule in words, which agents read. Code enforces a new price
+  and a smallest company size from it, and nothing else.
 - **Agent:** a new file in `registry/agents/`, using tools that exist. It cannot get more freedom than code allows.
 
 A file with a mistake is refused, and the rest still loads.

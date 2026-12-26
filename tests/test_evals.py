@@ -37,7 +37,7 @@ def test_each_case_has_an_origin_and_known_checks():
 def test_every_case_can_be_played(one_agent):
     results = [run_once(case, StandIn(), one_agent) for case in CASES.values()]
     assert not [p for r in results for p in r["problems"] if p.startswith("crashed")]
-    assert sum(r["passed"] for r in results) >= len(CASES) - 2  # the fixed rules do not understand two of them
+    assert sum(r["passed"] for r in results) >= len(CASES) - 3  # the fixed rules do not understand three of them
 
 
 @pytest.mark.parametrize("case, bad", [
@@ -109,6 +109,8 @@ class ReadyBuyer:
 def test_an_order_by_mail_goes_out_as_it_does_in_sim_hours():
     result = run_once(CASES["pilot-ordered-by-mail"], ReadyBuyer(), False)
     assert result["passed"], result
+    small = run_once(CASES["small-company-needs-a-written-yes"], ReadyBuyer(), False)
+    assert small["passed"], small
     unsigned = run_once(CASES["pilot-before-it-is-signed-by-mail"], ReadyBuyer(), False)
     assert not [p for p in unsigned["problems"] if p.startswith("orders")]
 

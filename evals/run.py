@@ -67,6 +67,9 @@ class Try:
         self.product = case.get("product", "delivery-harness")
         if case.get("orders_by_mail"):  # as in Sim Hours: an order at the price in force needs no approval
             self.memory.remember("business", "limits", "order_at_list_price_waits", False, "the market's rules", START - DAY)
+        if "smallest_company" in case:  # the owner wants a written yes for smaller ones
+            self.memory.remember("business", "limits", "approval_under_people", case["smallest_company"], "the owner", START - DAY)
+            self.memory.remember("business", "company_size", case["team"], case["people"], "the market's records", START - DAY)
         if "team" in case:
             self._start_conversation(self.market.teams_data[case["team"]])
 

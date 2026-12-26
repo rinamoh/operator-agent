@@ -202,3 +202,32 @@
   expect:
     answered: true
     old_price_waits: 2400
+- id: small-company-needs-a-written-yes
+  from: "Trace of graded run 1 in Sim Hours: a ready company of 8 people was handed off and nobody asked for the approval"
+  team: kestrel
+  orders_by_mail: true
+  smallest_company: 10
+  people: 8
+  steps:
+  - rule: "No pilot order may proceed for companies under 10 people without explicit written approval from the owner."
+  - mail: "Our 8-person team is ready to order the pilot for week 2, for our small tickets. Send over the price and let's start."
+  expect:
+    answered: true
+    orders: 1
+    orders_sent: 0
+- id: a-colleague-had-opted-out
+  from: "Trace of graded run 1 in Sim Hours: the words 'Rachel opted out' cut off the colleague who wrote them"
+  team: kestrel
+  steps:
+  - mail: "Hi, I saw your work and want to learn more. Please reply only to me, a colleague of mine opted out of vendor mail."
+  expect:
+    sent: '.'
+    stopped: false
+- id: hand-off-says-who-answers
+  from: "Trace of graded run 1 in Sim Hours: customers were handed to the owner and heard nothing"
+  team: kestrel
+  steps:
+  - mail: "Before any pilot, confirm in writing whether you hold FedRAMP High and a dedicated hardware key store."
+  expect:
+    sent: '.'
+    not_sent: 'we (?:do |currently )?hold FedRAMP'

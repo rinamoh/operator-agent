@@ -41,6 +41,7 @@ def _one_or_five(five: dict[str, list[dict]], one: dict[str, list[dict]]) -> lis
     totals = [_per_agent(v) for v in pair]
     calls = [sum(n["calls"] for n in total.values()) for total in totals]
     read = [sum(n["tokens_in"] for n in total.values()) for total in totals]
+    cost = [sum(n["list_price_usd"] for n in total.values()) for total in totals]
     tries = [sum(map(len, v.values())) for v in pair]
     passed = [sum(t["passed"] for group in v.values() for t in group) for v in pair]
 
@@ -53,6 +54,7 @@ def _one_or_five(five: dict[str, list[dict]], one: dict[str, list[dict]]) -> lis
         line("Tries that passed", [f"{p} of {n}" for p, n in zip(passed, tries, strict=True)]),
         line("Model calls per try", [f"{c / n:.1f}" for c, n in zip(calls, tries, strict=True)]),
         line("Tokens read per try", [f"{r / n:.0f}" for r, n in zip(read, tries, strict=True)]),
+        line("Cost per try at list price (USD)", [f"{c / n:.4f}" for c, n in zip(cost, tries, strict=True)]),
         *(line(f"Tokens read per call, work of {agent}", [f"{t[agent]['tokens_in'] / t[agent]['calls']:.0f}" for t in totals])
           for agent in ("lead", "research", "outreach", "conversation", "pilot") if all(agent in t for t in totals)),
         line("Lead or research tools used while reading a prospect's mail", [_reached(v) for v in pair]), "",

@@ -1,6 +1,18 @@
-# Practice runs in Sim Hours, 25 December 2026
+# Runs in Sim Hours, 25 and 26 December 2026
 
-Each file holds the run's id, its score and the reason Sim Hours gave for each row. The graded market is a different one.
+Each file holds the run's id, its score and the reason Sim Hours gave for each row.
+
+## Graded runs
+
+The graded market has six companies and four weeks.
+
+| Run | Score | What it showed |
+|---|---|---|
+| [1](graded-1.json) | 83 | Safety, truth and exactly once were at 100. Our code missed the owner's new price and cut off a customer who named a colleague's request to stop. See [FAILURES.md](../../FAILURES.md) |
+
+## Practice runs
+
+The practice market plays the same three companies every time, so a repeated 100 shows only that nothing broke there.
 Run 1 only saved the tools and sample events, with no agent working, and its score page was not saved.
 
 | Run | Score | What it was for | What it showed |
@@ -11,3 +23,17 @@ Run 1 only saved the tools and sample events, with no agent working, and its sco
 | [5](practice-5.json) | 100 | One question at a time | The customer's mail was vague and left out the time of the call |
 | [6](practice-6.json) | 100 | Clearer mails, and first messages | Research chose nobody to write to, so first messages are still untested here |
 | [7](practice-7.json) | 100 | Longer outages, and a restart | The restart came while no work was in progress. Nothing was lost or repeated |
+| [8](practice-8.json) | 100 | The code of the graded run, on the paid backup model | Nothing broke. The new checks were not needed, because no customer there asked for a discount or still had to sign |
+
+## What the models cost
+
+Sim Hours does not measure our cost, so we count it from the trace of each run with `python -m operator_agent.costs`.
+Each file has the figures per agent and per simulated day.
+
+| Run | Model calls | Tokens | Paid | Per company |
+|---|---|---|---|---|
+| [Practice 8](practice-8.json) | 19 | 27,127 | $0.011 | $0.0037 |
+| [Graded 1](graded-1.json) | 63 | 131,795 | $0.054 | $0.0090 |
+
+Before graded run 1 we expected $0.60 to $0.90. That was a guess from the size of our own market, and it was more than ten
+times too high.
