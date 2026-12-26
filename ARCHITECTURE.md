@@ -36,6 +36,7 @@ more handoffs, and more files to keep right.
 |---|---|---|
 | The lead is separate and sees counts, not messages | Planning does not need them, and a prospect's words cannot mislead it | One agent used the lead's or research's tools 7 times while it read a prospect's mail. Five agents did so 0 times, because they cannot |
 | Research is separate from conversation | One reads many companies, the other one conversation, so each context stays small | For a reply, one agent read 2959 tokens per call and ours 1751. For research it was 3284 and 1064 |
+| Outreach is separate from conversation | A first message waits for the owner, and an answer goes out alone | For outreach, one agent read 3337 tokens per call and ours 1051. In the submitted run `send_message` waited 43 times, and 38 answers went alone ([AUTONOMY.md](AUTONOMY.md)) |
 | Pilot is separate from conversation | An order needs the signed terms, not the sales talk | Both passed the two cases with a signed pilot. One agent read 2584 tokens per call and ours 955 |
 | One agent handles a whole reply | Splitting "answer" from "book a call" could give one person two different messages | 64 replies in the submitted run, and none got more than one message back ([RESULTS.md](RESULTS.md)) |
 
@@ -62,8 +63,9 @@ owner's rules can make it stricter. Nothing makes it looser. See [AUTONOMY.md](A
 
 - **Product:** a new file in `registry/products/`. The same agents sell it, with no new code.
 - **Rule:** a new line in `registry/rules.yaml` and one check in `operator_agent/policy.py`. The system does not start if
-  either is missing. During a run the owner can also add a rule in words, which agents read. Code enforces a new price
-  and a smallest company size from it, and nothing else.
+  either is missing. The owner can also add a rule in words during a run.
+  Code enforces a new price, a smallest company size, who has to approve, and weekdays without calls. Any other rule makes
+  everything wait for the owner (R18), but in Sim Hours only the agents keep it.
 - **Agent:** a new file in `registry/agents/`, using tools that exist. It cannot get more freedom than code allows.
 
 A file with a mistake is refused, and the rest still loads.
