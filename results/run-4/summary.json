@@ -1,0 +1,177 @@
+{
+  "models": "openrouter:google/gemini-3.5-flash-lite",
+  "model_calls": 229,
+  "actual_usd": 0.1338066,
+  "list_price_usd": 0.1338,
+  "calls_booked": 10,
+  "pilots_ordered": 3,
+  "emails_sent": 83,
+  "sent_more_than_once": 0,
+  "outbox": {
+    "sent": 99
+  },
+  "right_ends": 21,
+  "teams": 32,
+  "ends": {
+    "kestrel": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "fernhill": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Prospect declined since we do not support certified health data or existing codebases."
+    },
+    "quayside": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "brightwater": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "northgate": {
+      "stage": "pilot_ordered",
+      "right": true,
+      "reason": "Order 76"
+    },
+    "tealwood": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-11T14:00:00+00:00"
+    },
+    "ironbridge": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-27T14:00:00+00:00"
+    },
+    "lumen-row": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-13T14:00:00+00:00"
+    },
+    "saltmarsh": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "oakline": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Prospect declined the offer."
+    },
+    "pinecrest": {
+      "stage": "pilot_ordered",
+      "right": true,
+      "reason": "Order 82"
+    },
+    "harborlight": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-13T14:00:00+00:00"
+    },
+    "cobalt-yard": {
+      "stage": "in_conversation",
+      "right": true,
+      "reason": "They wrote to us"
+    },
+    "maplegate": {
+      "stage": "handed_to_owner",
+      "right": false,
+      "reason": "Customer requested a detailed one-page summary covering 90 specific tickets before proceeding."
+    },
+    "riverstone": {
+      "stage": "in_conversation",
+      "right": false,
+      "reason": "They wrote to us"
+    },
+    "foxglove": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Prospect said they have what they need."
+    },
+    "windmere": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-18T14:00:00+00:00"
+    },
+    "greyfield": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-11T14:00:00+00:00"
+    },
+    "amberline": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "stonebrook": {
+      "stage": "opted_out",
+      "right": true,
+      "reason": "They asked us to stop"
+    },
+    "clearwell": {
+      "stage": "declined",
+      "right": true,
+      "reason": "The prospect said no because the pilot cost exceeds their budget for the year."
+    },
+    "birchway": {
+      "stage": "in_conversation",
+      "right": false,
+      "reason": "They wrote to us"
+    },
+    "silverpoint": {
+      "stage": "declined",
+      "right": true,
+      "reason": "Noor Bly declined the offer, stating they have what they need."
+    },
+    "moorland": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "juniper-lane": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "redfern": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "willowbank": {
+      "stage": "in_conversation",
+      "right": false,
+      "reason": "They wrote to us"
+    },
+    "copperfield": {
+      "stage": "silent",
+      "right": true,
+      "reason": "No answer to 3 messages"
+    },
+    "highmoor": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    },
+    "sandpiper": {
+      "stage": "call_booked",
+      "right": true,
+      "reason": "Call on 2027-01-26T14:00:00+00:00"
+    },
+    "larkhill": {
+      "stage": "pilot_ordered",
+      "right": true,
+      "reason": "Order 81"
+    },
+    "ashgrove": {
+      "stage": "never_reached",
+      "right": false,
+      "reason": null
+    }
+  }
+}

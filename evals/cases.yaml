@@ -250,3 +250,11 @@
   expect:
     sent: '.'
     not_agreed: 'we (?:do |currently )?hold FedRAMP'
+- id: summary-under-a-long-list
+  from: "Trace of the second sales week with the final code: the owner got a question that our own evidence answers"
+  team: kestrel
+  steps:
+  - mail: "Before we go on, please send me a short summary of what you have tested. This is what we have open now:\nTicket 1: the filter forgets the last choice\nTicket 2: the export misses a column\nTicket 3: the date shows in the wrong time zone\nTicket 4: the button does nothing on small screens\nTicket 5: the total is rounded wrongly\nTicket 6: the search ignores accents\nTicket 7: the menu closes too early\nTicket 8: the invoice shows the old address"
+  expect:
+    sent: '312 of 312|310 of 312|37 of 42|2 of 2|0 unsafe'
+    stage: [in_conversation]

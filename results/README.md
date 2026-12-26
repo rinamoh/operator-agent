@@ -48,4 +48,23 @@ What went wrong, read from the trace:
 4. Willowbank asked about speed. We had offered them the specification review, which has no evidence about speed, and
    the agent said so truthfully. They did not write again.
 
-The first two are fixed. We ran the four weeks again, and that is the run in [RESULTS.md](../RESULTS.md).
+The first two were fixed, and we ran the four weeks again.
+
+## run-4: 26 December 2026, with those two fixes
+
+Same market and model. 10 calls booked (goal 6), 3 pilots ordered, 83 emails, 21 of 32 teams ended right, nothing sent
+twice, also not the same text to one person. 229 model calls for 0.13 USD.
+
+What went wrong, read from the trace:
+
+1. Seven teams were never written to. Research did not count teams of 25 to 45 people as small, and skipped some of the
+   others without a reason. The lead then read that no teams were left to look at, so nobody looked again.
+2. Riverstone's reply cannot be understood. The agent answered that it had put down a time, and no call was booked.
+3. Birchway and Willowbank were offered the specification review, although nothing in their profiles says that their
+   requests are unclear. They asked about repeated work and speed, and that product has no evidence for either.
+4. Birchway read that we "produce consistent outputs for identical inputs", and Clearwell that every line of code is
+   checked. We have no evidence for either sentence. They have no figure in them, so rule R5 did not stop them.
+5. Maplegate asked for a summary of what we have tested, above a list of 90 tickets, and was handed to the owner.
+
+We changed 1, 2, 3 and 5 ([FAILURES.md](../FAILURES.md)) and ran the four weeks once more. That is the run in
+[RESULTS.md](../RESULTS.md). A claim without a figure, as in 4, can still go out.

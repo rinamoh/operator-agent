@@ -152,9 +152,9 @@ It prints one line for each simulated day. If it is stopped or the free quota ru
 
 The harness ran in another window. The first command stops itself in the middle of a send, and the second goes on:
 
-    python -m market.run --folder data/sales-week-2 --harness http://127.0.0.1:8080/mcp --stop-at sent_not_recorded:10
-    python -m market.run --folder data/sales-week-2 --harness http://127.0.0.1:8080/mcp
-    python -m market.report --folder data/sales-week-2 --to results/sales-week --final
+    python -m market.run --folder data/sales-week-3 --harness http://127.0.0.1:8080/mcp --stop-at sent_not_recorded:10
+    python -m market.run --folder data/sales-week-3 --harness http://127.0.0.1:8080/mcp
+    python -m market.report --folder data/sales-week-3 --to results/sales-week --final
 
 ## Check a finished run
 

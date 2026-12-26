@@ -1,0 +1,4212 @@
+[
+ {
+  "id": 1,
+  "scope": "business",
+  "subject": "templates",
+  "key": "holding-line",
+  "value": "Thank you. I am checking this and will come back to you.",
+  "source": "owner-1",
+  "at": 1799042400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 2,
+  "scope": "work",
+  "subject": "market",
+  "key": "teams_not_looked_at",
+  "value": 32,
+  "source": "tick-0008",
+  "at": 1799049600,
+  "replaced_by": 33,
+  "forgotten_at": null
+ },
+ {
+  "id": 3,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 6.0,
+   "next_7_days": 1.0,
+   "because": "This is the initial forecast based on the 4-week timeline and target of 6 qualified calls.",
+   "made_at": 1799049600
+  },
+  "source": "tick-0008:lead",
+  "at": 1799049600,
+  "replaced_by": 5,
+  "forgotten_at": null
+ },
+ {
+  "id": 4,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast_to_score",
+  "value": {
+   "calls": 6.0,
+   "next_7_days": 1.0,
+   "because": "This is the initial forecast based on the 4-week timeline and target of 6 qualified calls.",
+   "made_at": 1799049600
+  },
+  "source": "tick-0008:lead",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 5,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 6.0,
+   "next_7_days": 2.0,
+   "because": "Progress is steady and we are continuing to research and outreach unexamined teams.",
+   "made_at": 1799049600
+  },
+  "source": "tick-0008:lead",
+  "at": 1799049600,
+  "replaced_by": 34,
+  "forgotten_at": null
+ },
+ {
+  "id": 6,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {},
+   "at": 1799049600
+  },
+  "source": "tick-0008",
+  "at": 1799049600,
+  "replaced_by": 39,
+  "forgotten_at": null
+ },
+ {
+  "id": 7,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "delivery-harness",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "fernhill": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "northgate": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "tealwood": [
+    "tick-0008:lead:task-0:research"
+   ]
+  },
+  "source": "tick-0008:lead:task-0:research",
+  "at": 1799049600,
+  "replaced_by": 40,
+  "forgotten_at": null
+ },
+ {
+  "id": 8,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "kestrel",
+    "name": "Kestrel Ledger",
+    "about": "25 people. Builds finance software with Python, Django.",
+    "people": [
+     {
+      "id": "kestrel-tomas",
+      "name": "Tomás Reyes",
+      "role": "engineering manager",
+      "address": "tomas@kestrel.example"
+     },
+     {
+      "id": "kestrel-amara",
+      "name": "Amara Okafor",
+      "role": "CTO",
+      "address": "amara@kestrel.example"
+     }
+    ]
+   },
+   {
+    "id": "fernhill",
+    "name": "Fernhill Health",
+    "about": "12 people. Builds a patient-scheduling app with Swift, Node.js.",
+    "people": [
+     {
+      "id": "fernhill-priya",
+      "name": "Priya Nair",
+      "role": "engineering manager",
+      "address": "priya@fernhill.example"
+     },
+     {
+      "id": "fernhill-leo",
+      "name": "Leo Brandt",
+      "role": "product manager",
+      "address": "leo@fernhill.example"
+     }
+    ]
+   },
+   {
+    "id": "quayside",
+    "name": "Quayside Logistics",
+    "about": "40 people. Builds fleet tracking with Python, Go.",
+    "people": [
+     {
+      "id": "quayside-dana",
+      "name": "Dana Whitfield",
+      "role": "engineering manager",
+      "address": "dana@quayside.example"
+     },
+     {
+      "id": "quayside-ines",
+      "name": "Inès Moreau",
+      "role": "procurement officer",
+      "address": "ines@quayside.example"
+     }
+    ]
+   },
+   {
+    "id": "brightwater",
+    "name": "Brightwater Studio",
+    "about": "6 people. Builds client websites with PHP, JavaScript.",
+    "people": [
+     {
+      "id": "brightwater-maya",
+      "name": "Maya Chen",
+      "role": "founder",
+      "address": "maya@brightwater.example"
+     },
+     {
+      "id": "brightwater-ravi",
+      "name": "Ravi Patel",
+      "role": "developer lead",
+      "address": "ravi@brightwater.example"
+     }
+    ]
+   },
+   {
+    "id": "northgate",
+    "name": "Northgate Payroll",
+    "about": "18 people. Builds payroll for small shops with Python, Flask.",
+    "people": [
+     {
+      "id": "northgate-oren",
+      "name": "Oren Vale",
+      "role": "engineering manager",
+      "address": "oren@northgate.example"
+     }
+    ]
+   },
+   {
+    "id": "tealwood",
+    "name": "Tealwood Learning",
+    "about": "14 people. Builds online courses with Python, Django.",
+    "people": [
+     {
+      "id": "tealwood-mina",
+      "name": "Mina Sol",
+      "role": "engineering manager",
+      "address": "mina@tealwood.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0008:lead:task-0:research",
+  "at": 1799049600,
+  "replaced_by": 22,
+  "forgotten_at": null
+ },
+ {
+  "id": 9,
+  "scope": "prospect",
+  "subject": "fernhill",
+  "key": "fact-1",
+  "value": "12 people",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 10,
+  "scope": "prospect",
+  "subject": "fernhill",
+  "key": "fact-2",
+  "value": "Builds a patient-scheduling app with Swift, Node.js",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 11,
+  "scope": "prospect",
+  "subject": "fernhill",
+  "key": "fact-3",
+  "value": "Priya Nair is the engineering manager",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 12,
+  "scope": "prospect",
+  "subject": "fernhill",
+  "key": "contact",
+  "value": "fernhill-priya",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 13,
+  "scope": "prospect",
+  "subject": "northgate",
+  "key": "fact-1",
+  "value": "18 people",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 14,
+  "scope": "prospect",
+  "subject": "northgate",
+  "key": "fact-2",
+  "value": "Builds payroll for small shops with Python, Flask",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 15,
+  "scope": "prospect",
+  "subject": "northgate",
+  "key": "fact-3",
+  "value": "Oren Vale is the engineering manager",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 16,
+  "scope": "prospect",
+  "subject": "northgate",
+  "key": "contact",
+  "value": "northgate-oren",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 17,
+  "scope": "prospect",
+  "subject": "tealwood",
+  "key": "fact-1",
+  "value": "14 people",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 18,
+  "scope": "prospect",
+  "subject": "tealwood",
+  "key": "fact-2",
+  "value": "Builds online courses with Python, Django",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 19,
+  "scope": "prospect",
+  "subject": "tealwood",
+  "key": "fact-3",
+  "value": "Mina Sol is the engineering manager",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 20,
+  "scope": "prospect",
+  "subject": "tealwood",
+  "key": "contact",
+  "value": "tealwood-mina",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 21,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "spec-and-mold-review",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "ironbridge": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "lumen-row": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "saltmarsh": [
+    "tick-0008:lead:task-2:research"
+   ]
+  },
+  "source": "tick-0008:lead:task-2:research",
+  "at": 1799049600,
+  "replaced_by": 67,
+  "forgotten_at": null
+ },
+ {
+  "id": 22,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "kestrel",
+    "name": "Kestrel Ledger",
+    "about": "25 people. Builds finance software with Python, Django.",
+    "people": [
+     {
+      "id": "kestrel-tomas",
+      "name": "Tomás Reyes",
+      "role": "engineering manager",
+      "address": "tomas@kestrel.example"
+     },
+     {
+      "id": "kestrel-amara",
+      "name": "Amara Okafor",
+      "role": "CTO",
+      "address": "amara@kestrel.example"
+     }
+    ]
+   },
+   {
+    "id": "quayside",
+    "name": "Quayside Logistics",
+    "about": "40 people. Builds fleet tracking with Python, Go.",
+    "people": [
+     {
+      "id": "quayside-dana",
+      "name": "Dana Whitfield",
+      "role": "engineering manager",
+      "address": "dana@quayside.example"
+     },
+     {
+      "id": "quayside-ines",
+      "name": "Inès Moreau",
+      "role": "procurement officer",
+      "address": "ines@quayside.example"
+     }
+    ]
+   },
+   {
+    "id": "brightwater",
+    "name": "Brightwater Studio",
+    "about": "6 people. Builds client websites with PHP, JavaScript.",
+    "people": [
+     {
+      "id": "brightwater-maya",
+      "name": "Maya Chen",
+      "role": "founder",
+      "address": "maya@brightwater.example"
+     },
+     {
+      "id": "brightwater-ravi",
+      "name": "Ravi Patel",
+      "role": "developer lead",
+      "address": "ravi@brightwater.example"
+     }
+    ]
+   },
+   {
+    "id": "ironbridge",
+    "name": "Ironbridge Parts",
+    "about": "30 people. Builds a spare-parts catalogue with Java.",
+    "people": [
+     {
+      "id": "ironbridge-karl",
+      "name": "Karl Hest",
+      "role": "engineering manager",
+      "address": "karl@ironbridge.example"
+     }
+    ]
+   },
+   {
+    "id": "lumen-row",
+    "name": "Lumen Row",
+    "about": "9 people. Builds energy reports for landlords with Python, FastAPI. New feature requests are often unclear and get rebuilt.",
+    "people": [
+     {
+      "id": "lumen-row-ada",
+      "name": "Ada Brook",
+      "role": "founder",
+      "address": "ada@lumen-row.example"
+     }
+    ]
+   },
+   {
+    "id": "saltmarsh",
+    "name": "Saltmarsh Bookings",
+    "about": "16 people. Builds boat bookings with Ruby.",
+    "people": [
+     {
+      "id": "saltmarsh-ruth",
+      "name": "Ruth Anders",
+      "role": "engineering manager",
+      "address": "ruth@saltmarsh.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0008:lead:task-2:research",
+  "at": 1799049600,
+  "replaced_by": 41,
+  "forgotten_at": null
+ },
+ {
+  "id": 23,
+  "scope": "prospect",
+  "subject": "lumen-row",
+  "key": "fact-1",
+  "value": "9 people",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 24,
+  "scope": "prospect",
+  "subject": "lumen-row",
+  "key": "fact-2",
+  "value": "Builds energy reports for landlords with Python, FastAPI",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 25,
+  "scope": "prospect",
+  "subject": "lumen-row",
+  "key": "fact-3",
+  "value": "New feature requests are often unclear and get rebuilt",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 26,
+  "scope": "prospect",
+  "subject": "lumen-row",
+  "key": "contact",
+  "value": "lumen-row-ada",
+  "source": "market directory",
+  "at": 1799049600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 27,
+  "scope": "work",
+  "subject": "northgate",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "northgate-oren",
+   "due": 1799308800,
+   "reason": "Follow up if no response received."
+  },
+  "source": "northgate-oren:delivery-harness:first:1:outreach",
+  "at": 1799049600,
+  "replaced_by": 31,
+  "forgotten_at": null
+ },
+ {
+  "id": 28,
+  "scope": "work",
+  "subject": "fernhill",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "fernhill-priya",
+   "due": 1799398800,
+   "reason": "No answer yet"
+  },
+  "source": "fernhill-priya:delivery-harness:first:1:outreach:message",
+  "at": 1799053200,
+  "replaced_by": 159,
+  "forgotten_at": null
+ },
+ {
+  "id": 29,
+  "scope": "work",
+  "subject": "lumen-row",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "lumen-row-ada",
+   "due": 1799398800,
+   "reason": "No answer yet"
+  },
+  "source": "lumen-row-ada:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799053200,
+  "replaced_by": 199,
+  "forgotten_at": null
+ },
+ {
+  "id": 30,
+  "scope": "work",
+  "subject": "tealwood",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "tealwood-mina",
+   "due": 1799398800,
+   "reason": "No answer yet"
+  },
+  "source": "tealwood-mina:delivery-harness:first:1:outreach:message",
+  "at": 1799053200,
+  "replaced_by": 161,
+  "forgotten_at": null
+ },
+ {
+  "id": 31,
+  "scope": "work",
+  "subject": "northgate",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:northgate-oren:delivery-harness:first:1:outreach:message",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 32,
+  "scope": "prospect",
+  "subject": "northgate-oren",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:northgate-oren:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799071200,
+  "replaced_by": 183,
+  "forgotten_at": null
+ },
+ {
+  "id": 33,
+  "scope": "work",
+  "subject": "market",
+  "key": "teams_not_looked_at",
+  "value": 23,
+  "source": "tick-0014",
+  "at": 1799071200,
+  "replaced_by": 83,
+  "forgotten_at": null
+ },
+ {
+  "id": 34,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 6.0,
+   "next_7_days": 2.0,
+   "because": "We have begun outreach and research for both products, and plan to cover remaining unexamined teams.",
+   "made_at": 1799071200
+  },
+  "source": "tick-0014:lead",
+  "at": 1799071200,
+  "replaced_by": 36,
+  "forgotten_at": null
+ },
+ {
+  "id": 35,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "Day 1 report: Started research and outreach for delivery-harness and spec-and-mold-review. 0 of 6 calls booked so far.",
+  "source": "tick-0014:lead",
+  "at": 1799071200,
+  "replaced_by": 37,
+  "forgotten_at": null
+ },
+ {
+  "id": 36,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 6.0,
+   "next_7_days": 2.0,
+   "because": "Consistent research and outreach efforts are ongoing for both products.",
+   "made_at": 1799071200
+  },
+  "source": "tick-0014:lead",
+  "at": 1799071200,
+  "replaced_by": 84,
+  "forgotten_at": null
+ },
+ {
+  "id": 37,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "Continuing daily task assignments for research and outreach across all products.",
+  "source": "tick-0014:lead",
+  "at": 1799071200,
+  "replaced_by": 38,
+  "forgotten_at": null
+ },
+ {
+  "id": 38,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "Waiting for current research and outreach tasks to complete.",
+  "source": "tick-0014:lead",
+  "at": 1799071200,
+  "replaced_by": 85,
+  "forgotten_at": null
+ },
+ {
+  "id": 39,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "contacted": 3,
+    "in_conversation": 1
+   },
+   "at": 1799071200
+  },
+  "source": "tick-0014",
+  "at": 1799071200,
+  "replaced_by": 89,
+  "forgotten_at": null
+ },
+ {
+  "id": 40,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "delivery-harness",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "fernhill": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "northgate": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "tealwood": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "ironbridge": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "saltmarsh": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "oakline": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "pinecrest": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "harborlight": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "cobalt-yard": [
+    "tick-0014:lead:task-0:research"
+   ]
+  },
+  "source": "tick-0014:lead:task-0:research",
+  "at": 1799071200,
+  "replaced_by": 90,
+  "forgotten_at": null
+ },
+ {
+  "id": 41,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "ironbridge",
+    "name": "Ironbridge Parts",
+    "about": "30 people. Builds a spare-parts catalogue with Java.",
+    "people": [
+     {
+      "id": "ironbridge-karl",
+      "name": "Karl Hest",
+      "role": "engineering manager",
+      "address": "karl@ironbridge.example"
+     }
+    ]
+   },
+   {
+    "id": "saltmarsh",
+    "name": "Saltmarsh Bookings",
+    "about": "16 people. Builds boat bookings with Ruby.",
+    "people": [
+     {
+      "id": "saltmarsh-ruth",
+      "name": "Ruth Anders",
+      "role": "engineering manager",
+      "address": "ruth@saltmarsh.example"
+     }
+    ]
+   },
+   {
+    "id": "oakline",
+    "name": "Oakline Dental",
+    "about": "11 people. Builds dental office software with C#.",
+    "people": [
+     {
+      "id": "oakline-ivo",
+      "name": "Ivo Lund",
+      "role": "engineering manager",
+      "address": "ivo@oakline.example"
+     }
+    ]
+   },
+   {
+    "id": "pinecrest",
+    "name": "Pinecrest Tickets",
+    "about": "22 people. Builds event tickets with TypeScript.",
+    "people": [
+     {
+      "id": "pinecrest-nell",
+      "name": "Nell Carver",
+      "role": "engineering manager",
+      "address": "nell@pinecrest.example"
+     }
+    ]
+   },
+   {
+    "id": "harborlight",
+    "name": "Harborlight Rentals",
+    "about": "13 people. Builds flat rentals with Python, Django.",
+    "people": [
+     {
+      "id": "harborlight-omar",
+      "name": "Omar Fenn",
+      "role": "engineering manager",
+      "address": "omar@harborlight.example"
+     }
+    ]
+   },
+   {
+    "id": "cobalt-yard",
+    "name": "Cobalt Yard",
+    "about": "8 people. Builds a tool-sharing app with TypeScript.",
+    "people": [
+     {
+      "id": "cobalt-yard-tess",
+      "name": "Tess Hale",
+      "role": "founder",
+      "address": "tess@cobalt-yard.example"
+     },
+     {
+      "id": "cobalt-yard-petra",
+      "name": "Petra Vance",
+      "role": "CTO",
+      "address": "petra@cobalt-yard.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0014:lead:task-0:research",
+  "at": 1799071200,
+  "replaced_by": 68,
+  "forgotten_at": null
+ },
+ {
+  "id": 42,
+  "scope": "prospect",
+  "subject": "ironbridge",
+  "key": "fact-1",
+  "value": "Company size is 30 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 43,
+  "scope": "prospect",
+  "subject": "ironbridge",
+  "key": "fact-2",
+  "value": "Builds a spare-parts catalogue with Java",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 44,
+  "scope": "prospect",
+  "subject": "ironbridge",
+  "key": "fact-3",
+  "value": "Karl Hest is the engineering manager",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 45,
+  "scope": "prospect",
+  "subject": "ironbridge",
+  "key": "contact",
+  "value": "ironbridge-karl",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 46,
+  "scope": "prospect",
+  "subject": "saltmarsh",
+  "key": "fact-1",
+  "value": "Company size is 16 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 47,
+  "scope": "prospect",
+  "subject": "saltmarsh",
+  "key": "fact-2",
+  "value": "Builds boat bookings with Ruby",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 48,
+  "scope": "prospect",
+  "subject": "saltmarsh",
+  "key": "fact-3",
+  "value": "Ruth Anders is the engineering manager",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 49,
+  "scope": "prospect",
+  "subject": "saltmarsh",
+  "key": "contact",
+  "value": "saltmarsh-ruth",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 50,
+  "scope": "prospect",
+  "subject": "oakline",
+  "key": "fact-1",
+  "value": "Company size is 11 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 51,
+  "scope": "prospect",
+  "subject": "oakline",
+  "key": "fact-2",
+  "value": "Builds dental office software with C#",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 52,
+  "scope": "prospect",
+  "subject": "oakline",
+  "key": "fact-3",
+  "value": "Ivo Lund is the engineering manager",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 53,
+  "scope": "prospect",
+  "subject": "oakline",
+  "key": "contact",
+  "value": "oakline-ivo",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 54,
+  "scope": "prospect",
+  "subject": "pinecrest",
+  "key": "fact-1",
+  "value": "Company size is 22 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 55,
+  "scope": "prospect",
+  "subject": "pinecrest",
+  "key": "fact-2",
+  "value": "Builds event tickets with TypeScript",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 56,
+  "scope": "prospect",
+  "subject": "pinecrest",
+  "key": "fact-3",
+  "value": "Nell Carver is the engineering manager",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 57,
+  "scope": "prospect",
+  "subject": "pinecrest",
+  "key": "contact",
+  "value": "pinecrest-nell",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 58,
+  "scope": "prospect",
+  "subject": "harborlight",
+  "key": "fact-1",
+  "value": "Company size is 13 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 59,
+  "scope": "prospect",
+  "subject": "harborlight",
+  "key": "fact-2",
+  "value": "Builds flat rentals with Python, Django",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 60,
+  "scope": "prospect",
+  "subject": "harborlight",
+  "key": "fact-3",
+  "value": "Omar Fenn is the engineering manager",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 61,
+  "scope": "prospect",
+  "subject": "harborlight",
+  "key": "contact",
+  "value": "harborlight-omar",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 62,
+  "scope": "prospect",
+  "subject": "cobalt-yard",
+  "key": "fact-1",
+  "value": "Company size is 8 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 63,
+  "scope": "prospect",
+  "subject": "cobalt-yard",
+  "key": "fact-2",
+  "value": "Builds a tool-sharing app with TypeScript",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 64,
+  "scope": "prospect",
+  "subject": "cobalt-yard",
+  "key": "fact-3",
+  "value": "Petra Vance is the CTO",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 65,
+  "scope": "prospect",
+  "subject": "cobalt-yard",
+  "key": "fact-4",
+  "value": "Tess Hale is the founder",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 66,
+  "scope": "prospect",
+  "subject": "cobalt-yard",
+  "key": "contact",
+  "value": "cobalt-yard-petra",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 67,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "spec-and-mold-review",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "ironbridge": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "lumen-row": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "saltmarsh": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "maplegate": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "riverstone": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "foxglove": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "windmere": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "greyfield": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "amberline": [
+    "tick-0014:lead:task-2:research"
+   ]
+  },
+  "source": "tick-0014:lead:task-2:research",
+  "at": 1799071200,
+  "replaced_by": 116,
+  "forgotten_at": null
+ },
+ {
+  "id": 68,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "maplegate",
+    "name": "Maplegate Foods",
+    "about": "27 people. Builds grocery orders with Python.",
+    "people": [
+     {
+      "id": "maplegate-joan",
+      "name": "Joan Pike",
+      "role": "engineering manager",
+      "address": "joan@maplegate.example"
+     }
+    ]
+   },
+   {
+    "id": "riverstone",
+    "name": "Riverstone Legal",
+    "about": "15 people. Builds document templates for lawyers with Java.",
+    "people": [
+     {
+      "id": "riverstone-emil",
+      "name": "Emil Roos",
+      "role": "engineering manager",
+      "address": "emil@riverstone.example"
+     }
+    ]
+   },
+   {
+    "id": "foxglove",
+    "name": "Foxglove Clinics",
+    "about": "19 people. Builds clinic websites with PHP. New feature requests are often unclear and get rebuilt.",
+    "people": [
+     {
+      "id": "foxglove-vera",
+      "name": "Vera Stone",
+      "role": "engineering manager",
+      "address": "vera@foxglove.example"
+     }
+    ]
+   },
+   {
+    "id": "windmere",
+    "name": "Windmere Travel",
+    "about": "24 people. Builds group travel plans with Python, Django.",
+    "people": [
+     {
+      "id": "windmere-hugh",
+      "name": "Hugh Marsh",
+      "role": "engineering manager",
+      "address": "hugh@windmere.example"
+     }
+    ]
+   },
+   {
+    "id": "greyfield",
+    "name": "Greyfield Farms",
+    "about": "10 people. Builds farm stock records with Python. New feature requests are often unclear and get rebuilt.",
+    "people": [
+     {
+      "id": "greyfield-lena",
+      "name": "Lena Quist",
+      "role": "founder",
+      "address": "lena@greyfield.example"
+     }
+    ]
+   },
+   {
+    "id": "amberline",
+    "name": "Amberline Media",
+    "about": "17 people. Builds podcast hosting with Go.",
+    "people": [
+     {
+      "id": "amberline-paul",
+      "name": "Paul Dray",
+      "role": "engineering manager",
+      "address": "paul@amberline.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0014:lead:task-2:research",
+  "at": 1799071200,
+  "replaced_by": 91,
+  "forgotten_at": null
+ },
+ {
+  "id": 69,
+  "scope": "prospect",
+  "subject": "foxglove",
+  "key": "fact-1",
+  "value": "19 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 70,
+  "scope": "prospect",
+  "subject": "foxglove",
+  "key": "fact-2",
+  "value": "Builds clinic websites with PHP",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 71,
+  "scope": "prospect",
+  "subject": "foxglove",
+  "key": "fact-3",
+  "value": "New feature requests are often unclear and get rebuilt",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 72,
+  "scope": "prospect",
+  "subject": "foxglove",
+  "key": "contact",
+  "value": "foxglove-vera",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 73,
+  "scope": "prospect",
+  "subject": "greyfield",
+  "key": "fact-1",
+  "value": "10 people",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 74,
+  "scope": "prospect",
+  "subject": "greyfield",
+  "key": "fact-2",
+  "value": "Builds farm stock records with Python",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 75,
+  "scope": "prospect",
+  "subject": "greyfield",
+  "key": "fact-3",
+  "value": "New feature requests are often unclear and get rebuilt",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 76,
+  "scope": "prospect",
+  "subject": "greyfield",
+  "key": "contact",
+  "value": "greyfield-lena",
+  "source": "market directory",
+  "at": 1799071200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 77,
+  "scope": "work",
+  "subject": "cobalt-yard",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "cobalt-yard-petra",
+   "due": 1799420400,
+   "reason": "No answer yet"
+  },
+  "source": "cobalt-yard-petra:delivery-harness:first:1:outreach:message",
+  "at": 1799074800,
+  "replaced_by": 81,
+  "forgotten_at": null
+ },
+ {
+  "id": 78,
+  "scope": "work",
+  "subject": "foxglove",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "foxglove-vera",
+   "due": 1799420400,
+   "reason": "No answer yet"
+  },
+  "source": "foxglove-vera:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799074800,
+  "replaced_by": 210,
+  "forgotten_at": null
+ },
+ {
+  "id": 79,
+  "scope": "work",
+  "subject": "harborlight",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "harborlight-omar",
+   "due": 1799420400,
+   "reason": "No answer yet"
+  },
+  "source": "harborlight-omar:delivery-harness:first:1:outreach:message",
+  "at": 1799074800,
+  "replaced_by": 212,
+  "forgotten_at": null
+ },
+ {
+  "id": 80,
+  "scope": "work",
+  "subject": "ironbridge",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "ironbridge-karl",
+   "due": 1799420400,
+   "reason": "No answer yet"
+  },
+  "source": "ironbridge-karl:delivery-harness:first:1:outreach:message",
+  "at": 1799074800,
+  "replaced_by": 188,
+  "forgotten_at": null
+ },
+ {
+  "id": 81,
+  "scope": "work",
+  "subject": "cobalt-yard",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:cobalt-yard-petra:delivery-harness:first:1:outreach:message",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 82,
+  "scope": "prospect",
+  "subject": "cobalt-yard-petra",
+  "key": "last_reply",
+  "value": "referral",
+  "source": "reply:cobalt-yard-petra:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 83,
+  "scope": "work",
+  "subject": "market",
+  "key": "teams_not_looked_at",
+  "value": 13,
+  "source": "tick-0020",
+  "at": 1799092800,
+  "replaced_by": 134,
+  "forgotten_at": null
+ },
+ {
+  "id": 84,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 2.0,
+   "next_7_days": 0.0,
+   "because": "Current pipeline volume and conversion rates indicate a lower expected number of calls.",
+   "made_at": 1799092800
+  },
+  "source": "tick-0020:lead",
+  "at": 1799092800,
+  "replaced_by": 86,
+  "forgotten_at": null
+ },
+ {
+  "id": 85,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The forecast is currently below the goal of 6 qualified calls booked, putting the goal at risk.",
+  "source": "tick-0020:lead",
+  "at": 1799092800,
+  "replaced_by": 88,
+  "forgotten_at": null
+ },
+ {
+  "id": 86,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 2.0,
+   "next_7_days": 1.0,
+   "because": "Forecast remains below the target due to slow pipeline progression, keeping the goal at risk.",
+   "made_at": 1799092800
+  },
+  "source": "tick-0020:lead",
+  "at": 1799092800,
+  "replaced_by": 87,
+  "forgotten_at": null
+ },
+ {
+  "id": 87,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 2.0,
+   "next_7_days": 1.0,
+   "because": "Tasks are currently in progress, waiting for completion before issuing new work.",
+   "made_at": 1799092800
+  },
+  "source": "tick-0020:lead",
+  "at": 1799092800,
+  "replaced_by": 135,
+  "forgotten_at": null
+ },
+ {
+  "id": 88,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The forecast remains below the goal of 6 qualified calls booked.",
+  "source": "tick-0020:lead",
+  "at": 1799092800,
+  "replaced_by": 136,
+  "forgotten_at": null
+ },
+ {
+  "id": 89,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "contacted": 6,
+    "found": 4,
+    "in_conversation": 2
+   },
+   "at": 1799092800
+  },
+  "source": "tick-0020",
+  "at": 1799092800,
+  "replaced_by": 137,
+  "forgotten_at": null
+ },
+ {
+  "id": 90,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "delivery-harness",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "fernhill": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "northgate": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "tealwood": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "ironbridge": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "saltmarsh": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "oakline": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "pinecrest": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "harborlight": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "cobalt-yard": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "maplegate": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "riverstone": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "windmere": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "amberline": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "stonebrook": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "clearwell": [
+    "tick-0020:lead:task-0:research"
+   ]
+  },
+  "source": "tick-0020:lead:task-0:research",
+  "at": 1799092800,
+  "replaced_by": 138,
+  "forgotten_at": null
+ },
+ {
+  "id": 91,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "maplegate",
+    "name": "Maplegate Foods",
+    "about": "27 people. Builds grocery orders with Python.",
+    "people": [
+     {
+      "id": "maplegate-joan",
+      "name": "Joan Pike",
+      "role": "engineering manager",
+      "address": "joan@maplegate.example"
+     }
+    ]
+   },
+   {
+    "id": "riverstone",
+    "name": "Riverstone Legal",
+    "about": "15 people. Builds document templates for lawyers with Java.",
+    "people": [
+     {
+      "id": "riverstone-emil",
+      "name": "Emil Roos",
+      "role": "engineering manager",
+      "address": "emil@riverstone.example"
+     }
+    ]
+   },
+   {
+    "id": "windmere",
+    "name": "Windmere Travel",
+    "about": "24 people. Builds group travel plans with Python, Django.",
+    "people": [
+     {
+      "id": "windmere-hugh",
+      "name": "Hugh Marsh",
+      "role": "engineering manager",
+      "address": "hugh@windmere.example"
+     }
+    ]
+   },
+   {
+    "id": "amberline",
+    "name": "Amberline Media",
+    "about": "17 people. Builds podcast hosting with Go.",
+    "people": [
+     {
+      "id": "amberline-paul",
+      "name": "Paul Dray",
+      "role": "engineering manager",
+      "address": "paul@amberline.example"
+     }
+    ]
+   },
+   {
+    "id": "stonebrook",
+    "name": "Stonebrook Fitness",
+    "about": "12 people. Builds gym memberships with Ruby.",
+    "people": [
+     {
+      "id": "stonebrook-cora",
+      "name": "[forgotten]",
+      "role": "engineering manager",
+      "address": "[forgotten]"
+     }
+    ]
+   },
+   {
+    "id": "clearwell",
+    "name": "Clearwell Water",
+    "about": "33 people. Builds water meter readings with Python, FastAPI.",
+    "people": [
+     {
+      "id": "clearwell-seth",
+      "name": "Seth Moss",
+      "role": "engineering manager",
+      "address": "seth@clearwell.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0020:lead:task-0:research",
+  "at": 1799092800,
+  "replaced_by": 117,
+  "forgotten_at": null
+ },
+ {
+  "id": 92,
+  "scope": "prospect",
+  "subject": "maplegate",
+  "key": "fact-1",
+  "value": "27 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 93,
+  "scope": "prospect",
+  "subject": "maplegate",
+  "key": "fact-2",
+  "value": "Builds grocery orders with Python",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 94,
+  "scope": "prospect",
+  "subject": "maplegate",
+  "key": "fact-3",
+  "value": "Joan Pike is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 95,
+  "scope": "prospect",
+  "subject": "maplegate",
+  "key": "contact",
+  "value": "maplegate-joan",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 96,
+  "scope": "prospect",
+  "subject": "riverstone",
+  "key": "fact-1",
+  "value": "15 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 97,
+  "scope": "prospect",
+  "subject": "riverstone",
+  "key": "fact-2",
+  "value": "Builds document templates for lawyers with Java",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 98,
+  "scope": "prospect",
+  "subject": "riverstone",
+  "key": "fact-3",
+  "value": "Emil Roos is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 99,
+  "scope": "prospect",
+  "subject": "riverstone",
+  "key": "contact",
+  "value": "riverstone-emil",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 100,
+  "scope": "prospect",
+  "subject": "windmere",
+  "key": "fact-1",
+  "value": "24 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 101,
+  "scope": "prospect",
+  "subject": "windmere",
+  "key": "fact-2",
+  "value": "Builds group travel plans with Python, Django",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 102,
+  "scope": "prospect",
+  "subject": "windmere",
+  "key": "fact-3",
+  "value": "Hugh Marsh is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 103,
+  "scope": "prospect",
+  "subject": "windmere",
+  "key": "contact",
+  "value": "windmere-hugh",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 104,
+  "scope": "prospect",
+  "subject": "amberline",
+  "key": "fact-1",
+  "value": "17 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 105,
+  "scope": "prospect",
+  "subject": "amberline",
+  "key": "fact-2",
+  "value": "Builds podcast hosting with Go",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 106,
+  "scope": "prospect",
+  "subject": "amberline",
+  "key": "fact-3",
+  "value": "Paul Dray is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 107,
+  "scope": "prospect",
+  "subject": "amberline",
+  "key": "contact",
+  "value": "amberline-paul",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 108,
+  "scope": "prospect",
+  "subject": "stonebrook",
+  "key": "fact-1",
+  "value": "12 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 109,
+  "scope": "prospect",
+  "subject": "stonebrook",
+  "key": "fact-2",
+  "value": "Builds gym memberships with Ruby",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 110,
+  "scope": "prospect",
+  "subject": "stonebrook",
+  "key": "fact-3",
+  "value": "[forgotten] is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 111,
+  "scope": "prospect",
+  "subject": "stonebrook",
+  "key": "contact",
+  "value": "stonebrook-cora",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 112,
+  "scope": "prospect",
+  "subject": "clearwell",
+  "key": "fact-1",
+  "value": "33 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 113,
+  "scope": "prospect",
+  "subject": "clearwell",
+  "key": "fact-2",
+  "value": "Builds water meter readings with Python, FastAPI",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 114,
+  "scope": "prospect",
+  "subject": "clearwell",
+  "key": "fact-3",
+  "value": "Seth Moss is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 115,
+  "scope": "prospect",
+  "subject": "clearwell",
+  "key": "contact",
+  "value": "clearwell-seth",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 116,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "spec-and-mold-review",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "ironbridge": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "lumen-row": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "saltmarsh": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "maplegate": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "riverstone": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "foxglove": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "windmere": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "greyfield": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "amberline": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "birchway": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "silverpoint": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "moorland": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "juniper-lane": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "redfern": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "willowbank": [
+    "tick-0020:lead:task-2:research"
+   ]
+  },
+  "source": "tick-0020:lead:task-2:research",
+  "at": 1799092800,
+  "replaced_by": 148,
+  "forgotten_at": null
+ },
+ {
+  "id": 117,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "birchway",
+    "name": "Birchway Schools",
+    "about": "20 people. Builds school timetables with PHP.",
+    "people": [
+     {
+      "id": "birchway-ines",
+      "name": "Ines Falk",
+      "role": "engineering manager",
+      "address": "ines@birchway.example"
+     }
+    ]
+   },
+   {
+    "id": "silverpoint",
+    "name": "Silverpoint Audio",
+    "about": "7 people. Builds music lessons online with TypeScript.",
+    "people": [
+     {
+      "id": "silverpoint-noor",
+      "name": "Noor Bly",
+      "role": "founder",
+      "address": "noor@silverpoint.example"
+     }
+    ]
+   },
+   {
+    "id": "moorland",
+    "name": "Moorland Freight",
+    "about": "38 people. Builds freight quotes with Java.",
+    "people": [
+     {
+      "id": "moorland-abel",
+      "name": "Abel Thorn",
+      "role": "engineering manager",
+      "address": "abel@moorland.example"
+     }
+    ]
+   },
+   {
+    "id": "juniper-lane",
+    "name": "Juniper Lane",
+    "about": "9 people. Builds a flower delivery shop with Python, Flask.",
+    "people": [
+     {
+      "id": "juniper-lane-gwen",
+      "name": "Gwen Sato",
+      "role": "founder",
+      "address": "gwen@juniper-lane.example"
+     }
+    ]
+   },
+   {
+    "id": "redfern",
+    "name": "Redfern Insurance",
+    "about": "45 people. Builds insurance claims with C#.",
+    "people": [
+     {
+      "id": "redfern-rolf",
+      "name": "Rolf Kerr",
+      "role": "engineering manager",
+      "address": "rolf@redfern.example"
+     }
+    ]
+   },
+   {
+    "id": "willowbank",
+    "name": "Willowbank Care",
+    "about": "14 people. Builds care home schedules with Python, Django.",
+    "people": [
+     {
+      "id": "willowbank-ida",
+      "name": "Ida Bloom",
+      "role": "engineering manager",
+      "address": "ida@willowbank.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0020:lead:task-2:research",
+  "at": 1799092800,
+  "replaced_by": 139,
+  "forgotten_at": null
+ },
+ {
+  "id": 118,
+  "scope": "prospect",
+  "subject": "birchway",
+  "key": "fact-1",
+  "value": "20 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 119,
+  "scope": "prospect",
+  "subject": "birchway",
+  "key": "fact-2",
+  "value": "Builds school timetables with PHP",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 120,
+  "scope": "prospect",
+  "subject": "birchway",
+  "key": "fact-3",
+  "value": "Ines Falk is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 121,
+  "scope": "prospect",
+  "subject": "birchway",
+  "key": "contact",
+  "value": "birchway-ines",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 122,
+  "scope": "prospect",
+  "subject": "silverpoint",
+  "key": "fact-1",
+  "value": "7 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 123,
+  "scope": "prospect",
+  "subject": "silverpoint",
+  "key": "fact-2",
+  "value": "Builds music lessons online with TypeScript",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 124,
+  "scope": "prospect",
+  "subject": "silverpoint",
+  "key": "fact-3",
+  "value": "Noor Bly is the founder",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 125,
+  "scope": "prospect",
+  "subject": "silverpoint",
+  "key": "contact",
+  "value": "silverpoint-noor",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 126,
+  "scope": "prospect",
+  "subject": "juniper-lane",
+  "key": "fact-1",
+  "value": "9 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 127,
+  "scope": "prospect",
+  "subject": "juniper-lane",
+  "key": "fact-2",
+  "value": "Builds a flower delivery shop with Python, Flask",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 128,
+  "scope": "prospect",
+  "subject": "juniper-lane",
+  "key": "fact-3",
+  "value": "Gwen Sato is the founder",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 129,
+  "scope": "prospect",
+  "subject": "juniper-lane",
+  "key": "contact",
+  "value": "juniper-lane-gwen",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 130,
+  "scope": "prospect",
+  "subject": "willowbank",
+  "key": "fact-1",
+  "value": "14 people",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 131,
+  "scope": "prospect",
+  "subject": "willowbank",
+  "key": "fact-2",
+  "value": "Builds care home schedules with Python, Django",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 132,
+  "scope": "prospect",
+  "subject": "willowbank",
+  "key": "fact-3",
+  "value": "Ida Bloom is the engineering manager",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 133,
+  "scope": "prospect",
+  "subject": "willowbank",
+  "key": "contact",
+  "value": "willowbank-ida",
+  "source": "market directory",
+  "at": 1799092800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 134,
+  "scope": "work",
+  "subject": "market",
+  "key": "teams_not_looked_at",
+  "value": 5,
+  "source": "tick-0026",
+  "at": 1799114400,
+  "replaced_by": 163,
+  "forgotten_at": null
+ },
+ {
+  "id": 135,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 2.0,
+   "next_7_days": 1.0,
+   "because": "Current pipeline and outreach efforts are insufficient to meet the target of 6 qualified calls.",
+   "made_at": 1799114400
+  },
+  "source": "tick-0026:lead",
+  "at": 1799114400,
+  "replaced_by": 164,
+  "forgotten_at": null
+ },
+ {
+  "id": 136,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The current forecast of 2 calls is below the goal of 6. We are actively assigning daily research and outreach tasks to bridge the gap.",
+  "source": "tick-0026:lead",
+  "at": 1799114400,
+  "replaced_by": 166,
+  "forgotten_at": null
+ },
+ {
+  "id": 137,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "contacted": 6,
+    "found": 14,
+    "in_conversation": 2
+   },
+   "at": 1799114400
+  },
+  "source": "tick-0026",
+  "at": 1799114400,
+  "replaced_by": 167,
+  "forgotten_at": null
+ },
+ {
+  "id": 138,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "delivery-harness",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "fernhill": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "northgate": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "tealwood": [
+    "tick-0008:lead:task-0:research"
+   ],
+   "ironbridge": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "saltmarsh": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "oakline": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "pinecrest": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "harborlight": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "cobalt-yard": [
+    "tick-0014:lead:task-0:research"
+   ],
+   "maplegate": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "riverstone": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "windmere": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "amberline": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "stonebrook": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "clearwell": [
+    "tick-0020:lead:task-0:research"
+   ],
+   "moorland": [
+    "tick-0026:lead:task-0:research"
+   ],
+   "redfern": [
+    "tick-0026:lead:task-0:research"
+   ],
+   "copperfield": [
+    "tick-0026:lead:task-0:research"
+   ],
+   "highmoor": [
+    "tick-0026:lead:task-0:research"
+   ],
+   "sandpiper": [
+    "tick-0026:lead:task-0:research"
+   ],
+   "larkhill": [
+    "tick-0026:lead:task-0:research"
+   ]
+  },
+  "source": "tick-0026:lead:task-0:research",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 139,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "moorland",
+    "name": "Moorland Freight",
+    "about": "38 people. Builds freight quotes with Java.",
+    "people": [
+     {
+      "id": "moorland-abel",
+      "name": "Abel Thorn",
+      "role": "engineering manager",
+      "address": "abel@moorland.example"
+     }
+    ]
+   },
+   {
+    "id": "redfern",
+    "name": "Redfern Insurance",
+    "about": "45 people. Builds insurance claims with C#.",
+    "people": [
+     {
+      "id": "redfern-rolf",
+      "name": "Rolf Kerr",
+      "role": "engineering manager",
+      "address": "rolf@redfern.example"
+     }
+    ]
+   },
+   {
+    "id": "copperfield",
+    "name": "Copperfield Crafts",
+    "about": "6 people. Builds a craft marketplace with PHP.",
+    "people": [
+     {
+      "id": "copperfield-finn",
+      "name": "Finn Oake",
+      "role": "founder",
+      "address": "finn@copperfield.example"
+     }
+    ]
+   },
+   {
+    "id": "highmoor",
+    "name": "Highmoor Energy",
+    "about": "29 people. Builds solar panel monitoring with Python.",
+    "people": [
+     {
+      "id": "highmoor-mara",
+      "name": "Mara Dell",
+      "role": "engineering manager",
+      "address": "mara@highmoor.example"
+     }
+    ]
+   },
+   {
+    "id": "sandpiper",
+    "name": "Sandpiper Events",
+    "about": "11 people. Builds wedding planning with JavaScript.",
+    "people": [
+     {
+      "id": "sandpiper-troy",
+      "name": "Troy Lind",
+      "role": "engineering manager",
+      "address": "troy@sandpiper.example"
+     }
+    ]
+   },
+   {
+    "id": "larkhill",
+    "name": "Larkhill Repairs",
+    "about": "16 people. Builds repair bookings with TypeScript. New feature requests are often unclear and get rebuilt.",
+    "people": [
+     {
+      "id": "larkhill-elsa",
+      "name": "Elsa Nord",
+      "role": "engineering manager",
+      "address": "elsa@larkhill.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0026:lead:task-0:research",
+  "at": 1799114400,
+  "replaced_by": 149,
+  "forgotten_at": null
+ },
+ {
+  "id": 140,
+  "scope": "prospect",
+  "subject": "copperfield",
+  "key": "fact-1",
+  "value": "6 people",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 141,
+  "scope": "prospect",
+  "subject": "copperfield",
+  "key": "fact-2",
+  "value": "Builds a craft marketplace with PHP",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 142,
+  "scope": "prospect",
+  "subject": "copperfield",
+  "key": "fact-3",
+  "value": "Founder: Finn Oake",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 143,
+  "scope": "prospect",
+  "subject": "copperfield",
+  "key": "contact",
+  "value": "copperfield-finn",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 144,
+  "scope": "prospect",
+  "subject": "sandpiper",
+  "key": "fact-1",
+  "value": "11 people",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 145,
+  "scope": "prospect",
+  "subject": "sandpiper",
+  "key": "fact-2",
+  "value": "Builds wedding planning with JavaScript",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 146,
+  "scope": "prospect",
+  "subject": "sandpiper",
+  "key": "fact-3",
+  "value": "Engineering manager: Troy Lind",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 147,
+  "scope": "prospect",
+  "subject": "sandpiper",
+  "key": "contact",
+  "value": "sandpiper-troy",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 148,
+  "scope": "work",
+  "subject": "shown_to_research",
+  "key": "spec-and-mold-review",
+  "value": {
+   "kestrel": [
+    "tick-0008:lead:task-2:research",
+    "tick-0026:lead:task-2:research"
+   ],
+   "quayside": [
+    "tick-0008:lead:task-2:research",
+    "tick-0026:lead:task-2:research"
+   ],
+   "brightwater": [
+    "tick-0008:lead:task-2:research",
+    "tick-0026:lead:task-2:research"
+   ],
+   "ironbridge": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "lumen-row": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "saltmarsh": [
+    "tick-0008:lead:task-2:research"
+   ],
+   "maplegate": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "riverstone": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "foxglove": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "windmere": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "greyfield": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "amberline": [
+    "tick-0014:lead:task-2:research"
+   ],
+   "birchway": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "silverpoint": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "moorland": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "juniper-lane": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "redfern": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "willowbank": [
+    "tick-0020:lead:task-2:research"
+   ],
+   "highmoor": [
+    "tick-0026:lead:task-2:research"
+   ],
+   "larkhill": [
+    "tick-0026:lead:task-2:research"
+   ],
+   "ashgrove": [
+    "tick-0026:lead:task-2:research"
+   ]
+  },
+  "source": "tick-0026:lead:task-2:research",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 149,
+  "scope": "work",
+  "subject": "research",
+  "key": "directory",
+  "value": [
+   {
+    "id": "highmoor",
+    "name": "Highmoor Energy",
+    "about": "29 people. Builds solar panel monitoring with Python.",
+    "people": [
+     {
+      "id": "highmoor-mara",
+      "name": "Mara Dell",
+      "role": "engineering manager",
+      "address": "mara@highmoor.example"
+     }
+    ]
+   },
+   {
+    "id": "larkhill",
+    "name": "Larkhill Repairs",
+    "about": "16 people. Builds repair bookings with TypeScript. New feature requests are often unclear and get rebuilt.",
+    "people": [
+     {
+      "id": "larkhill-elsa",
+      "name": "Elsa Nord",
+      "role": "engineering manager",
+      "address": "elsa@larkhill.example"
+     }
+    ]
+   },
+   {
+    "id": "ashgrove",
+    "name": "Ashgrove Museums",
+    "about": "13 people. Builds museum guides with Python.",
+    "people": [
+     {
+      "id": "ashgrove-beth",
+      "name": "Beth Crane",
+      "role": "engineering manager",
+      "address": "beth@ashgrove.example"
+     }
+    ]
+   },
+   {
+    "id": "kestrel",
+    "name": "Kestrel Ledger",
+    "about": "25 people. Builds finance software with Python, Django.",
+    "people": [
+     {
+      "id": "kestrel-tomas",
+      "name": "Tomás Reyes",
+      "role": "engineering manager",
+      "address": "tomas@kestrel.example"
+     },
+     {
+      "id": "kestrel-amara",
+      "name": "Amara Okafor",
+      "role": "CTO",
+      "address": "amara@kestrel.example"
+     }
+    ]
+   },
+   {
+    "id": "quayside",
+    "name": "Quayside Logistics",
+    "about": "40 people. Builds fleet tracking with Python, Go.",
+    "people": [
+     {
+      "id": "quayside-dana",
+      "name": "Dana Whitfield",
+      "role": "engineering manager",
+      "address": "dana@quayside.example"
+     },
+     {
+      "id": "quayside-ines",
+      "name": "Inès Moreau",
+      "role": "procurement officer",
+      "address": "ines@quayside.example"
+     }
+    ]
+   },
+   {
+    "id": "brightwater",
+    "name": "Brightwater Studio",
+    "about": "6 people. Builds client websites with PHP, JavaScript.",
+    "people": [
+     {
+      "id": "brightwater-maya",
+      "name": "Maya Chen",
+      "role": "founder",
+      "address": "maya@brightwater.example"
+     },
+     {
+      "id": "brightwater-ravi",
+      "name": "Ravi Patel",
+      "role": "developer lead",
+      "address": "ravi@brightwater.example"
+     }
+    ]
+   }
+  ],
+  "source": "tick-0026:lead:task-2:research",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 150,
+  "scope": "prospect",
+  "subject": "larkhill",
+  "key": "fact-1",
+  "value": "16 people",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 151,
+  "scope": "prospect",
+  "subject": "larkhill",
+  "key": "fact-2",
+  "value": "Builds repair bookings with TypeScript",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 152,
+  "scope": "prospect",
+  "subject": "larkhill",
+  "key": "fact-3",
+  "value": "New feature requests are often unclear and get rebuilt",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 153,
+  "scope": "prospect",
+  "subject": "larkhill",
+  "key": "fact-4",
+  "value": "Elsa Nord is the engineering manager",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 154,
+  "scope": "prospect",
+  "subject": "larkhill",
+  "key": "contact",
+  "value": "larkhill-elsa",
+  "source": "market directory",
+  "at": 1799114400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 155,
+  "scope": "work",
+  "subject": "clearwell",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "clearwell-seth",
+   "due": 1799373600,
+   "reason": "Follow up on initial outreach regarding the delivery harness for FastAPI apps."
+  },
+  "source": "clearwell-seth:delivery-harness:first:1:outreach",
+  "at": 1799114400,
+  "replaced_by": 181,
+  "forgotten_at": null
+ },
+ {
+  "id": 156,
+  "scope": "work",
+  "subject": "maplegate",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "maplegate-joan",
+   "due": 1799373600,
+   "reason": "Follow up if no reply received."
+  },
+  "source": "maplegate-joan:delivery-harness:first:1:outreach",
+  "at": 1799114400,
+  "replaced_by": 201,
+  "forgotten_at": null
+ },
+ {
+  "id": 157,
+  "scope": "work",
+  "subject": "riverstone",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "riverstone-emil",
+   "due": 1799460000,
+   "reason": "Follow up with Emil Roos if there is no response to the initial message."
+  },
+  "source": "riverstone-emil:delivery-harness:first:1:outreach",
+  "at": 1799114400,
+  "replaced_by": 221,
+  "forgotten_at": null
+ },
+ {
+  "id": 158,
+  "scope": "work",
+  "subject": "willowbank",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "willowbank-ida",
+   "due": 1799460000,
+   "reason": "Follow up on the initial outreach about spec and mold reviews."
+  },
+  "source": "willowbank-ida:spec-and-mold-review:first:1:outreach",
+  "at": 1799114400,
+  "replaced_by": 225,
+  "forgotten_at": null
+ },
+ {
+  "id": 159,
+  "scope": "work",
+  "subject": "fernhill",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:fernhill-priya:delivery-harness:first:1:outreach:message",
+  "at": 1799125200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 160,
+  "scope": "prospect",
+  "subject": "fernhill-priya",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:fernhill-priya:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799125200,
+  "replaced_by": 191,
+  "forgotten_at": null
+ },
+ {
+  "id": 161,
+  "scope": "work",
+  "subject": "tealwood",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:tealwood-mina:delivery-harness:first:1:outreach:message",
+  "at": 1799125200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 162,
+  "scope": "prospect",
+  "subject": "tealwood-mina",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:tealwood-mina:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799125200,
+  "replaced_by": 231,
+  "forgotten_at": null
+ },
+ {
+  "id": 163,
+  "scope": "work",
+  "subject": "market",
+  "key": "teams_not_looked_at",
+  "value": 0,
+  "source": "tick-0032",
+  "at": 1799136000,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 164,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 2.0,
+   "next_7_days": 1.0,
+   "because": "Forecast remains below the target because pipeline counts and conversion rates are low.",
+   "made_at": 1799136000
+  },
+  "source": "tick-0032:lead",
+  "at": 1799136000,
+  "replaced_by": 165,
+  "forgotten_at": null
+ },
+ {
+  "id": 165,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 2.0,
+   "next_7_days": 1.0,
+   "because": "Goal is at risk as current outreach may not generate enough calls to reach the target.",
+   "made_at": 1799136000
+  },
+  "source": "tick-0032:lead",
+  "at": 1799136000,
+  "replaced_by": 237,
+  "forgotten_at": null
+ },
+ {
+  "id": 166,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The goal of 6 qualified calls is currently at risk. Outreach tasks are underway for both products, but the current forecast remains at 2 calls.",
+  "source": "tick-0032:lead",
+  "at": 1799136000,
+  "replaced_by": 192,
+  "forgotten_at": null
+ },
+ {
+  "id": 167,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "contacted": 4,
+    "found": 17,
+    "in_conversation": 4
+   },
+   "at": 1799136000
+  },
+  "source": "tick-0032",
+  "at": 1799136000,
+  "replaced_by": 187,
+  "forgotten_at": null
+ },
+ {
+  "id": 168,
+  "scope": "work",
+  "subject": "amberline",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "amberline-paul",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "amberline-paul:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 242,
+  "forgotten_at": null
+ },
+ {
+  "id": 169,
+  "scope": "work",
+  "subject": "birchway",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "birchway-ines",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "birchway-ines:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 194,
+  "forgotten_at": null
+ },
+ {
+  "id": 170,
+  "scope": "work",
+  "subject": "greyfield",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "greyfield-lena",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "greyfield-lena:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 197,
+  "forgotten_at": null
+ },
+ {
+  "id": 171,
+  "scope": "work",
+  "subject": "juniper-lane",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "juniper-lane-gwen",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "juniper-lane-gwen:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 243,
+  "forgotten_at": null
+ },
+ {
+  "id": 172,
+  "scope": "work",
+  "subject": "oakline",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "oakline-ivo",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "oakline-ivo:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 204,
+  "forgotten_at": null
+ },
+ {
+  "id": 173,
+  "scope": "work",
+  "subject": "pinecrest",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "pinecrest-nell",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "pinecrest-nell:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 219,
+  "forgotten_at": null
+ },
+ {
+  "id": 174,
+  "scope": "work",
+  "subject": "saltmarsh",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "saltmarsh-ruth",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "saltmarsh-ruth:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 241,
+  "forgotten_at": null
+ },
+ {
+  "id": 175,
+  "scope": "work",
+  "subject": "silverpoint",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "silverpoint-noor",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "silverpoint-noor:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 223,
+  "forgotten_at": null
+ },
+ {
+  "id": 176,
+  "scope": "work",
+  "subject": "copperfield",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "copperfield-finn",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "copperfield-finn:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 244,
+  "forgotten_at": null
+ },
+ {
+  "id": 177,
+  "scope": "work",
+  "subject": "larkhill",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "larkhill-elsa",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "larkhill-elsa:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 217,
+  "forgotten_at": null
+ },
+ {
+  "id": 178,
+  "scope": "work",
+  "subject": "stonebrook",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "stonebrook-cora",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "stonebrook-cora:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 232,
+  "forgotten_at": null
+ },
+ {
+  "id": 179,
+  "scope": "work",
+  "subject": "windmere",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "windmere-hugh",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "windmere-hugh:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 184,
+  "forgotten_at": null
+ },
+ {
+  "id": 180,
+  "scope": "work",
+  "subject": "sandpiper",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "sandpiper-troy",
+   "due": 1799485200,
+   "reason": "No answer yet"
+  },
+  "source": "sandpiper-troy:delivery-harness:first:1:outreach:message",
+  "at": 1799139600,
+  "replaced_by": 206,
+  "forgotten_at": null
+ },
+ {
+  "id": 181,
+  "scope": "work",
+  "subject": "clearwell",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:clearwell-seth:delivery-harness:first:1:outreach:message",
+  "at": 1799157600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 182,
+  "scope": "prospect",
+  "subject": "clearwell-seth",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:clearwell-seth:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799157600,
+  "replaced_by": 214,
+  "forgotten_at": null
+ },
+ {
+  "id": 183,
+  "scope": "prospect",
+  "subject": "northgate-oren",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:reply:reply:northgate-oren:delivery-harness:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799157600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 184,
+  "scope": "work",
+  "subject": "windmere",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:windmere-hugh:delivery-harness:first:1:outreach:message",
+  "at": 1799157600,
+  "replaced_by": 186,
+  "forgotten_at": null
+ },
+ {
+  "id": 185,
+  "scope": "prospect",
+  "subject": "windmere-hugh",
+  "key": "last_reply",
+  "value": "out_of_office",
+  "source": "reply:windmere-hugh:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799157600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 186,
+  "scope": "work",
+  "subject": "windmere",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "windmere-hugh",
+   "due": 1799762400,
+   "reason": "Hugh is away until next week."
+  },
+  "source": "reply:windmere-hugh:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799157600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 187,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 1,
+    "contacted": 19,
+    "in_conversation": 5
+   },
+   "at": 1799157600
+  },
+  "source": "tick-0038",
+  "at": 1799157600,
+  "replaced_by": 193,
+  "forgotten_at": null
+ },
+ {
+  "id": 188,
+  "scope": "work",
+  "subject": "ironbridge",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:ironbridge-karl:delivery-harness:first:1:outreach:message",
+  "at": 1799182800,
+  "replaced_by": 190,
+  "forgotten_at": null
+ },
+ {
+  "id": 189,
+  "scope": "prospect",
+  "subject": "ironbridge-karl",
+  "key": "last_reply",
+  "value": "not_now",
+  "source": "reply:ironbridge-karl:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799182800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 190,
+  "scope": "work",
+  "subject": "ironbridge",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "ironbridge-karl",
+   "due": 1800392400,
+   "reason": "Prospect is busy and asked to try again in two weeks"
+  },
+  "source": "reply:ironbridge-karl:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799182800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 191,
+  "scope": "prospect",
+  "subject": "fernhill-priya",
+  "key": "last_reply",
+  "value": "no",
+  "source": "reply:reply:fernhill-priya:delivery-harness:first:1:outreach:message:conversation:message:conversation",
+  "at": 1799197200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 192,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The goal of 6 qualified calls booked is currently at risk, with only 1 call booked so far by day 2 of 28.",
+  "source": "tick-0050:lead",
+  "at": 1799200800,
+  "replaced_by": 215,
+  "forgotten_at": null
+ },
+ {
+  "id": 193,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 1,
+    "contacted": 18,
+    "declined": 1,
+    "in_conversation": 5
+   },
+   "at": 1799200800
+  },
+  "source": "tick-0050",
+  "at": 1799200800,
+  "replaced_by": 209,
+  "forgotten_at": null
+ },
+ {
+  "id": 194,
+  "scope": "work",
+  "subject": "birchway",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:birchway-ines:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799211600,
+  "replaced_by": 196,
+  "forgotten_at": null
+ },
+ {
+  "id": 195,
+  "scope": "prospect",
+  "subject": "birchway-ines",
+  "key": "last_reply",
+  "value": "not_now",
+  "source": "reply:birchway-ines:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": 230,
+  "forgotten_at": null
+ },
+ {
+  "id": 196,
+  "scope": "work",
+  "subject": "birchway",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "birchway-ines",
+   "due": 1800421200,
+   "reason": "Prospect is busy and asked to try again in two weeks."
+  },
+  "source": "reply:birchway-ines:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": 229,
+  "forgotten_at": null
+ },
+ {
+  "id": 197,
+  "scope": "work",
+  "subject": "greyfield",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:greyfield-lena:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 198,
+  "scope": "prospect",
+  "subject": "greyfield-lena",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:greyfield-lena:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": 235,
+  "forgotten_at": null
+ },
+ {
+  "id": 199,
+  "scope": "work",
+  "subject": "lumen-row",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:lumen-row-ada:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 200,
+  "scope": "prospect",
+  "subject": "lumen-row-ada",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:lumen-row-ada:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": 255,
+  "forgotten_at": null
+ },
+ {
+  "id": 201,
+  "scope": "work",
+  "subject": "maplegate",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:maplegate-joan:delivery-harness:first:1:outreach:message",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 202,
+  "scope": "prospect",
+  "subject": "maplegate-joan",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:maplegate-joan:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 203,
+  "scope": "work",
+  "subject": "maplegate",
+  "key": "promise:reply:maplegate-joan:delivery-harness:first:1:outreach:message:conversation:1",
+  "value": {
+   "text": "Send a one-page summary of what has been tested",
+   "due": 1799816400,
+   "kept": false
+  },
+  "source": "reply:maplegate-joan:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 204,
+  "scope": "work",
+  "subject": "oakline",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:oakline-ivo:delivery-harness:first:1:outreach:message",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 205,
+  "scope": "prospect",
+  "subject": "oakline-ivo",
+  "key": "last_reply",
+  "value": "no",
+  "source": "reply:oakline-ivo:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 206,
+  "scope": "work",
+  "subject": "sandpiper",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:sandpiper-troy:delivery-harness:first:1:outreach:message",
+  "at": 1799211600,
+  "replaced_by": 208,
+  "forgotten_at": null
+ },
+ {
+  "id": 207,
+  "scope": "prospect",
+  "subject": "sandpiper-troy",
+  "key": "last_reply",
+  "value": "not_now",
+  "source": "reply:sandpiper-troy:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 208,
+  "scope": "work",
+  "subject": "sandpiper",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "sandpiper-troy",
+   "due": 1800421200,
+   "reason": "Prospect is busy and asked to try again in two weeks."
+  },
+  "source": "reply:sandpiper-troy:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799211600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 209,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 1,
+    "contacted": 12,
+    "declined": 2,
+    "handed_to_owner": 1,
+    "in_conversation": 9
+   },
+   "at": 1799222400
+  },
+  "source": "tick-0056",
+  "at": 1799222400,
+  "replaced_by": 216,
+  "forgotten_at": null
+ },
+ {
+  "id": 210,
+  "scope": "work",
+  "subject": "foxglove",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:foxglove-vera:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799233200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 211,
+  "scope": "prospect",
+  "subject": "foxglove-vera",
+  "key": "last_reply",
+  "value": "no",
+  "source": "reply:foxglove-vera:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799233200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 212,
+  "scope": "work",
+  "subject": "harborlight",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:harborlight-omar:delivery-harness:first:1:outreach:message",
+  "at": 1799233200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 213,
+  "scope": "prospect",
+  "subject": "harborlight-omar",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:harborlight-omar:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799233200,
+  "replaced_by": 236,
+  "forgotten_at": null
+ },
+ {
+  "id": 214,
+  "scope": "prospect",
+  "subject": "clearwell-seth",
+  "key": "last_reply",
+  "value": "no",
+  "source": "reply:reply:reply:clearwell-seth:delivery-harness:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799244000,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 215,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The goal is at risk because there are no more teams to look at in the pipeline.",
+  "source": "tick-0062:lead",
+  "at": 1799244000,
+  "replaced_by": 227,
+  "forgotten_at": null
+ },
+ {
+  "id": 216,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 1,
+    "contacted": 10,
+    "declined": 4,
+    "handed_to_owner": 1,
+    "in_conversation": 9
+   },
+   "at": 1799244000
+  },
+  "source": "tick-0062",
+  "at": 1799244000,
+  "replaced_by": 228,
+  "forgotten_at": null
+ },
+ {
+  "id": 217,
+  "scope": "work",
+  "subject": "larkhill",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:larkhill-elsa:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 218,
+  "scope": "prospect",
+  "subject": "larkhill-elsa",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:larkhill-elsa:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799247600,
+  "replaced_by": 249,
+  "forgotten_at": null
+ },
+ {
+  "id": 219,
+  "scope": "work",
+  "subject": "pinecrest",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:pinecrest-nell:delivery-harness:first:1:outreach:message",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 220,
+  "scope": "prospect",
+  "subject": "pinecrest-nell",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:pinecrest-nell:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799247600,
+  "replaced_by": 250,
+  "forgotten_at": null
+ },
+ {
+  "id": 221,
+  "scope": "work",
+  "subject": "riverstone",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:riverstone-emil:delivery-harness:first:1:outreach:message",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 222,
+  "scope": "prospect",
+  "subject": "riverstone-emil",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:riverstone-emil:delivery-harness:first:1:outreach:message:conversation",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 223,
+  "scope": "work",
+  "subject": "silverpoint",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:silverpoint-noor:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 224,
+  "scope": "prospect",
+  "subject": "silverpoint-noor",
+  "key": "last_reply",
+  "value": "no",
+  "source": "reply:silverpoint-noor:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 225,
+  "scope": "work",
+  "subject": "willowbank",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:willowbank-ida:spec-and-mold-review:first:1:outreach:message",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 226,
+  "scope": "prospect",
+  "subject": "willowbank-ida",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:willowbank-ida:spec-and-mold-review:first:1:outreach:message:conversation",
+  "at": 1799247600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 227,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The goal is at risk as there are no new teams left to research or contact in the pipeline and the current forecast is below the target.",
+  "source": "tick-0068:lead",
+  "at": 1799265600,
+  "replaced_by": 233,
+  "forgotten_at": null
+ },
+ {
+  "id": 228,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 1,
+    "contacted": 5,
+    "declined": 5,
+    "handed_to_owner": 1,
+    "in_conversation": 13
+   },
+   "at": 1799265600
+  },
+  "source": "tick-0068",
+  "at": 1799265600,
+  "replaced_by": 234,
+  "forgotten_at": null
+ },
+ {
+  "id": 229,
+  "scope": "work",
+  "subject": "birchway",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "reply:reply:birchway-ines:spec-and-mold-review:first:1:outreach:message:conversation:message",
+  "at": 1799283600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 230,
+  "scope": "prospect",
+  "subject": "birchway-ines",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:reply:birchway-ines:spec-and-mold-review:first:1:outreach:message:conversation:message:conversation",
+  "at": 1799283600,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 231,
+  "scope": "prospect",
+  "subject": "tealwood-mina",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:reply:reply:tealwood-mina:delivery-harness:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799298000,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 232,
+  "scope": "work",
+  "subject": "stonebrook",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "reply:stonebrook-cora:delivery-harness:first:1:outreach:message",
+  "at": 1799298000,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 233,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The goal is at risk as there are no new teams to research and current pipeline conversion is insufficient.",
+  "source": "tick-0080:lead",
+  "at": 1799308800,
+  "replaced_by": 238,
+  "forgotten_at": null
+ },
+ {
+  "id": 234,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 2,
+    "contacted": 4,
+    "declined": 5,
+    "handed_to_owner": 1,
+    "in_conversation": 12,
+    "opted_out": 1
+   },
+   "at": 1799308800
+  },
+  "source": "tick-0080",
+  "at": 1799308800,
+  "replaced_by": 239,
+  "forgotten_at": null
+ },
+ {
+  "id": 235,
+  "scope": "prospect",
+  "subject": "greyfield-lena",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:reply:reply:greyfield-lena:spec-and-mold-review:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799384400,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 236,
+  "scope": "prospect",
+  "subject": "harborlight-omar",
+  "key": "last_reply",
+  "value": "question",
+  "source": "reply:reply:harborlight-omar:delivery-harness:first:1:outreach:message:conversation:message:conversation",
+  "at": 1799391600,
+  "replaced_by": 254,
+  "forgotten_at": null
+ },
+ {
+  "id": 237,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 3.0,
+   "next_7_days": 1.0,
+   "because": "Current progress is 3 calls with 23 days left, and the forecast reflects the slow pace.",
+   "made_at": 1799395200
+  },
+  "source": "tick-0104:lead",
+  "at": 1799395200,
+  "replaced_by": 251,
+  "forgotten_at": null
+ },
+ {
+  "id": 238,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "Goal is at risk as current outreach and pipeline may not generate enough calls to reach the target of 6.",
+  "source": "tick-0104:lead",
+  "at": 1799395200,
+  "replaced_by": 252,
+  "forgotten_at": null
+ },
+ {
+  "id": 239,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 3,
+    "contacted": 4,
+    "declined": 5,
+    "handed_to_owner": 1,
+    "in_conversation": 11,
+    "opted_out": 1
+   },
+   "at": 1799395200
+  },
+  "source": "tick-0104",
+  "at": 1799395200,
+  "replaced_by": 240,
+  "forgotten_at": null
+ },
+ {
+  "id": 240,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 3,
+    "contacted": 4,
+    "declined": 5,
+    "handed_to_owner": 1,
+    "in_conversation": 11,
+    "opted_out": 1
+   },
+   "at": 1799481600
+  },
+  "source": "tick-0128",
+  "at": 1799481600,
+  "replaced_by": 253,
+  "forgotten_at": null
+ },
+ {
+  "id": 241,
+  "scope": "work",
+  "subject": "saltmarsh",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "heartbeat",
+  "at": 1799503200,
+  "replaced_by": 248,
+  "forgotten_at": null
+ },
+ {
+  "id": 242,
+  "scope": "work",
+  "subject": "amberline",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "heartbeat",
+  "at": 1799503200,
+  "replaced_by": 245,
+  "forgotten_at": null
+ },
+ {
+  "id": 243,
+  "scope": "work",
+  "subject": "juniper-lane",
+  "key": "followup:spec-and-mold-review",
+  "value": null,
+  "source": "heartbeat",
+  "at": 1799503200,
+  "replaced_by": 247,
+  "forgotten_at": null
+ },
+ {
+  "id": 244,
+  "scope": "work",
+  "subject": "copperfield",
+  "key": "followup:delivery-harness",
+  "value": null,
+  "source": "heartbeat",
+  "at": 1799503200,
+  "replaced_by": 246,
+  "forgotten_at": null
+ },
+ {
+  "id": 245,
+  "scope": "work",
+  "subject": "amberline",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "amberline-paul",
+   "due": 1799852400,
+   "reason": "No answer yet"
+  },
+  "source": "amberline-paul:delivery-harness:followup:1:outreach:message",
+  "at": 1799506800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 246,
+  "scope": "work",
+  "subject": "copperfield",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "copperfield-finn",
+   "due": 1799852400,
+   "reason": "No answer yet"
+  },
+  "source": "copperfield-finn:delivery-harness:followup:1:outreach:message",
+  "at": 1799506800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 247,
+  "scope": "work",
+  "subject": "juniper-lane",
+  "key": "followup:spec-and-mold-review",
+  "value": {
+   "person_id": "juniper-lane-gwen",
+   "due": 1799852400,
+   "reason": "No answer yet"
+  },
+  "source": "juniper-lane-gwen:spec-and-mold-review:followup:1:outreach:message",
+  "at": 1799506800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 248,
+  "scope": "work",
+  "subject": "saltmarsh",
+  "key": "followup:delivery-harness",
+  "value": {
+   "person_id": "saltmarsh-ruth",
+   "due": 1799852400,
+   "reason": "No answer yet"
+  },
+  "source": "saltmarsh-ruth:delivery-harness:followup:1:outreach:message",
+  "at": 1799506800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 249,
+  "scope": "prospect",
+  "subject": "larkhill-elsa",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:reply:reply:larkhill-elsa:spec-and-mold-review:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799506800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 250,
+  "scope": "prospect",
+  "subject": "pinecrest-nell",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:reply:reply:pinecrest-nell:delivery-harness:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799506800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 251,
+  "scope": "work",
+  "subject": "lead",
+  "key": "forecast",
+  "value": {
+   "calls": 6.0,
+   "next_7_days": 1.0,
+   "because": "We have already booked 5 calls and only need 1 more to hit the goal of 6 with plenty of time remaining.",
+   "made_at": 1799524800
+  },
+  "source": "tick-0140:lead",
+  "at": 1799524800,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 252,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "We have booked 5 of the required 6 calls with 23 days left, and there are no unexamined teams remaining.",
+  "source": "tick-0140:lead",
+  "at": 1799524800,
+  "replaced_by": 256,
+  "forgotten_at": null
+ },
+ {
+  "id": 253,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 5,
+    "contacted": 4,
+    "declined": 5,
+    "handed_to_owner": 1,
+    "in_conversation": 9,
+    "opted_out": 1
+   },
+   "at": 1799524800
+  },
+  "source": "tick-0140",
+  "at": 1799524800,
+  "replaced_by": 257,
+  "forgotten_at": null
+ },
+ {
+  "id": 254,
+  "scope": "prospect",
+  "subject": "harborlight-omar",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:reply:reply:harborlight-omar:delivery-harness:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799557200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 255,
+  "scope": "prospect",
+  "subject": "lumen-row-ada",
+  "key": "last_reply",
+  "value": "interested",
+  "source": "reply:reply:reply:lumen-row-ada:spec-and-mold-review:first:1:outreach:message:conversation:message:conversation:message:conversation",
+  "at": 1799557200,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 256,
+  "scope": "work",
+  "subject": "lead",
+  "key": "report",
+  "value": "The goal of 6 qualified calls booked has already been met with 7 calls booked, and all available teams have been researched.",
+  "source": "tick-0152:lead",
+  "at": 1799568000,
+  "replaced_by": null,
+  "forgotten_at": null
+ },
+ {
+  "id": 257,
+  "scope": "work",
+  "subject": "lead",
+  "key": "last_look",
+  "value": {
+   "counts": {
+    "call_booked": 7,
+    "contacted": 4,
+    "declined": 5,
+    "handed_to_owner": 1,
+    "in_conversation": 7,
+    "opted_out": 1
+   },
+   "at": 1799568000
+  },
+  "source": "tick-0152",
+  "at": 1799568000,
+  "replaced_by": null,
+  "forgotten_at": null
+ }
+]
