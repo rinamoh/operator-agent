@@ -252,6 +252,7 @@ class _Work:
         body = event["body"]
         company_id, product_id = body["company_id"], body["product_id"]
         self.memory.remember("work", company_id, "pilot_terms", body["terms"], event["event_id"], self.now)
+        self.memory.remember("work", company_id, "ordered_by", body["person_id"], event["event_id"], self.now)
         self._run("pilot", event["event_id"], "pilot_approved",
                   Subject(company_id, body["person_id"], product_id))
         return f"The pilot with {company_id} is being ordered."
@@ -267,9 +268,10 @@ class _Work:
         self.memory.remember("work", company_id, "order_status", body["status"], event["event_id"], self.now)
         if body.get("quiet"):
             return f"The order of {company_id} is now {body['status']}."
-        self._run("pilot", event["event_id"], "order_status",
-                  Subject(company_id, self.memory.recall("prospect", company_id, "contact"),
-                          self._product_of(company_id)))
+        buyer = self.memory.recall("work", company_id, "ordered_by")
+        if not buyer or self.memory.has_opted_out(buyer):
+            buyer = self.memory.recall("prospect", company_id, "contact")
+        self._run("pilot", event["event_id"], "order_status", Subject(company_id, buyer, self._product_of(company_id)))
         return f"The order of {company_id} is now {body['status']}."
 
     def chat(self, event: dict) -> str:
