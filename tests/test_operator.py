@@ -12,7 +12,7 @@ from operator_agent.operator import STOP_WORDS, Operator, _Work, current_registr
 from operator_agent.outbox import NotReached
 from operator_agent.sandbox_mail import SandboxMail
 from operator_agent.store import Store
-from operator_agent.tools import says_booked, still_to_sign
+from operator_agent.tools import names_day, says_booked, still_to_sign
 from tests.helpers import PRODUCT, active_registry
 
 START = 100 * DAY
@@ -332,6 +332,40 @@ def test_nobody_hears_of_a_call_that_nobody_booked(game):
 ])
 def test_what_counts_as_saying_that_a_call_is_booked(text, booked):
     assert says_booked(text) == booked
+
+
+@pytest.mark.parametrize("text, named", [
+    ("Can we have a call on 2027-01-15 at 14:00?", True),
+    ("Friday works.", True),
+    ("The 15th of January is fine.", True),
+    ("Any time next week.", True),
+    ("ok maybe the other one Fridays? ask him", False),
+    ("Can we have a call on 2027-01-14?", False),
+])
+def test_what_counts_as_naming_a_day(text, named):
+    assert names_day(text, datetime(2027, 1, 15, 14, tzinfo=timezone.utc), int(datetime(2027, 1, 8, tzinfo=timezone.utc).timestamp())) == named
+
+
+def test_a_call_goes_only_on_a_day_that_somebody_named(game):
+    """In the evals a customer asked for a Friday, which the owner had ruled out, and got a Monday without being asked."""
+    def calls(game):
+        return [r[0][:16] for r in game.store.db.execute("SELECT json_extract(body, '$.when') FROM outbox WHERE kind = 'call'")]
+    game.first_message()
+    game.reply("Can we have a call on Friday 1970-04-17?", ("book_call", {"when": "1970-04-20T14:00", "about": "a pilot"}),
+               ("answer", {"text": "Friday is not possible. Does Monday 1970-04-20 suit you?"}))
+    assert not calls(game)
+    game.reply("Yes, that is fine.", ("book_call", {"when": "1970-04-20T14:00", "about": "a pilot"}))
+    assert calls(game) == ["1970-04-20T14:00"]
+
+
+def test_a_promise_to_send_something_is_saved_first(game):
+    """In the evals the agent promised a summary in one of three tries without saving it."""
+    game.first_message()
+    late = ("answer", {"text": "I will send you the summary within a week."})
+    game.reply("Please send a summary.", late)
+    assert len(game.sent_texts()) == 1 or "summary" not in game.sent_texts()[-1]
+    game.reply("Please send a summary.", ("record_promise", {"text": "Send a summary", "days": 7}), late)
+    assert "summary" in game.sent_texts()[-1]
 
 
 def test_nobody_gets_the_same_answer_twice(game):

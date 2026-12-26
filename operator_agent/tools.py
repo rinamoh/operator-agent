@@ -82,6 +82,22 @@ def says_booked(text: str) -> bool:
     return any(SAYS_BOOKED.search(s) and not NOT_DONE.search(s) for s in re.split(r"(?<=[.!?])\s+|\n+", text))
 
 
+WILL_SEND = re.compile(r"\b(?:I|we|owner)(?:['’]ll| will) (?:\w+ )?(?:send|share|prepare|put together)\b", re.I)
+ANY_DAY = re.compile(r"\b(?:any ?time|any day|whenever|(?:this|next) week)\b", re.I)
+
+
+def names_day(text: str, when: datetime, now: int) -> bool:
+    """True if a message names the day of this time. "Tuesdays" is not a day."""
+    days = (when.date() - datetime.fromtimestamp(now, timezone.utc).date()).days
+    month = f"{when:%b}[a-z]*"
+    ways = [f"{when:%Y-%m-%d}", rf"{when.day}(?:st|nd|rd|th)?(?: of)? {month}", rf"{month} {when.day}(?:st|nd|rd|th)?"]
+    if days <= 14:
+        ways += [f"{when:%A}", *(["today"] if days == 0 else ["tomorrow"] if days == 1 else [])]
+        if ANY_DAY.search(text):
+            return True
+    return bool(re.search(rf"\b(?:{'|'.join(ways)})\b", text, re.I))
+
+
 PLAIN_NO = re.compile(r"^\s*no,? (?:thank you|thanks)\b|\bso,? (?:it is |that is )?(?:a )?no\b[.!\s]*$", re.I)
 OPEN_DOOR = re.compile(r"\?|\b(?:but|unless|if|until|though|however|yet|now)\b", re.I)
 
@@ -136,6 +152,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                 (step.subject.company_id,)).fetchone():
             raise ValueError("no call is booked for them. Book it with book_call first. If you cannot tell what they agree to, "
                              "use classify_reply with unclear")
+        if WILL_SEND.search(args["text"]) and not step.memory.open_promises(step.subject.company_id):
+            raise ValueError("you promise to send something. Save it with record_promise first, or do not promise it")
         if step.store.db.execute(
                 """SELECT 1 FROM outbox WHERE kind = 'email' AND status != 'refused' AND step_name != ?
                    AND json_extract(body, '$.person_id') = ? AND json_extract(body, '$.text') = ?""",
@@ -348,6 +366,13 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         when = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
         if when.timestamp() <= step.now:
             raise ValueError("the call must be in the future")
+        ours = step.store.db.execute(
+            """SELECT json_extract(body, '$.text') AS text FROM outbox WHERE kind = 'email' AND status = 'sent'
+               AND json_extract(body, '$.person_id') = ?""", (step.subject.person_id,)).fetchall()
+        texts = [step.store.last_mail(step.subject.person_id), *(row["text"] for row in ours)]
+        if not any(names_day(text or "", when, step.now) for text in texts):
+            raise ValueError("nobody named that day yet. Offer it in an answer, and book it after they agree. If you cannot tell "
+                             "what they ask, use classify_reply with unclear")
         one_call(step, when.isoformat())
         return {"person_id": step.subject.person_id, "product_id": step.subject.product_id,
                 "when": when.isoformat(), "about": args["about"]}

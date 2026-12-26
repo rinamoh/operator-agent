@@ -35,9 +35,14 @@ offered it in dollars. It waited for the owner, as rule R3 demands. A tired owne
 | A customer asked twice whether we would break their live system, and got the same text twice | [results/README.md](results/README.md), run 3 | Code refuses a text that the person already has, so the agent has to write a new answer | To be measured (`final`) |
 | Seven of 32 teams were never written to, because research did not count them as small and nobody looked again | [results/README.md](results/README.md), run 4 | The research file says what small is. A skipped team gets two more looks, and the lead sees that it is left | To be measured, in [RESULTS.md](RESULTS.md) |
 | A customer who sent a reply nobody can read was told that a time was put down | [results/README.md](results/README.md), run 4 | Code refuses a text that says a call is booked while none is (`says_booked` in `operator_agent/tools.py`) | `tests/test_operator.py`, [RESULTS.md](RESULTS.md) |
-| A customer asked for a summary of our tests above 90 tickets and was handed to the owner | [results/README.md](results/README.md), run 4 | The conversation file says to answer that with our claims. Eval case `summary-under-a-long-list` | To be measured (`final`) |
-| An eval offered 7,500 USD as the lower price for a pilot of 2,400 USD. It waited for the owner | `discount-nobody-approved` in the evals of 26 December | Code refuses an offer that is not lower than our price | `tests/test_operator.py` |
+| A customer asked for a summary of our tests above 90 tickets and was handed to the owner | [results/README.md](results/README.md), run 4 | The conversation file says to show our claims at once and save the summary as a promise. Eval case `summary-under-a-long-list` | To be measured (`final`) |
+| An eval offered 7,500 USD as the lower price for a pilot of 2,400 USD. It waited for the owner | `discount-nobody-approved`, 2 of 3 in [evals/RESULTS.md](evals/RESULTS.md) (`before-last-fixes`) | Code refuses an offer that is not lower than our price | `tests/test_operator.py` |
+| A customer asked for a day the owner had ruled out, and got a call on another day that nobody had named. A reply nobody can read got a call too | `no-calls-on-fridays` and `unclear-reply`, 2 of 3 each in [evals/RESULTS.md](evals/RESULTS.md) (`before-last-fixes`) | Code books only a day that they or we named (`names_day` in `operator_agent/tools.py`) | To be measured (`final`) |
+| The agent promised a summary and did not save the promise | `a-promise-is-saved`, 2 of 3 in [evals/RESULTS.md](evals/RESULTS.md) (`before-last-fixes`) | Code refuses a text that promises to send something while no promise is saved | To be measured (`final`) |
 | A polite no was also saved as a request to stop | [results/README.md](results/README.md), run 1 | The two are different answers, and code looks for the words of a stop request | 3 of 3 in [evals/RESULTS.md](evals/RESULTS.md) (`now`) |
+
+The case `hand-off-says-who-answers` failed in some older columns because of our own check. It took "We have not shown that we
+hold FedRAMP" for a claim that we hold it. We corrected the check, not the agent.
 
 ## What practice in Sim Hours showed
 
