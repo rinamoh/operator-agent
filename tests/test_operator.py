@@ -689,3 +689,9 @@ def test_a_rule_that_code_cannot_read_holds_everything_until_the_owner_leaves_it
     game.event("owner.changed", limits={"unread_rule": None})
     game.reply("Thank you. And where are you?", ("answer", {"text": "We work from home."}))
     assert "We work from home." in game.sent_texts()
+
+
+def test_a_text_that_says_booked_is_refused_while_no_call_is_booked(game):
+    game.first_message()
+    game.reply("Tuesdays, perhaps.", ("answer", {"text": "I have tentatively put us down for next Tuesday."}))
+    assert "tentatively" not in str(game.sent_texts())

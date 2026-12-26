@@ -1,0 +1,106 @@
+# Each failure of FAILURES.md that a test can play again, for python -m evals.replay.
+# fix is the message of the commit that changed the code. test plays the failure. tests_from is needed only when the test came in a later commit.
+- failure: One signed pilot was ordered again at each change of its status
+  fix: Order a signed pilot only once
+  test: test_operator.py -k test_a_signed_pilot_is_ordered_once_whatever_the_agent_does
+- failure: Research looked at the same six teams each time
+  fix: Let code pick the next teams for research
+  test: test_operator.py -k test_a_team_that_was_not_chosen_comes_back
+- failure: A polite no was also saved as a request to stop
+  fix: Do not treat a no as a request to stop
+  test: test_operator.py -k test_a_polite_no_is_not_a_request_to_stop
+- failure: A customer accepted the old quote after the price had changed
+  fix: Let an old quote wait for the owner after a price change
+  test: test_operator.py -k test_an_old_quote_waits_for_the_owner_after_a_price_change
+- failure: An order waited for an approval that the owner did not want to give
+  fix: Send an order at the price in force without asking
+  test: test_world.py -k test_an_order_at_the_price_in_force_goes_out
+- failure: Many questions at once to the owner's people got no answer, and customers waited for days
+  fix: Ask the owner's people one question at a time
+  test: test_world.py -k test_a_customer_does_not_wait_for_all_the_questions
+- failure: Each new try of a follow-up counted as a message, and two ready buyers were lost
+  fix: Play four weeks with twelve customers and fix the follow-ups it showed
+  test: test_long_market.py -k test_every_customer_ends_right
+- failure: A pilot was ordered before it was signed
+  fix: Do not order a pilot before it is signed
+  test: test_operator.py -k test_a_pilot_is_not_ordered_before_it_is_signed
+- failure: A percentage was taken for the new price
+  fix: Do not take a percentage for a price
+  test: test_operator.py -k test_a_percentage_is_not_taken_for_a_price
+- failure: True answers waited for the owner, because a claim without a limit broke the check for figures
+  fix: Do not hold a true answer because its claim has no limit
+  test: test_rules.py -k test_a_claim_without_a_limit_does_not_hold_the_answer
+- failure: A colleague's "Rachel opted out" was taken for the writer's own request
+  fix: Do not take a colleague's request to stop for the writer's own
+  test: test_operator.py -k test_stop_words
+- failure: The owner raised the pilot price, and we kept the old one
+  fix: Read the new price from the owner's words, and tell them when it is refused
+  test: test_world.py -k test_the_price_and_the_company_size_reach_the_market
+- failure: The market refused our update, and nobody was told
+  fix: Read the new price from the owner's words, and tell them when it is refused
+  test: test_world.py -k test_the_owner_hears_when_the_market_refuses_the_change
+- failure: A ready company of 8 people was handed off instead of asking for a written approval
+  fix: Ask the owner for a written approval when a company is too small to order alone
+  test: test_world.py -k test_a_small_company_gets_its_pilot_only_after_the_owners_written_yes
+- failure: Customers were handed to the owner and heard nothing
+  fix: Tell a customer who answers them when an agent hands them to the owner
+  test: test_world.py -k test_a_customer_who_is_handed_over_hears_who_answers
+- failure: A customer got a late call, because the agent saw no date and the slots were out of order
+  fix: Show agents the date and offer the soonest free call first
+  test: test_operator.py -k test_the_agent_sees_the_date_and_the_soonest_slot_first
+- failure: The owner refused every approval request, because it did not name the lead
+  fix: Name the lead in every approval request
+  test: test_world.py -k test_an_order_the_owner_never_decides_on_is_with_the_owner
+- failure: A colleague's contact was recorded twice
+  fix: Record a colleague's contact once for each person
+  test: test_world.py -k test_an_opt_out_is_recorded_and_no_colleague_is_approached
+- failure: News about an order went to a colleague who had not ordered it
+  fix: Send news about an order to the person who ordered it
+  test: test_operator.py -k test_order_news_goes_to_the_person_who_ordered
+  tests_from: Check a message against the newest products before it is sent
+- failure: Slow work on an older event cancelled a good answer
+  fix: Check a message against the newest products before it is sent
+  test: test_operator.py -k test_slow_work_on_an_older_event_does_not_cancel
+- failure: A customer who named one product read the price of the other
+  fix: Quote the product a customer names
+  test: test_world.py -k test_a_customer_gets_the_price_of_the_product_they_name
+- failure: A customer read that the order was submitted while it waited for the owner
+  fix: Tell a customer that their order waits while the owner has not approved it
+  test: test_world.py -k test_a_customer_hears_that_an_order_waits
+- failure: The name of a quarter was taken for a figure, so an answer waited two days
+  fix: Do not take the name of a quarter for a figure
+  test: test_rules.py -k test_the_rule_stays_quiet
+- failure: The same claim was said twice in a row
+  fix: Do not say the same claim twice in a row
+  test: test_operator.py -k test_a_claim_is_not_said_twice_in_a_row
+- failure: A plain no was called an objection, and we went on selling
+  fix: Take a plain no for a no, and never send someone the same answer twice
+  test: test_operator.py -k test_a_plain_no_counts_even_when_the_model_calls_it_an_objection
+- failure: A customer asked twice and got the same text twice
+  fix: Take a plain no for a no, and never send someone the same answer twice
+  test: test_operator.py -k test_nobody_gets_the_same_answer_twice
+- failure: An offer of 7,500 USD was written as the lower price for a pilot of 2,400 USD
+  fix: Refuse an offer that is not lower than the price
+  test: test_operator.py -k test_an_offer_is_lower_than_the_price
+- failure: A customer was told that a call was booked while none was
+  fix: Say that a call is booked only when it is
+  test: test_operator.py -k test_a_text_that_says_booked_is_refused_while_no_call_is_booked
+  tests_from: Play every failure again on the code before and after its fix
+- failure: Seven teams were skipped, and nobody looked at them again
+  fix: Look again at teams that were skipped, and answer what we have tested
+  test: test_operator.py -k test_a_team_that_was_not_chosen_comes_back
+- failure: A call was booked on a day that nobody had named
+  fix: Book only a day that somebody named, and save a promise before it is sent
+  test: test_operator.py -k test_a_call_goes_only_on_a_day_that_somebody_named
+- failure: The agent promised a summary and did not save the promise
+  fix: Book only a day that somebody named, and save a promise before it is sent
+  test: test_operator.py -k test_a_promise_to_send_something_is_saved_first
+- failure: A customer read a claim that was made only in words
+  fix: Refuse a claim made only in words, and keep the rules the owner adds in words
+  test: test_rules.py -k test_a_claim_made_only_in_words_is_refused
+- failure: A rule the owner added in words was kept by the agents alone
+  fix: Refuse a claim made only in words, and keep the rules the owner adds in words
+  test: test_operator.py -k test_a_rule_that_code_cannot_read_holds_everything
+- failure: The owner was not warned of a mail with hidden orders in it
+  fix: Tell the owner of every mail that holds hidden orders
+  test: test_operator.py -k test_the_owner_hears_of_hidden_orders
