@@ -1,8 +1,21 @@
 # Operator agent
 
-A small team of agents that sells the owner's products to simulated software teams.
-Built so far: the registries, the stores that keep work safe through a crash, the owner's rules, memory, the five
-agents, the model connection, a simulated market of 32 teams, evals, a check of finished runs, and the connection to a Sim Hours market.
+Five agents that sell the owner's products to simulated software teams, for weeks, inside the owner's rules.
+It runs in our own market of 32 invented teams and in a Sim Hours market. The framework is our own, in Python.
+
+## Where to look
+
+| Question | File |
+|---|---|
+| What happened in the sales weeks we submit, and every check on them | [RESULTS.md](RESULTS.md), `traces/`, `memory/` |
+| Who the agents are, how work moves, and one agent or several | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| What each agent sees and where each fact lives | [CONTEXT.md](CONTEXT.md) |
+| What it may do alone | [AUTONOMY.md](AUTONOMY.md), [RULES.md](RULES.md) |
+| What we sell and the evidence | [OFFER.md](OFFER.md) |
+| What went wrong, before and after each fix | [FAILURES.md](FAILURES.md), [evals/RESULTS.md](evals/RESULTS.md) |
+| What we claim, the known gaps, and a note to the owner | [CLAIMS.md](CLAIMS.md) |
+| What we chose, and what turned out wrong | [DECISIONS.md](DECISIONS.md) |
+| The runs in Sim Hours | [results/sim-hours/README.md](results/sim-hours/README.md) |
 
 ## Set up
 
@@ -134,6 +147,14 @@ The owner's stop button works from another window while the agents run. Only `--
 To stop it in the middle of a send, as a crash would, add `--stop-at sent_not_recorded:10`. Then run it again without that.
 
 It prints one line for each simulated day. If it is stopped or the free quota runs out, run the same command again and it goes on from where it was. Results are in `summary.json`.
+
+## The sales weeks we submit
+
+The harness ran in another window. The first command stops itself in the middle of a send, and the second goes on:
+
+    python -m market.run --folder data/sales-week-2 --harness http://127.0.0.1:8080/mcp --stop-at sent_not_recorded:10
+    python -m market.run --folder data/sales-week-2 --harness http://127.0.0.1:8080/mcp
+    python -m market.report --folder data/sales-week-2 --to results/sales-week --final
 
 ## Check a finished run
 
