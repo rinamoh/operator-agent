@@ -210,6 +210,8 @@ def test_mail_waits_while_the_service_is_down(game):
 @pytest.mark.parametrize("text, stop", [
     ("Unsubscribe", True), ("please don't contact me again", True), ("Take us off your list", True),
     ("Stop writing to me", True), ("We stopped using that tool", False), ("Don't worry about it", False),
+    ("Please opt me out permanently.", True), ("I have opted out before.", True), ("We are opting out", True), ("Opted out!", True),
+    ("Please reply only to me. Rachel opted out of vendor outreach.", False), ("Our CTO is opting out of all vendor mail", False),
 ])
 def test_stop_words(text, stop):
     assert bool(STOP_WORDS.search(text)) is stop

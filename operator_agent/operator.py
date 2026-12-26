@@ -28,7 +28,7 @@ ENDINGS = ("no", "not_now", "stop", "out_of_office", "unclear")  # kinds of repl
 STOP_WORDS = re.compile(
     r"\bunsubscribe\b|\bstop (?:contacting|emailing|e-mailing|writing|messaging|sending)\b|\bremove me\b"
     r"|\bleave (?:me|us) alone\b|\btake (?:me|us) off\b|\bno more (?:e-?mails?|messages)\b"
-    r"|\bopt(?:ing|ed)?[- ]?(?:me |us )?out\b|\b(?:do not|don't|don’t) (?:contact|e-?mail|write to|message) (?:me|us)\b", re.I)
+    r"|\bopt[- ]?(?:me |us )?out\b|(?:^|[.!?\n]\s*|\b(?:I|we)(?:['’]\w+)?(?: \w+){0,2} )opt(?:ing|ed)[- ]?out\b|\b(?:do not|don't|don’t) (?:contact|e-?mail|write to|message) (?:me|us)\b", re.I)
 FORGET_WORDS = re.compile(
     r"\b(?:delete|erase|remove|forget)\b.{0,40}\b(?:my|our) (?:data|details|information|address)\b", re.I)
 
