@@ -33,6 +33,12 @@ A price the owner has not approved for that customer (R3), a figure the agent wr
 In a Sim Hours market the owner's brief approves its own prices, so they go out alone. An order at the price in force
 does too, unless a rule or an answer from the owner's side asks for approval. Any other order still waits.
 
+## Where these levels come from
+
+Feng et al. (2025, *Levels of Autonomy for AI Agents*, arXiv 2506.12469) describe autonomy by the role of the person, and
+treat it as a design choice, separate from what the system is able to do. We read our levels their way: the owner is an
+approver where a tool waits, and an observer where it acts and tells.
+
 ## The traces that show it
 
 Written by `python -m market.report --final` from the submitted run.

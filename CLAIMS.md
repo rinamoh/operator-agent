@@ -39,6 +39,14 @@ What we say about the system, and the file that shows it. Figures from the submi
 - The pilot agent often tries to order again when an order changes. Code refuses it. It costs a model call.
 - The customer is not told of every change of an order. Once in Sim Hours nobody told them that it was live.
 
+**What is not connected**
+- A pilot order goes to a simulated delivery service, not to the running Week 2 harness. The product entry names the harness's
+  channel, and the order carries that name, but nobody has sent a real order through it.
+- The kill switch is worked by Sim Hours through its contract. The owner has no stop button of their own yet. Ending
+  the program also stops everything, and the work is saved.
+- Some fields in the registry are only information: the memory scopes of an agent, and the second measure of the goal. What an
+  agent really sees comes from its context list, and what it can write comes from its tools. Code does hold it to those two.
+
 **What we have not tested**
 - First messages in Sim Hours. In practice, research chose nobody to write to.
 - A crash in the middle of a send in Sim Hours. We tested it only in our own market.
@@ -55,4 +63,4 @@ Before you use it with real customers:
 1. Read the first messages yourself for two weeks. We have no proof yet that real teams like them.
 2. Give new rules as an entry in `registry/rules.yaml` with a check, not only in words, when breaking them would cost you.
 3. Look at the hand-offs every day. They hold the customers that the system decided not to answer alone.
-4. If something looks wrong, use the stop command. Nothing goes out after it, and the work is saved.
+4. Have a stop button and the real delivery channel built first. Until then, stop it by ending the program. The work is saved.

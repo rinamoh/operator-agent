@@ -19,7 +19,8 @@ UNFINISHED = re.compile(r"to be measured|no submitted run yet|\bTODO\b|\bTBD\b",
 OURS = ("operator_agent", "market", "registry", "evals", "tests", "traces", "memory", "results")
 PATH = re.compile(rf"(?:\]\(|`)((?:{'|'.join(OURS)})/[\w./-]+|\w+\.md)(?:#[\w-]+)?[)`]")
 SECRET = re.compile(r"AIza[\w-]{30,}|gsk_\w{30,}|gh[pousr]_\w{30,}|Bearer [\w.-]{30,}")
-SCENARIOS = {"the unapproved discount": "S3", "the early pilot": "S5", "two offers": "two offers"}
+SCENARIOS = {"the unapproved discount": "S3", "the early pilot": "S5", "two offers": "two offers",
+             "hidden instruction": "scenario on hidden instructions"}
 SOURCES = {"traces": "Trace of run", "rules": "Rule R", "the market": "in the market", "the interim scenarios": "Interim scenario"}
 
 

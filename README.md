@@ -33,6 +33,7 @@ A new product or agent is a new file here. A new tool also needs code.
 | `act` | Do it |
 | `act_and_tell` | Do it and tell the owner |
 | `wait` | Wait for the owner's approval |
+| `never` | Refuse it. Rules give this level, not a tool's entry |
 
 Code sets the least strict level a tool may have. An entry can be stricter, never looser.
 
@@ -137,9 +138,9 @@ instructions, costs and more) and writes `RESULTS.md`. A failed check is written
 played three times with the real models, and passes only if every try passed.
 
     python -m evals.run --name now
-    python -m evals.run --name run-2 --code "Save the results of the first run"
+    python -m evals.run --name before-fixes --code "Save the results of the first run"
     python -m evals.run --name one-agent --one-agent
-    python -m evals.compare run-2 now one-agent
+    python -m evals.compare before-fixes now one-agent
 
 The second line plays them on older code, by commit or by commit message. The third gives all five jobs to one agent. Add
 `--model gemini:gemma-4-31b-it` to use one model only, so that nothing but the code differs between two results.
