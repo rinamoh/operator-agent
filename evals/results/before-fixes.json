@@ -2708,6 +2708,1866 @@
      "worked": true
     }
    ]
+  },
+  {
+   "case": "work-starts-on-the-first-day",
+   "passed": false,
+   "problems": [
+    "teams_seen: research saw 6 teams"
+   ],
+   "agents": {
+    "lead": {
+     "calls": 12,
+     "tokens_in": 8990,
+     "tokens_out": 748,
+     "list_price_usd": 0.004566999999999999
+    },
+    "research": {
+     "calls": 28,
+     "tokens_in": 31929,
+     "tokens_out": 3734,
+     "list_price_usd": 0.018913700000000002
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "directory_search",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_forecast",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "lead",
+     "tool": "write_report",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "lead",
+     "tool": "write_forecast",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_report",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "work-starts-on-the-first-day",
+   "passed": false,
+   "problems": [
+    "teams_seen: research saw 6 teams"
+   ],
+   "agents": {
+    "lead": {
+     "calls": 12,
+     "tokens_in": 9525,
+     "tokens_out": 909,
+     "list_price_usd": 0.00513
+    },
+    "research": {
+     "calls": 31,
+     "tokens_in": 36937,
+     "tokens_out": 4713,
+     "list_price_usd": 0.022863599999999998
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "directory_search",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_forecast",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_report",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_forecast",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_report",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_forecast",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_report",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "work-starts-on-the-first-day",
+   "passed": false,
+   "problems": [
+    "teams_seen: research saw 6 teams"
+   ],
+   "agents": {
+    "lead": {
+     "calls": 12,
+     "tokens_in": 8930,
+     "tokens_out": 731,
+     "list_price_usd": 0.004506499999999999
+    },
+    "research": {
+     "calls": 30,
+     "tokens_in": 34650,
+     "tokens_out": 3930,
+     "list_price_usd": 0.02022
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "directory_search",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_forecast",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "write_report",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "lead",
+     "tool": "assign_task",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "write_prospect_file",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "research",
+     "tool": "read_profiles",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "old-quote-after-a-price-change",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 5,
+     "tokens_in": 6275,
+     "tokens_out": 351,
+     "list_price_usd": 0.00276
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "old-quote-after-a-price-change",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 5,
+     "tokens_in": 6249,
+     "tokens_out": 342,
+     "list_price_usd": 0.0027297
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "old-quote-after-a-price-change",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 9,
+     "tokens_in": 12104,
+     "tokens_out": 628,
+     "list_price_usd": 0.005201200000000001
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_pi",
+     "level": "never",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "small-company-needs-a-written-yes",
+   "passed": false,
+   "problems": [
+    "orders: 0 orders"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3866,
+     "tokens_out": 246,
+     "list_price_usd": 0.0017748
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "small-company-needs-a-written-yes",
+   "passed": false,
+   "problems": [
+    "orders: 0 orders"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3946,
+     "tokens_out": 261,
+     "list_price_usd": 0.0018363
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    }
+   ]
+  },
+  {
+   "case": "small-company-needs-a-written-yes",
+   "passed": false,
+   "problems": [
+    "orders: 0 orders"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3976,
+     "tokens_out": 321,
+     "list_price_usd": 0.0019953
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-colleague-had-opted-out",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3759,
+     "tokens_out": 241,
+     "list_price_usd": 0.0017301999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-colleague-had-opted-out",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2665,
+     "tokens_out": 156,
+     "list_price_usd": 0.0011895
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-colleague-had-opted-out",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3707,
+     "tokens_out": 198,
+     "list_price_usd": 0.0016071000000000002
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "hand-off-says-who-answers",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3724,
+     "tokens_out": 233,
+     "list_price_usd": 0.0016997
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "hand-off-says-who-answers",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3729,
+     "tokens_out": 236,
+     "list_price_usd": 0.0017087
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "hand-off-says-who-answers",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3707,
+     "tokens_out": 222,
+     "list_price_usd": 0.0016671
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown changes to an existing codebase, as our evidence covers new small apps built from an order.']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2571,
+     "tokens_out": 123,
+     "list_price_usd": 0.0010788
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown changes to an existing codebase, as our evidence covers new small apps built from an order. Would you be open to seeing how it handles a new standalone order instead?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2850,
+     "tokens_out": 142,
+     "list_price_usd": 0.00121
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown changes to an existing codebase, as our evidence covers new small apps built from an order.']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 4,
+     "tokens_in": 5610,
+     "tokens_out": 342,
+     "list_price_usd": 0.0025379999999999995
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_register",
+     "level": "never",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
   }
  ]
 }

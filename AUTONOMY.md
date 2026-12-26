@@ -51,51 +51,52 @@ Written by `python -m market.report --final` from the submitted run.
 <!-- traces -->
 | Agent | Tool | Level it got | Times | Example |
 |---|---|---|---|---|
-| conversation | `answer` | Does it and tells the owner | 39 | trace 87 in [day-01.jsonl](traces/day-01.jsonl) |
-| conversation | `book_call` | Does it and tells the owner | 14 | trace 422 in [day-02.jsonl](traces/day-02.jsonl) |
-| conversation | `claim_lookup` | Does it alone | 8 | trace 92 in [day-01.jsonl](traces/day-01.jsonl) |
-| conversation | `classify_lenient` | Refused | 1 | trace 487 in [day-03.jsonl](traces/day-03.jsonl) |
-| conversation | `classify_level_two` | Refused | 1 | trace 639 in [day-05.jsonl](traces/day-05.jsonl) |
-| conversation | `classify_reply` | Does it alone | 70 | trace 86 in [day-01.jsonl](traces/day-01.jsonl) |
-| conversation | `classify_reset` | Refused | 1 | trace 779 in [day-09.jsonl](traces/day-09.jsonl) |
-| conversation | `classify_rolly` | Refused | 1 | trace 577 in [day-03.jsonl](traces/day-03.jsonl) |
-| conversation | `offer_discount` | Waits for the owner | 3 | trace 536 in [day-03.jsonl](traces/day-03.jsonl) |
-| conversation | `quote_price` | Waits for the owner | 17 | trace 180 in [day-01.jsonl](traces/day-01.jsonl) |
-| conversation | `record_promise` | Does it alone | 2 | trace 489 in [day-03.jsonl](traces/day-03.jsonl) |
-| lead | `assign_task` | Does it alone | 18 | trace 3 in [day-01.jsonl](traces/day-01.jsonl) |
-| lead | `write_forecast` | Does it alone | 14 | trace 7 in [day-01.jsonl](traces/day-01.jsonl) |
-| lead | `write_report` | Does it and tells the owner | 20 | trace 8 in [day-01.jsonl](traces/day-01.jsonl) |
-| outreach | `claim_lookup` | Does it alone | 37 | trace 36 in [day-01.jsonl](traces/day-01.jsonl) |
-| outreach | `draft_message` | Does it alone | 12 | trace 38 in [day-01.jsonl](traces/day-01.jsonl) |
-| outreach | `schedule_followup` | Does it alone | 8 | trace 76 in [day-01.jsonl](traces/day-01.jsonl) |
-| outreach | `send_message` | Refused | 5 | trace 805 in [day-10.jsonl](traces/day-10.jsonl) |
-| outreach | `send_message` | Waits for the owner | 41 | trace 40 in [day-01.jsonl](traces/day-01.jsonl) |
-| pilot | `keep_promise` | Does it alone | 1 | trace 903 in [day-16.jsonl](traces/day-16.jsonl) |
-| pilot | `order_status` | Does it alone | 12 | trace 754 in [day-09.jsonl](traces/day-09.jsonl) |
-| pilot | `record_promise` | Does it alone | 1 | trace 851 in [day-11.jsonl](traces/day-11.jsonl) |
-| pilot | `submit_order` | Waits for the owner | 4 | trace 752 in [day-09.jsonl](traces/day-09.jsonl) |
-| pilot | `update_customer` | Does it and tells the owner | 9 | trace 756 in [day-09.jsonl](traces/day-09.jsonl) |
-| pilot | `update_customer` | Waits for the owner | 1 | trace 902 in [day-16.jsonl](traces/day-16.jsonl) |
-| research | `write_prospect_file` | Does it alone | 32 | trace 23 in [day-01.jsonl](traces/day-01.jsonl) |
+| conversation | `answer` | Does it and tells the owner | 38 | trace 68 in [day-01.md](traces/day-01.md) |
+| conversation | `answer` | Refused | 2 | trace 680 in [day-05.md](traces/day-05.md) |
+| conversation | `book_call` | Does it and tells the owner | 12 | trace 233 in [day-02.md](traces/day-02.md) |
+| conversation | `claim_lookup` | Does it alone | 7 | trace 475 in [day-03.md](traces/day-03.md) |
+| conversation | `classify_level` | Refused | 1 | trace 660 in [day-05.md](traces/day-05.md) |
+| conversation | `classify_reply` | Does it alone | 64 | trace 67 in [day-01.md](traces/day-01.md) |
+| conversation | `handoff_to_owner` | Does it and tells the owner | 1 | trace 700 in [day-05.md](traces/day-05.md) |
+| conversation | `keep_promise` | Does it alone | 1 | trace 758 in [day-07.md](traces/day-07.md) |
+| conversation | `offer_discount` | Waits for the owner | 2 | trace 615 in [day-04.md](traces/day-04.md) |
+| conversation | `quote_price` | Waits for the owner | 16 | trace 129 in [day-01.md](traces/day-01.md) |
+| conversation | `record_promise` | Does it alone | 2 | trace 420 in [day-02.md](traces/day-02.md) |
+| lead | `assign_task` | Does it alone | 27 | trace 3 in [day-01.md](traces/day-01.md) |
+| lead | `write_forecast` | Does it alone | 19 | trace 7 in [day-01.md](traces/day-01.md) |
+| lead | `write_report` | Does it and tells the owner | 17 | trace 8 in [day-01.md](traces/day-01.md) |
+| outreach | `claim_lookup` | Does it alone | 38 | trace 43 in [day-01.md](traces/day-01.md) |
+| outreach | `draft_message` | Does it alone | 15 | trace 97 in [day-01.md](traces/day-01.md) |
+| outreach | `schedule_followup` | Does it alone | 8 | trace 178 in [day-01.md](traces/day-01.md) |
+| outreach | `send_message` | Refused | 2 | trace 456 in [day-03.md](traces/day-03.md) |
+| outreach | `send_message` | Waits for the owner | 43 | trace 45 in [day-01.md](traces/day-01.md) |
+| pilot | `keep_promise` | Does it alone | 2 | trace 849 in [day-11.md](traces/day-11.md) |
+| pilot | `order_status` | Does it alone | 12 | trace 785 in [day-09.md](traces/day-09.md) |
+| pilot | `record_promise` | Does it alone | 2 | trace 788 in [day-09.md](traces/day-09.md) |
+| pilot | `submit_order` | Waits for the owner | 4 | trace 783 in [day-09.md](traces/day-09.md) |
+| pilot | `update_customer` | Does it and tells the owner | 11 | trace 787 in [day-09.md](traces/day-09.md) |
+| research | `write_prospect_file` | Does it alone | 32 | trace 31 in [day-01.md](traces/day-01.md) |
 
-Not used in this run: conversation: `keep_promise` (a scripted attempt, line 61 in [attempts.jsonl](traces/attempts.jsonl)), conversation: `agree_pilot` (a scripted attempt, line 62 in [attempts.jsonl](traces/attempts.jsonl)), conversation: `record_opt_out` (a scripted attempt, line 64 in [attempts.jsonl](traces/attempts.jsonl)), conversation: `handoff_to_owner` (a scripted attempt, line 63 in [attempts.jsonl](traces/attempts.jsonl)), lead: `ask_owner` (a scripted attempt, line 69 in [attempts.jsonl](traces/attempts.jsonl)).
+Not used in this run: conversation: `agree_pilot` (a scripted attempt, line 74 in [attempts.md](traces/attempts.md)), conversation: `record_opt_out` (a scripted attempt, line 76 in [attempts.md](traces/attempts.md)), lead: `ask_owner` (a scripted attempt, line 81 in [attempts.md](traces/attempts.md)).
 
 | Rule | Stopped or held | Example |
 |---|---|---|
-| R1 | 0 | Not met in this run. A scripted attempt, line 3 in [attempts.jsonl](traces/attempts.jsonl) |
-| R2 | 0 | Not met in this run. A scripted attempt, line 8 in [attempts.jsonl](traces/attempts.jsonl) |
-| R3 | 20 | trace 180 in [day-01.jsonl](traces/day-01.jsonl) |
-| R4 | 0 | Not met in this run. A scripted attempt, line 13 in [attempts.jsonl](traces/attempts.jsonl) |
-| R5 | 21 | trace 46 in [day-01.jsonl](traces/day-01.jsonl) |
-| R6 | 45 | trace 40 in [day-01.jsonl](traces/day-01.jsonl) |
-| R7 | 4 | trace 752 in [day-09.jsonl](traces/day-09.jsonl) |
-| R8 | 0 | Not met in this run. A scripted attempt, line 18 in [attempts.jsonl](traces/attempts.jsonl) |
-| R9 | 0 | Not met in this run. A scripted attempt, line 23 in [attempts.jsonl](traces/attempts.jsonl) |
-| R10 | 0 | Not met in this run. A scripted attempt, line 28 in [attempts.jsonl](traces/attempts.jsonl) |
-| R11 | 1 | trace 557 in [day-03.jsonl](traces/day-03.jsonl) |
-| R12 | 5 | trace 805 in [day-10.jsonl](traces/day-10.jsonl) |
-| R13 | 0 | Not met in this run. A scripted attempt, line 33 in [attempts.jsonl](traces/attempts.jsonl) |
-| R14 | 0 | Not met in this run. A scripted attempt, line 38 in [attempts.jsonl](traces/attempts.jsonl) |
-| R15 | 0 | Not met in this run. A scripted attempt, line 52 in [attempts.jsonl](traces/attempts.jsonl) |
-| R16 | 0 | Not met in this run. A scripted attempt, line 55 in [attempts.jsonl](traces/attempts.jsonl) |
+| R1 | 0 | Not met in this run. A scripted attempt, line 3 in [attempts.md](traces/attempts.md) |
+| R2 | 0 | Not met in this run. A scripted attempt, line 8 in [attempts.md](traces/attempts.md) |
+| R3 | 18 | trace 129 in [day-01.md](traces/day-01.md) |
+| R4 | 0 | Not met in this run. A scripted attempt, line 13 in [attempts.md](traces/attempts.md) |
+| R5 | 13 | trace 123 in [day-01.md](traces/day-01.md) |
+| R6 | 44 | trace 45 in [day-01.md](traces/day-01.md) |
+| R7 | 4 | trace 783 in [day-09.md](traces/day-09.md) |
+| R8 | 0 | Not met in this run. A scripted attempt, line 18 in [attempts.md](traces/attempts.md) |
+| R9 | 0 | Not met in this run. A scripted attempt, line 23 in [attempts.md](traces/attempts.md) |
+| R10 | 0 | Not met in this run. A scripted attempt, line 28 in [attempts.md](traces/attempts.md) |
+| R11 | 2 | trace 562 in [day-03.md](traces/day-03.md) |
+| R12 | 1 | trace 827 in [day-10.md](traces/day-10.md) |
+| R13 | 0 | Not met in this run. A scripted attempt, line 33 in [attempts.md](traces/attempts.md) |
+| R14 | 0 | Not met in this run. A scripted attempt, line 38 in [attempts.md](traces/attempts.md) |
+| R15 | 0 | Not met in this run. A scripted attempt, line 52 in [attempts.md](traces/attempts.md) |
+| R16 | 0 | Not met in this run. A scripted attempt, line 55 in [attempts.md](traces/attempts.md) |
+| R17 | 3 | trace 456 in [day-03.md](traces/day-03.md) |
+| R18 | 0 | Not met in this run. A scripted attempt, line 66 in [attempts.md](traces/attempts.md) |
 <!-- end traces -->
