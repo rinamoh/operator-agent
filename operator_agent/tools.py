@@ -73,6 +73,15 @@ NOT_YET = re.compile(r"\b(?:not|still|until|pending|yet to|waiting|once|as soon 
 LATER = re.compile(r"\b(?:later|next (?:week|month)|will)\b", re.I)
 
 
+PLAIN_NO = re.compile(r"^\s*no,? (?:thank you|thanks)\b|\bso,? (?:it is |that is )?(?:a )?no\b[.!\s]*$", re.I)
+OPEN_DOOR = re.compile(r"\?|\b(?:but|unless|if|until|though|however|yet|now)\b", re.I)
+
+
+def plain_no(text: str) -> bool:
+    """A refusal that leaves nothing open. In a sales week the model twice called one an objection and went on selling."""
+    return bool(PLAIN_NO.search(text)) and not OPEN_DOOR.search(text)
+
+
 def still_to_sign(text: str) -> str | None:
     """The sentence that says a signature or an approval on their side is still missing."""
     sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
@@ -104,6 +113,16 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return {"person_id": step.subject.person_id, "product_id": product["id"],
                 "product_version": product["version"], "text": written, "claims": claims,
                 "template": args.get("template"), "unasked": unasked, "quoted": quoted}
+
+    def answer(step: Step, args: dict) -> dict:
+        """A new mail needs a new answer. Someone who asked twice once got the same text twice."""
+        body = message(step, args, unasked=False)
+        if step.store.db.execute(
+                """SELECT 1 FROM outbox WHERE kind = 'email' AND status != 'refused' AND step_name != ?
+                   AND json_extract(body, '$.person_id') = ? AND json_extract(body, '$.text') = ?""",
+                (f"{step.name}:message", step.subject.person_id, body["text"])).fetchone():
+            raise ValueError("they already got exactly this text. Answer what they ask now, with a claim if one fits")
+        return body
 
     def about_the_order(step: Step, args: dict) -> dict:
         """While the order waits for the owner, code writes the message. In graded run 2 the agent wrote that it was submitted."""
@@ -208,6 +227,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         kind, subject = args["kind"], step.subject
         if kind not in REPLY_KINDS:
             raise ValueError(f"the kind must be one of {REPLY_KINDS}")
+        if kind in ("question", "objection") and plain_no(step.store.last_mail(subject.person_id)):
+            kind = "no"
         days = int(args.get("wait_days") or 0)
         with step.store.together():
             step.memory.remember("prospect", subject.person_id, "last_reply", kind, step.name, step.now)
@@ -225,6 +246,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                 if holding:
                     body = message(step, {"text": holding, "template": "holding-line"}, unasked=False)
                     save(step, body, False, "email", "message")
+        if kind != args["kind"]:
+            return {"saved": True, "as": "no", "next": "they said no. Thank them in one line and do not go on selling"}
         return {"saved": True}
 
     def record_promise(step, args, needs_owner):
@@ -266,7 +289,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         if not reply or step.store.db.execute("SELECT 1 FROM outbox WHERE step_name = ?", (f"{step.name}:message",)).fetchone():
             return
         try:
-            body = message(step, {"text": reply}, unasked=False)
+            body = answer(step, {"text": reply})
         except (KeyError, ValueError):
             return
         level = Policy(step.registry, step.memory).decide("act", step.subject.company_id, "email", body, step.now).level
@@ -312,6 +335,8 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
 
     def prepare_offer(step, args):
         """A model once wrote 25 for a discount of 25%, which would have offered a pilot for 25 dollars."""
+        if step.memory.recall("prospect", step.subject.person_id, "last_reply") == "no":
+            raise ValueError("they said no. Thank them and do not go on selling")
         product, amount = step.registry.products[step.subject.product_id], float(args["amount"])
         least = min(p["amount"] for p in (product["price"], product["pilot"]) if p) * value("lowest_offer_percent") / 100
         if amount < least:
@@ -412,7 +437,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         "send_message": Tool(f"Send a first message or a follow-up. {slots}", {"text": text, "template": text},
                              send, "email", lambda step, args: message(step, args, unasked=True)),
         "answer": Tool(f"Answer the person. {slots}", {"text": text}, send, "email",
-                       lambda step, args: message(step, args, unasked=False)),
+                       answer),
         "quote_price": Tool("Answer with our price. Write {price} or {pilot_price} where it belongs.",
                             {"text": text}, send, "email",
                             lambda step, args: message(step, args, unasked=False, may_quote=True)),

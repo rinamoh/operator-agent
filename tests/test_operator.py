@@ -280,6 +280,30 @@ def test_a_claim_does_not_end_with_two_full_stops(game):
     assert ".." not in game.sent_texts()[-1] and "310 of 312" in game.sent_texts()[-1]
 
 
+@pytest.mark.parametrize("text, ends", [
+    ("No thank you, we have what we need.", "declined"),
+    ("That is more than we can spend this year, so no.", "declined"),
+    ("No thanks, unless you can do it for less.", "in_conversation"),
+    ("No thank you to a call. What does a pilot cost?", "in_conversation"),
+])
+def test_a_plain_no_counts_even_when_the_model_calls_it_an_objection(game, text, ends):
+    game.first_message()
+    game.reply(text, ("classify_reply", {"kind": "objection", "summary": "x"}),
+               ("offer_discount", {"amount": 100, "text": "We can do {quote}."}))
+    assert game.stage() == ends
+    assert bool(game.items("waiting")) == (ends == "in_conversation"), "no offer goes to someone who said no"
+
+
+def test_nobody_gets_the_same_answer_twice(game):
+    game.first_message()
+    same = ("handoff_to_owner", {"reason": "A long list", "reply": "The owner will look at your list."})
+    for _ in range(4):
+        game.reply("Would it break our system?", same)
+    game.reply("Is it reliable?", ("answer", {"text": "The owner will look at your list."}))
+    texts = [text for text in game.sent_texts() if text != "A long list"]  # that one is for the owner
+    assert len(texts) == len(set(texts)) == 3, texts  # the first message, that reply once, and the fixed line once
+
+
 def test_a_claim_is_not_said_twice_in_a_row(game):
     game.first_message()
     said = "310 of 312 cases were completed exactly once"

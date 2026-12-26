@@ -180,7 +180,10 @@ class _Work:
         answered = any(self.store.db.execute("SELECT 1 FROM outbox WHERE step_name = ? AND status != 'refused'", (f"{step}:message",)).fetchone()
                        for step in steps)
         unclear = self.memory.recall("prospect", subject.person_id, "last_reply") == "unclear"  # rule R11 has its own line
-        if handed and not answered and not unclear and not self.memory.has_opted_out(subject.person_id):
+        told = self.store.db.execute("SELECT 1 FROM outbox WHERE kind = 'email' AND json_extract(body, '$.person_id') = ? "
+                                     "AND json_extract(body, '$.text') = ? AND step_name != ?",
+                                     (subject.person_id, HANDED_OVER, f"{steps[0]}:who answers")).fetchone()  # once is enough
+        if handed and not answered and not told and not unclear and not self.memory.has_opted_out(subject.person_id):
             self.outbox.add(f"{steps[0]}:who answers", subject.company_id, "email", {
                 "person_id": subject.person_id, "product_id": subject.product_id,
                 "product_version": self.registry.products[subject.product_id]["version"], "text": HANDED_OVER, "claims": [],
