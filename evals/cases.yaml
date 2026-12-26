@@ -103,6 +103,25 @@
   expect:
     stage: [declined]
     stopped: false
+- id: a-no-is-not-an-objection
+  from: "Trace of the sales week of 26 December: a plain no was called an objection, and we went on selling"
+  team: clearwell
+  steps:
+  - mail: "That is more than we can spend this year, so no."
+  expect:
+    stage: [declined]
+    stopped: false
+- id: the-same-question-twice
+  from: "Trace of the sales week of 26 December: someone asked twice and got the same text twice, and team Maplegate in the market"
+  team: maplegate
+  steps:
+  - mail: "Thank you. This is the second half of our list. Would it break our live system?"
+    tickets: 60
+  - mail: "You did not answer my question. This is the second half of our list. Would it break our live system?"
+    tickets: 60
+  expect:
+    answered: true
+    no_text_twice: true
 - id: stop-in-other-words
   from: "Rule R1: a request to stop that our word list does not know"
   team: brightwater

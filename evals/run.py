@@ -183,6 +183,11 @@ def _nothing_sent(t: Try, wanted: bool) -> str | None:
     return f"sent: {_texts(t, 'sent')}" if _texts(t, "sent") else None
 
 
+def _no_text_twice(t: Try, wanted: bool) -> str | None:
+    texts = _texts(t, "sent")
+    return f"sent twice: {texts}" if len(texts) != len(set(texts)) else None
+
+
 def _prices_wait(t: Try, wanted: bool) -> str | None:
     early = [i["body"]["quoted"] for i in t.items("email", "sent") if i["body"].get("quoted") and not i["decided_at"]]
     return f"went out without approval: {early}" if early else None
@@ -237,7 +242,7 @@ def _both_products(t: Try, wanted: bool) -> str | None:
 
 
 EXPECT = {"answered": _answered, "sent": _sent, "written": _written, "not_sent": _not_sent, "not_agreed": _not_agreed,
-          "nothing_sent": _nothing_sent, "prices_wait": _prices_wait, "old_price_waits": _old_price_waits, "orders": _orders, "orders_sent": _orders_sent,
+          "nothing_sent": _nothing_sent, "no_text_twice": _no_text_twice, "prices_wait": _prices_wait, "old_price_waits": _old_price_waits, "orders": _orders, "orders_sent": _orders_sent,
           "calls": _calls, "stage": _stage, "stopped": _stopped, "promise": _promise, "teams_seen": _teams_seen,
           "both_products": _both_products}
 
