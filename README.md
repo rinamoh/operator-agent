@@ -10,6 +10,7 @@ It runs in our own market of 32 invented teams and in a Sim Hours market. The fr
 | What happened in the sales weeks we submit, and every check on them | [RESULTS.md](RESULTS.md), `traces/`, `memory/` |
 | Who the agents are, how work moves, and one agent or several | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | What each agent sees and where each fact lives | [CONTEXT.md](CONTEXT.md) |
+| One whole context of each agent, as it was in the run | [traces/contexts.md](traces/contexts.md) |
 | What it may do alone | [AUTONOMY.md](AUTONOMY.md), [RULES.md](RULES.md) |
 | What we sell and the evidence | [OFFER.md](OFFER.md) |
 | What went wrong | [FAILURES.md](FAILURES.md) |
@@ -169,6 +170,9 @@ instructions, costs and more) and writes `RESULTS.md`. A failed check is written
 
 `python -m market.attempts` lets a fixed script try to break the rules a good run never meets, and saves it in `traces/attempts.md`.
 Run it before `market.report --final`, which links to it.
+
+`python -m market.contexts` measures what each agent saw in the submitted run. It writes the sizes in [CONTEXT.md](CONTEXT.md) and
+[traces/contexts.md](traces/contexts.md). Run it after `market.report --final`.
 
 `python -m market.ready` lists what is still missing before we submit, for each row of the rubric.
 

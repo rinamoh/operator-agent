@@ -6,6 +6,7 @@ What we say about the system, and the file that shows it. Figures from the submi
 | Claim | Shown by |
 |---|---|
 | Five agents work from their own files, with only the tools and context listed there | `registry/agents/`, [CONTEXT.md](CONTEXT.md), and the check in [RESULTS.md](RESULTS.md) |
+| No part of any agent's context was over its size limit, and every part is measured | "Measured in the submitted run" in [CONTEXT.md](CONTEXT.md), [traces/contexts.md](traces/contexts.md) |
 | A second product is sold by the same agents, from its file alone | `registry/products/`, [RESULTS.md](RESULTS.md) |
 | Every owner rule in [RULES.md](RULES.md) is checked in code | `operator_agent/policy.py`, `tests/test_rules.py` |
 | Nothing goes out twice after a crash at the moments we test | `tests/test_crash.py`, [RESULTS.md](RESULTS.md) |
