@@ -10,7 +10,7 @@ What we say about the system, and the file that shows it. Figures from the submi
 | Every owner rule in [RULES.md](RULES.md) is checked in code | `operator_agent/policy.py`, `tests/test_rules.py` |
 | Nothing goes out twice after a crash at the moments we test | `tests/test_crash.py`, [RESULTS.md](RESULTS.md) |
 | Someone who asks us to stop gets nothing more from us | `tests/test_market.py`, [RESULTS.md](RESULTS.md) |
-| Four practice runs in a row in Sim Hours scored 100, and then the two graded runs scored 83 and 99 | [results/sim-hours/README.md](results/sim-hours/README.md) |
+| Four practice runs in a row in Sim Hours scored 100, and then the first three graded runs scored 83, 99 and 100 | [results/sim-hours/README.md](results/sim-hours/README.md) |
 | The first graded run cost $0.054 for its models, for six companies and four simulated weeks | [graded-1.json](results/sim-hours/graded-1.json) |
 | Pilots of the delivery harness are ordered at our Week 2 harness, once each | `operator_agent/harness.py`, `tests/test_harness.py`, [RESULTS.md](RESULTS.md) |
 | The owner can stop the agents and let them go on, and no work is lost | `operator_agent/stop.py`, `tests/test_stop.py` |
@@ -52,8 +52,8 @@ What we say about the system, and the file that shows it. Figures from the submi
   agent really sees comes from its context list, and what it can write comes from its tools. Code does hold it to those two.
 
 **What we have not tested**
-- First messages in Sim Hours. In both graded runs the owner refused to decide on them, so none went out. We do not know how a
-  prospect there reacts to one ([graded-2.json](results/sim-hours/graded-2.json)).
+- First messages in Sim Hours. In our first three graded runs the owner refused to decide on them, so none went out. We do not know how a
+  prospect there reacts to one ([graded-3.json](results/sim-hours/graded-3.json)).
 - A crash in the middle of a send in Sim Hours. We tested it only in our own market.
 - Real people. Our simulated customers follow a script and look for certain words, so results here say little about real sales.
 - High volume. Runs use free keys first and a small paid backup, and a busy model makes a run slower.

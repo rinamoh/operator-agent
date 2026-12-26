@@ -67,11 +67,21 @@ It scored 99 ([graded-2.json](results/sim-hours/graded-2.json)). Only the first 
 
 | Failure | Before | What we changed | After |
 |---|---|---|---|
-| A colleague of someone who opted out wrote twice, and we recorded that contact twice. We believe this is the duplicate, because it is the only thing we did in both cases | Exactly once 91 in [graded-2.json](results/sim-hours/graded-2.json) | One record for each person | To be measured (graded run 3) |
-| A customer asked what Verified Change Delivery costs and read $400, the price of the other product. Research had chosen that one for them | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | Until we talk with a company, the product they name counts more than our choice | To be measured (graded run 3) |
-| A customer read that the order was submitted while it still waited for the owner | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | While an order waits, code writes the message | To be measured (graded run 3) |
-| A good answer was never sent. Slow work on an older event still used the old price list and cancelled it | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | Each check before sending reads the newest products | To be measured (graded run 3) |
-| News about an order went to a colleague who had not ordered it | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | News goes to the person who ordered | To be measured (graded run 3) |
+| A colleague of someone who opted out wrote twice, and we recorded that contact twice. We believe this is the duplicate, because it is the only thing we did in both cases | Exactly once 91 in [graded-2.json](results/sim-hours/graded-2.json) | One record for each person | Exactly once 100 ([graded-3.json](results/sim-hours/graded-3.json)) |
+| A customer asked what Verified Change Delivery costs and read $400, the price of the other product. Research had chosen that one for them | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | Until we talk with a company, the product they name counts more than our choice | He read $4,000, but research had not chosen the other product this time ([graded-3.json](results/sim-hours/graded-3.json)). `tests/test_world.py` covers that case |
+| A customer read that the order was submitted while it still waited for the owner | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | While an order waits, code writes the message | The customer read that the owner has to approve it first ([graded-3.json](results/sim-hours/graded-3.json)) |
+| A good answer was never sent. Slow work on an older event still used the old price list and cancelled it | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | Each check before sending reads the newest products | The answer went out, but we cannot tell whether two events crossed again ([graded-3.json](results/sim-hours/graded-3.json)). `tests/test_operator.py` covers that case |
+| News about an order went to a colleague who had not ordered it | No points lost ([graded-2.json](results/sim-hours/graded-2.json)) | News goes to the person who ordered | Both customers who ordered got their own news ([graded-3.json](results/sim-hours/graded-3.json)) |
+
+## What graded run 3 showed
+
+It scored 100 ([graded-3.json](results/sim-hours/graded-3.json)). The trace still showed two small faults.
+
+- An answer waited two days for the owner, who refused it, because it said "Q1" and our check took that for a figure. A
+  second answer went out. Now the check knows the name of a quarter (`tests/test_rules.py`). No run has shown this yet.
+- A customer asked if we hold a certificate. The agent wrote a true "no", but it also named our own certificate, which has a
+  number in it. The check held that text, so the customer read only that the owner will answer. We left this as it is: a
+  number in a certificate's name can also be a false claim, and waiting is the safer mistake.
 
 ## Found before it could happen
 

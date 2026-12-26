@@ -80,8 +80,7 @@ side limits what we publish, it does not. Both have a switch in `operator_agent/
 The owner's people answer one question at a time, and an answer can take 20 seconds. The two most useful questions are
 asked before the first event. An event waits at most 45 seconds for the next ones. The others are asked between events.
 
-What we have not seen in a real run yet: an approved discount and an approved request.
-`tests/practice_market.py` marks these as guesses.
+What we have not seen in a real run yet: an approved discount. `tests/practice_market.py` marks this as a guess.
 
 ## Rules, memory and the executor
 
