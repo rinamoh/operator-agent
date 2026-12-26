@@ -12,7 +12,10 @@ It runs in our own market of 32 invented teams and in a Sim Hours market. The fr
 | What each agent sees and where each fact lives | [CONTEXT.md](CONTEXT.md) |
 | What it may do alone | [AUTONOMY.md](AUTONOMY.md), [RULES.md](RULES.md) |
 | What we sell and the evidence | [OFFER.md](OFFER.md) |
-| What went wrong, before and after each fix | [FAILURES.md](FAILURES.md), [evals/RESULTS.md](evals/RESULTS.md) |
+| What went wrong | [FAILURES.md](FAILURES.md) |
+| Each fix, played three times before and three times after | [evals/FIXES.md](evals/FIXES.md) |
+| The same 28 cases on each version of the agents, with every try | [evals/RESULTS.md](evals/RESULTS.md), `evals/results/` |
+| Every step the agents took | `traces/day-01.md` to `traces/day-28.md`, [traces/outbox.md](traces/outbox.md), [traces/attempts.md](traces/attempts.md) |
 | What we claim, the known gaps, and a note to the owner | [CLAIMS.md](CLAIMS.md) |
 | What we chose, and what turned out wrong | [DECISIONS.md](DECISIONS.md) |
 | The runs in Sim Hours | [results/sim-hours/README.md](results/sim-hours/README.md) |
@@ -104,8 +107,8 @@ What we have not seen in a real run yet: an approved discount. `tests/practice_m
 - `operator_agent/executor.py`: the loop that runs every agent.
 - `operator_agent/defaults.py`: every number we chose ourselves, with who chose it and why.
 
-Known limits: code can spot prices and figures, but not a claim made in words only ("it never fails"). A price written
-in an unusual way can also get past the text check.
+Known limits: code finds prices, figures and praise ("it never fails") by their words. One written in an unusual way can get
+past the text check.
 
 ## The agents and the model
 
@@ -152,9 +155,9 @@ It prints one line for each simulated day. If it is stopped or the free quota ru
 
 The harness ran in another window. The first command stops itself in the middle of a send, and the second goes on:
 
-    python -m market.run --folder data/sales-week-3 --harness http://127.0.0.1:8080/mcp --stop-at sent_not_recorded:10
-    python -m market.run --folder data/sales-week-3 --harness http://127.0.0.1:8080/mcp
-    python -m market.report --folder data/sales-week-3 --to results/sales-week --final
+    python -m market.run --folder data/sales-week-4 --harness http://127.0.0.1:8080/mcp --stop-at sent_not_recorded:10
+    python -m market.run --folder data/sales-week-4 --harness http://127.0.0.1:8080/mcp
+    python -m market.report --folder data/sales-week-4 --to results/sales-week --final
 
 ## Check a finished run
 
@@ -164,10 +167,13 @@ It counts everything from the run's databases, checks what we promise (sizes, ap
 instructions, costs and more) and writes `RESULTS.md`. A failed check is written down too. With `--final` it also writes
 `RESULTS.md`, `traces/`, `memory/` and the trace table in `AUTONOMY.md` in the main folder.
 
-`python -m market.attempts` lets a fixed script try to break the rules a good run never meets, and saves it in `traces/attempts.jsonl`.
+`python -m market.attempts` lets a fixed script try to break the rules a good run never meets, and saves it in `traces/attempts.md`.
 Run it before `market.report --final`, which links to it.
 
 `python -m market.ready` lists what is still missing before we submit, for each row of the rubric.
+
+Our scripts count from `.json` and `.jsonl` files. `python -m market.pages` writes the same records as `.md` pages beside them, and
+the documents link to those. The scripts above run it themselves.
 
 ## Evals
 
@@ -177,10 +183,14 @@ played three times with the real models, and passes only if every try passed.
     python -m evals.run --name now
     python -m evals.run --name before-fixes --code "Save the results of the first run"
     python -m evals.run --name one-agent --one-agent
-    python -m evals.compare before-fixes before-old-quote before-signed-fix before-plain-no before-last-fixes final now five-agents one-agent
+    python -m evals.compare before-fixes before-old-quote before-signed-fix before-plain-no before-last-fixes before-words final now five-agents one-agent
 
-`final` is the code we submit. Every other name is older code. `five-agents` is
-the code of `now` with one smaller model, and there no promise was saved.
+`final` is the code we submit. Every other name is older code, and [evals/RESULTS.md](evals/RESULTS.md) says which commit it ran.
+
+    python -m evals.replay
+
+This plays each failure of `evals/fixes.yaml` three times on the code just before its fix and three times just after it, without a
+model, and writes [evals/FIXES.md](evals/FIXES.md).
 
 The second line plays them on older code, by commit or by commit message. The third gives all five jobs to one agent. Add
 `--model gemini:gemma-4-31b-it` to use one model only, so that nothing but the code differs between two results.

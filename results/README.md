@@ -1,6 +1,6 @@
 # Results of each run
 
-Each folder holds what one run wrote: `summary.json`, and memory at the end of each week.
+Each folder holds what one run wrote: its summary (`summary.md`, and `summary.json` for our scripts) and memory at the end of each week.
 
 ## run-1-before: 24 December 2026, before any fix
 
@@ -69,10 +69,20 @@ What went wrong, read from the trace:
 We changed 1, 2, 3 and 5 ([FAILURES.md](../FAILURES.md)) and ran the four weeks once more. A claim without a figure, as
 in 4, can still go out.
 
+## run-5: 26 December 2026, the first run we submitted
+
+Same market and model. 14 calls booked (goal 6), 4 pilots ordered, 109 emails, all 32 teams written to and 29 ended right. 288 model
+calls for 0.18 USD ([run-5/summary.md](run-5/summary.md)).
+
+What went wrong, read from the trace:
+
+1. The change for 3 did not work: Birchway and Willowbank were offered the review again, and Moorland too. An instruction was not
+   enough. [CLAIMS.md](../CLAIMS.md) says what that costs.
+2. Birchway read "It consistently repeats the same results on the same specification and inputs". We have no evidence for that.
+3. The owner's rule about Fridays was kept, but only because the agents had read it. No code checked it.
+
+We put 2 and 3 into code (rules R17 and R18) and ran the four weeks again.
+
 ## sales-week: 26 December 2026, the run we submit
 
-Same market and model, and the same code as the evals named `final`. 14 calls booked (goal 6), 4 pilots ordered, 109 emails, all 32
-teams written to and 29 ended right. 288 model calls for 0.18 USD. The checks and figures are in [RESULTS.md](../RESULTS.md).
-
-The change for 3 did not work: Birchway and Willowbank were offered the review again, and Moorland too. An instruction was
-not enough. [CLAIMS.md](../CLAIMS.md) says what that cost.
+Same market and model, and the same code as the evals named `final`. The figures and the checks are in [RESULTS.md](../RESULTS.md).

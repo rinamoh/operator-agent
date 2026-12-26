@@ -42,7 +42,7 @@ approver where a tool waits, and an observer where it acts and tells.
 
 Some lines were not met in the submitted run. They link to a scripted attempt instead: a fixed script in place of the model
 tries to break that rule, in the same code (`python -m market.attempts`). The stop button is there too: look for
-`"stop button"` in [attempts.jsonl](traces/attempts.jsonl).
+`"stop button"` in [attempts.md](traces/attempts.md).
 
 ## The traces that show it
 

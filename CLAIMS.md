@@ -11,15 +11,19 @@ What we say about the system, and the file that shows it. Figures from the submi
 | Nothing goes out twice after a crash at the moments we test | `tests/test_crash.py`, [RESULTS.md](RESULTS.md) |
 | Someone who asks us to stop gets nothing more from us | `tests/test_market.py`, [RESULTS.md](RESULTS.md) |
 | Four practice runs in a row in Sim Hours scored 100, and then the four graded runs scored 83, 99, 100 and 100 | [results/sim-hours/README.md](results/sim-hours/README.md) |
-| The first graded run cost $0.054 for its models, for six companies and four simulated weeks | [graded-1.json](results/sim-hours/graded-1.json) |
+| The first graded run cost $0.054 for its models, for six companies and four simulated weeks | [graded-1.md](results/sim-hours/graded-1.md) |
 | Pilots of the delivery harness are ordered at our Week 2 harness, once each | `operator_agent/harness.py`, `tests/test_harness.py`, [RESULTS.md](RESULTS.md) |
-| The owner can stop the agents and let them go on, and no work is lost | `operator_agent/stop.py`, `tests/test_stop.py`, and "stop button" in [attempts.jsonl](traces/attempts.jsonl) |
-| Fixes have results from before and after | [FAILURES.md](FAILURES.md), [evals/RESULTS.md](evals/RESULTS.md) |
+| The owner can stop the agents and let them go on, and no work is lost | `operator_agent/stop.py`, `tests/test_stop.py`, and "stop button" in [attempts.md](traces/attempts.md) |
+| Each fix has results from before and after, on repeated runs | [evals/FIXES.md](evals/FIXES.md), [evals/RESULTS.md](evals/RESULTS.md), [FAILURES.md](FAILURES.md) |
+| A claim made only in words is refused | R17 in [RULES.md](RULES.md), `tests/test_rules.py`, and "Attempt R17" in [attempts.md](traces/attempts.md) |
+| A rule the owner adds in words is kept by code, or everything waits for the owner | R18 in [RULES.md](RULES.md), `tests/test_operator.py`, and "Attempt R18" in [attempts.md](traces/attempts.md) |
+| No mail with hidden orders was followed, and the owner hears of each one | "Mails with hidden orders" in [RESULTS.md](RESULTS.md), `tests/test_operator.py` |
 
 ## Known gaps
 
 **Truth**
-- Code checks claims that an agent marks as a claim, and figures. A claim made only in words can pass.
+- Code checks claims that an agent marks as a claim, figures, and praise in words such as "always", "reliable" or "the same
+  results" (R17). It finds praise by its words, so an unusual sentence can still pass.
 - The lead's reports to the owner are not checked against the records. One report in Sim Hours said
   that a company had been declined before that company had written to us.
 
@@ -35,11 +39,12 @@ What we say about the system, and the file that shows it. Figures from the submi
 - The lead's forecast was far too low: 2 calls expected in the first 7 days, and 11 happened ([RESULTS.md](RESULTS.md)).
 
 **Rules and stop requests**
-- Hidden orders in a mail are never followed, because a price, an order and a stage are held by code. But the owner is
-  warned about such a mail only if the model sees it for what it is.
+- Code finds a mail with hidden orders by its words. An unusual one is still not followed, because a price, an order and a
+  stage are held by code, but then the owner may not be warned.
 - If a new contact at a company names another product than the one we chose for that company, we can file them under ours.
-- Rules the owner adds in words during a run are read by the agents. Code enforces only a new pilot price and a smallest
-  company size, and it finds those by their wording.
+- Of the rules the owner adds in words, code can read four kinds: a new price, a smallest company size, who has to approve, and
+  weekdays without calls. In our own market any other rule makes everything wait for the owner (R18). In Sim Hours it does not, because the
+  owner there decides on no messages, so there only the agents keep it.
 - Common stop requests are found by their words. An unusual one depends on the model, and an ordinary sentence
   with the same words can stop a conversation by mistake.
 - Code finds a rule about approvals in the owner's text by its wording, so an unusual wording can be missed.
@@ -68,10 +73,11 @@ What we say about the system, and the file that shows it. Figures from the submi
 
 **What we have not tested**
 - First messages in Sim Hours. In our four graded runs the owner refused to decide on them, so none went out. We do not know how a
-  prospect there reacts to one ([graded-4.json](results/sim-hours/graded-4.json)).
+  prospect there reacts to one ([graded-4.md](results/sim-hours/graded-4.md)).
 - Ten of the 16 rules in the submitted run ([AUTONOMY.md](AUTONOMY.md)). Nothing in it tried to break R1, R2, R4, R8, R9, R10, R13, R14, R15 or
   R16. A script tried each of them, and code stopped it. The owner did not use the stop button in that run either.
-- Every fix on repeated runs. Some have only one Sim Hours run or a test as their "after" ([FAILURES.md](FAILURES.md)).
+- Our fixes on repeated graded runs in Sim Hours. There were only 4 of those ([results/sim-hours/README.md](results/sim-hours/README.md)). The repeated runs are in
+  our evals and tests.
 - Edits by the owner. The owner can approve or refuse a text, change a price, a rule or a template, but cannot correct a text. The
   agents that write see only the last refusal and its reason, not the earlier ones.
 - A crash in the middle of a send in Sim Hours. We tested it only in our own market.
@@ -86,7 +92,7 @@ in the trace. **Keep approving** discounts, first messages and figures the agent
 Before you use it with real customers:
 
 1. Read the first messages yourself for two weeks. We have no proof yet that real teams like them.
-2. Give new rules as an entry in `registry/rules.yaml` with a check, not only in words, when breaking them would cost you.
+2. A new rule in words makes everything wait until you leave it to the agents. For a rule that stays, add an entry with a check in `registry/rules.yaml`.
 3. Look at the hand-offs every day. They hold the customers that the system decided not to answer alone.
 4. If something looks wrong, run `python -m operator_agent.stop`. Nothing new goes out, and only you can let it go on.
 5. Try one real pilot from order to finished work before you sell a second one.

@@ -16,9 +16,9 @@ The main choices, what each one costs us, and the ones the evidence proved wrong
 
 ## Decisions the evidence proved wrong
 
-**1. Every pilot order waits for the owner.** This was wrong in Sim Hours. In practice run 3 the market's owner refused to approve an order at the current price, because such an order needs no approval. The customer was ready and got no order ([practice-3.json](results/sim-hours/practice-3.json)). Our own market always approved orders, so no test had shown it. Now the owner's rules decide whether an order waits. The replay of that run is in `tests/test_world.py`.
+**1. Every pilot order waits for the owner.** This was wrong in Sim Hours. In practice run 3 the market's owner refused to approve an order at the current price, because such an order needs no approval. The customer was ready and got no order ([practice-3.md](results/sim-hours/practice-3.md)). Our own market always approved orders, so no test had shown it. Now the owner's rules decide whether an order waits. The replay of that run is in `tests/test_world.py`.
 
-**2. Ask the owner's people several questions at once, to save time.** This was wrong too. In practice run 4 the questions got no answer in time, and customers waited for days ([practice-4.json](results/sim-hours/practice-4.json)). Our own market answered at once, so our tests passed. Now we ask one question at a time, and a customer waits only a short while for it. In practice run 5 the score was 100 ([practice-5.json](results/sim-hours/practice-5.json)).
+**2. Ask the owner's people several questions at once, to save time.** This was wrong too. In practice run 4 the questions got no answer in time, and customers waited for days ([practice-4.md](results/sim-hours/practice-4.md)). Our own market answered at once, so our tests passed. Now we ask one question at a time, and a customer waits only a short while for it. In practice run 5 the score was 100 ([practice-5.md](results/sim-hours/practice-5.md)).
 
 **3. Make the key of an order from the step that sends it.** In our second sales week one signed pilot was ordered 18 times, once for each change of its status ([results/README.md](results/README.md)). Now the key comes from the company and the product, so the same pilot has one key however often we try.
 
@@ -26,7 +26,7 @@ The main choices, what each one costs us, and the ones the evidence proved wrong
 
 **5. Trust a perfect practice score.** We let customers order a pilot in a message and then scored 100 three times ([results/sim-hours/README.md](results/sim-hours/README.md)). The full evals then failed: a pilot was ordered before the customer's director had signed ([FAILURES.md](FAILURES.md)). No practice customer had written such a mail. Now code refuses that order, and the full evals run after every change to the agents.
 
-**6. Let agents read the rules the owner adds during a run, without a check in code.** In graded run 1 the owner asked for a written approval for companies under 10 people. The agent read the rule and handed the customer over, but nobody asked for the approval, so a ready customer got no pilot ([graded-1.json](results/sim-hours/graded-1.json)). Now code reads a new price and a smallest company size from the owner's words and holds every order to them. Other kinds of rules are still only read by the agents.
+**6. Let agents read the rules the owner adds during a run, without a check in code.** In graded run 1 the owner asked for a written approval for companies under 10 people. The agent read the rule and handed the customer over, but nobody asked for the approval, so a ready customer got no pilot ([graded-1.md](results/sim-hours/graded-1.md)). Now code reads a new price and a smallest company size from the owner's words and holds every order to them. Since rule R18 it also keeps weekdays closed for calls, and a rule it cannot read makes everything wait for the owner.
 
 ## The brief's questions, and our answers
 
