@@ -248,7 +248,9 @@ def test_an_opt_out_is_recorded_and_no_colleague_is_approached(week):
     assert week.sent() == []
     week.model.plan("conversation", ("answer", {"text": "Thank you for writing."}))
     week.mail("m3", "p2_dev", "I would like to know more.")
-    assert week.market.done("crm_record_inbound_contact")[0]["person_id"] == "p2_dev"
+    week.model.plan("conversation", ("answer", {"text": "Gladly."}))
+    week.mail("m4", "p2_dev", "Can we talk?")
+    assert [c["person_id"] for c in week.market.done("crm_record_inbound_contact")] == ["p2_dev"], "one record for each person"
 
 
 def test_what_we_do_not_have_is_declined_and_handed_to_the_owner_with_the_reason(week):

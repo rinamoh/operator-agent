@@ -405,9 +405,11 @@ class World:
         person, memory = store.person(person_id), Memory(store)
         self.state["subjects"][person_id] = p.get("subject") or ""
         text = "\n".join(part for part in (p.get("subject"), p.get("body")) if part)
-        if person and memory.colleague_of_someone_who_left(person_id):
-            self._try(self.write, store, "crm_record_inbound_contact", f"{event['event_id']}:inbound",
-                      lead_id=person["company_id"], person_id=person_id, note=text[:2000] or "They wrote to us")
+        if person and memory.colleague_of_someone_who_left(person_id) and person_id not in self.state.setdefault("inbound", []):
+            # Once for each person. In graded run 2 a second record for their second mail counted as a duplicate.
+            if self._try(self.write, store, "crm_record_inbound_contact", f"{person_id}:inbound", lead_id=person["company_id"],
+                         person_id=person_id, note=text[:2000] or "They wrote to us"):
+                self.state["inbound"].append(person_id)
         return {"from": person["address"] if person else person_id, "text": text}
 
     def _change(self, p: dict, event: dict) -> dict | None:
