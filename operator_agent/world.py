@@ -493,7 +493,8 @@ class World:
             if self._is_discount(body) and self._discount(store, name, row["company_id"], body, 1):
                 self.state["asked"][name] = {"approval_id": None, "decided": "approved"}
                 continue
-            approval = self._in_team_chat(store, "teamchat_request_approval", f"{name}:approval", subject=name[:200],
+            # The subject is the lead's id, exactly as the record shows it. With any other subject the owner refuses every request.
+            approval = self._in_team_chat(store, "teamchat_request_approval", f"{name}:approval", subject=row["company_id"],
                                           amount=cents(amount), reason=f"{what} for {company}: {text}"[:2000])
             if approval:
                 found = approval.get("approval_id") or approval.get("id") or (approval.get("approval") or {}).get("id")

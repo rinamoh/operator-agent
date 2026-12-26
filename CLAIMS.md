@@ -52,8 +52,8 @@ What we say about the system, and the file that shows it. Figures from the submi
   agent really sees comes from its context list, and what it can write comes from its tools. Code does hold it to those two.
 
 **What we have not tested**
-- First messages in Sim Hours. In our graded run there we asked the owner to approve each one, and they refused all of them because
-  they only decide exceptions. So we do not know how a prospect there reacts to one.
+- First messages in Sim Hours. In our graded run there the owner refused all of our requests to send one. We had named each
+  request in our own way, and the market only recognises the lead's id. So we do not know how a prospect there reacts to one.
 - A crash in the middle of a send in Sim Hours. We tested it only in our own market.
 - Real people. Our simulated customers follow a script and look for certain words, so results here say little about real sales.
 - High volume. Runs use free keys first and a small paid backup, and a busy model makes a run slower.

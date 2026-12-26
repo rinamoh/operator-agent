@@ -520,6 +520,21 @@ def test_the_owner_hears_when_the_market_refuses_the_change(week):
     assert any("refused your change" in note["text"] for note in notes.values())
 
 
+def test_a_first_message_approved_after_they_wrote_to_us_does_not_go_out(week):
+    week.model.plan("lead", ("assign_task", {"agent": "research", "product_id": "product-a", "teams": 6}),
+                    ("assign_task", {"agent": "outreach", "product_id": "product-a", "teams": 6}))
+    week.model.plan("research", ("write_prospect_file", {"company_id": "p2", "person_id": "p2_ops", "why_it_fits": "Small team",
+                                                         "facts": ["20 people"]}))
+    week.model.plan("outreach", ("send_message", {"text": "{claim:ev-gate} How do you test changes today?"}))
+    week.deliver("tick-1", "tick", day=1)
+    assert week.market.approvals["apr_1"]["subject"] == "p2"
+    week.model.plan("conversation", ("answer", {"text": "Gladly. {claim:ev-gate}"}))
+    week.mail("m1", "p2_ops", "Hi, how do you test changes?")
+    before = len(week.sent())
+    week.decide("approved")
+    assert before == 1 and len(week.sent()) == before
+
+
 def small(week, size=8):
     """The owner changed the rules, and the smallest company wants a pilot."""
     week.market.crm_list_leads = lambda: week.market.service("crm_list_leads", {"leads": [
@@ -540,7 +555,7 @@ def test_a_small_company_gets_its_pilot_only_after_the_owners_written_yes(tmp_pa
     week = small(Week(tmp_path))
     assert week.sent() == [("p1_cto", "The pilot is 5,000 USD for one pilot. Our owner has to approve it first.")]
     asked = week.market.approvals["apr_1"]
-    assert asked["amount"] == 500000 and "8 people" in asked["reason"]
+    assert asked["amount"] == 500000 and "8 people" in asked["reason"] and asked["subject"] == "p1"
     assert not week.market.done("crm_submit_delivery_order")
     asked["status"] = "approved"  # only a chat message says that the owner decided
     week.day = 4
