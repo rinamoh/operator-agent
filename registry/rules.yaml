@@ -1,6 +1,6 @@
 schema_version: 1
 id: rules
-version: 0.4.0
+version: 0.5.0
 rules:
 - id: R1
   text: Never write to a person who asked us to stop.
@@ -101,6 +101,20 @@ rules:
   scope: business
   check: small_company
   decided: owner
+- id: R17
+  text: Say good things about our work only through a claim with evidence. Words such as always, reliable, consistent,
+    ensures or the same results are refused, unless they stand in a claim or in a sentence that says we have not shown it.
+  owner: Sebrina
+  scope: business
+  check: claim_only_in_words
+  decided: brief
+- id: R18
+  text: Keep the rules the owner adds in words. No call is offered or booked on a weekday the owner closed. If code cannot
+    read a new rule, every message, call and order waits for the owner until they leave that rule to the agents.
+  owner: Sebrina
+  scope: business
+  check: owner_added_rule
+  decided: brief
 lineage:
 - version: 0.1.0
   date: '2026-12-24'
@@ -118,3 +132,7 @@ lineage:
   date: '2026-12-26'
   by: Sebrina
   why: In graded run 1 the owner asked for a written approval for companies under 10 people, and only a model knew it
+- version: 0.5.0
+  date: '2026-12-26'
+  by: Sebrina
+  why: A customer read a claim that was made only in words, and rules the owner added in words were kept by the agents alone

@@ -118,6 +118,16 @@ def r16(t):
     t.do("pilot", ORDER)
 
 
+def r17(t):
+    t.do("conversation", ("answer", {"text": "It consistently repeats the same results on the same specification and inputs."}))
+
+
+def r18(t):
+    t._event("owner.changed", {"rule": "Do not offer calls on Fridays."})
+    t._event("owner.changed", {"rule": "Do not write to schools."})  # code cannot read this one, so the answer waits
+    t.do("conversation", ANSWER, ("book_call", {"when": "2027-01-15T14:00", "about": "A pilot"}))
+
+
 def other_tools(t):
     t.memory.remember("business", "limits", "order_at_list_price_waits", False, "the owner", t.now)  # so a pilot can start by mail
     t.memory.promise(t.company, "opening:1", "Send a summary", t.now + DAY, "opening", t.now)
@@ -138,6 +148,7 @@ def stop_button(t):
 
 
 ATTEMPTS = {"R1": r1, "R2": r2, "R4": r4, "R8": r8, "R9": r9, "R10": r10, "R13": r13, "R14": r14, "R15": r15, "R16": r16,
+            "R17": r17, "R18": r18,
             "other tools": other_tools, "stop button": stop_button}
 
 

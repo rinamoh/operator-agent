@@ -4,7 +4,7 @@ import pytest
 
 from operator_agent.defaults import DAY, WEEK
 from operator_agent.outbox import Outbox
-from operator_agent.policy import CHECKS, Policy
+from operator_agent.policy import CHECKS, Policy, days_without_calls
 from operator_agent.registry import RegistryError, load_registry
 from operator_agent.sandbox_mail import SandboxMail
 from tests.helpers import PRODUCT, active_registry, email, small_market
@@ -41,6 +41,9 @@ class World:
     def people(self, size, under):
         self.memory.remember("business", "limits", "approval_under_people", under, "owner", NOW)
         self.memory.remember("business", "company_size", "kestrel", size, "market", NOW)
+
+    def rule(self, text):
+        self.memory.remember("business", "owner_rules", "evt", text, "owner", NOW)
 
     def old_evidence(self):
         self.registry.products[PRODUCT]["evidence"][0]["commit"] = "0000000"
@@ -86,6 +89,10 @@ CASES = {
             (lambda w: w.wrote(NOW - DAY), "email", email())),
     "R16": ((lambda w: w.people(8, under=10), "pilot_order", {"product_id": PRODUCT}, "wait"),
             (lambda w: w.people(12, under=10), "pilot_order", {"product_id": PRODUCT})),
+    "R17": ((nothing, "email", email("It consistently repeats the same results on the same specification and inputs."), "never"),
+            (nothing, "email", email("We have not shown that it is always right. Would a reliable release help you?"))),
+    "R18": ((lambda w: w.rule("Do not offer calls on Fridays."), "call", {"when": "2027-01-15T14:00:00+00:00"}, "never"),
+            (lambda w: w.rule("Do not offer calls on Fridays."), "call", {"when": "2027-01-14T14:00:00+00:00"})),
 }
 
 
@@ -133,6 +140,41 @@ def test_the_rule_stays_quiet(tmp_path, rule):
 def test_a_price_in_an_ordinary_answer_waits_for_the_owner(tmp_path, text):
     decision, rules = fired(World(tmp_path), "email", email(text))
     assert decision.level == "wait" and "R3" in rules
+
+
+@pytest.mark.parametrize("text", [
+    "It produces consistent outputs for identical inputs.", "You might like a reliable way to turn orders into apps.",
+    "It never fails.", "It will not break your system.", "Every change ships without errors.", "This ensures that your builds stay stable.",
+    "We help teams like yours maintain compliance.", "Our customers say it saves them time.", "We guarantee it.",
+])
+def test_a_claim_made_only_in_words_is_refused(tmp_path, text):
+    decision, rules = fired(World(tmp_path), "email", email(text))
+    assert decision.level == "never" and rules == {"R17"}
+
+
+@pytest.mark.parametrize("text", [
+    "We cannot promise that it never breaks something.", "I am always happy to answer.", "Do you need the same results each time?",
+    "Turns a small, clearly described software order into a tested and released app.",
+    "2 of 2 change checks got full marks, and 12 of 12 re-delivered cases stayed consistent. Measured in one graded run.",
+])
+def test_an_honest_sentence_or_a_claim_with_evidence_may_go_out(tmp_path, text):
+    claims = ["safe-changes"] if "12 of 12" in text else []
+    assert "R17" not in fired(World(tmp_path), "email", email(text, claims=claims))[1]
+
+
+@pytest.mark.parametrize("rule, closed", [
+    ("Do not offer calls on Fridays.", {4}), ("No meetings on Mondays or at the weekend, please.", {0, 5, 6}),
+    ("Offer calls on Fridays.", set()), ("Do not write to schools.", set()), ("We never discount. Friday is our release day.", set()),
+])
+def test_code_reads_which_days_the_owner_closed(rule, closed):
+    assert days_without_calls(rule) == closed
+
+
+def test_a_closed_day_may_not_be_offered_in_words_either(tmp_path):
+    world = World(tmp_path)
+    world.rule("Do not offer calls on Fridays.")
+    assert fired(world, "email", email("Does Friday work for a call?"))[0].level == "never"
+    assert fired(world, "email", email("We have no calls on Friday. Does Thursday work?"))[0].level == "act"
 
 
 def test_an_approved_message_is_checked_again_before_it_goes_out(tmp_path):

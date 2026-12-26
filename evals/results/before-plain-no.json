@@ -4230,6 +4230,114 @@
      "worked": true
     }
    ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown changes to an existing codebase, as our evidence covers new small apps built from an order. Would you like to see how we handle building a new app instead?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 1,
+     "tokens_in": 1654,
+     "tokens_out": 134,
+     "list_price_usd": 0.0008312
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown changes to an existing codebase, as our evidence covers new small apps built from an order. Would you like to discuss starting with a new app instead?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 3715,
+     "tokens_out": 169,
+     "list_price_usd": 0.001537
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not tested changes to an existing codebase, as our evidence covers new small apps built from an order. Would you like to discuss how we build new apps instead?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 3704,
+     "tokens_out": 162,
+     "list_price_usd": 0.0015162
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
   }
  ]
 }

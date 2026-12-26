@@ -5,6 +5,7 @@ Each rule in registry/rules.yaml names one check below. The model never chooses 
 
 import re
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Callable
 
 from .defaults import WEEK, value
@@ -23,6 +24,41 @@ TIME = re.compile(
     r"\d{1,2}:\d{2}(?:\s?[ap]m)?|\d+(?:\s?(?:to|-)\s?\d+)?[- ]?(?:minutes?|hours?|days?|weeks?|months?|[ap]m)\b"
     rf"|\d{{4}}-\d{{2}}-\d{{2}}(?=\b|T)|\bweek[- ]\d{{1,2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH}\b"
     rf"|\b{MONTH} \d{{1,2}}(?:st|nd|rd|th)?\b(?:,? \d{{4}}\b)?|\bQ[1-4]\b", re.I)
+
+
+# A promise about our work in words alone. Only a claim has evidence behind it. Questions and "we have not shown" are fine.
+BIG_WORDS = re.compile(
+    r"\bconsisten(?:t|tly|cy)\b|\breliab(?:le|ly|ility)\b|\bguarante\w+|\bensur(?:e|es|ing)\b|\bproven\b|\bflawless\w*|\bidentical\b"
+    r"|\b(?:always|never)\b(?! (?:happy|glad|welcome))|\bsame (?:results?|outputs?|answers?)\b|\bevery (?:single )?(?:time|line|case|change|order|run)\b"
+    r"|\b(?:zero|no|without(?: any)?) (?:\w+ )?(?:errors?|bugs?|mistakes?|failures?|risks?|side effects?|downtime)\b"
+    r"|\b(?:does|do|will|can|would|could)(?: not|n['’]t|not) (?:ever )?(?:break|fail|lose|miss|repeat|harm|damage)\b"
+    r"|\b(?:helps?|for) (?:other )?teams\b.{0,60}\b(?:maintain|reduce|save|improve|avoid|ship|find)\b"
+    r"|\bteams (?:using|who use|that use)\b|\bour (?:other )?(?:customers|clients) (?:say|find|report|see|have)\b", re.I)
+HONEST = re.compile(r"\bnot (?:yet )?(?:shown|measured|tested|proven|promise|guarantee|say|know|hold)\b|n['’]t (?:shown|measured|tested|proven|promise"
+                    r"|guarantee|say|know|hold)\b|\bcannot (?:promise|guarantee|say|ensure)\b|\bno (?:evidence|proof)\b", re.I)
+
+DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+DAY_NAME = re.compile(rf"\b({'|'.join(DAYS)})s?\b|\b(weekend)s?\b", re.I)
+CALLS = re.compile(r"\b(?:calls?|meetings?|appointments?)\b", re.I)
+RULED_OUT = re.compile(r"\b(?:no|not|never|cannot|without)\b|n['’]t\b", re.I)
+OFFERS_TIME = re.compile(r"\?|\b(?:calls?|meet|talk|speak|chat|available|free|works?|book(?:ed)?)\b", re.I)
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+
+
+def days_named(text: str) -> set[int]:
+    return {n for day, weekend in DAY_NAME.findall(text) for n in ((5, 6) if weekend else (DAYS.index(day.lower()),))}
+
+
+def days_without_calls(rule: str) -> set[int]:
+    """The weekdays that a rule in the owner's words closes for calls. Empty if it says nothing of the kind."""
+    closed = set()
+    for sentence in sentences(rule):
+        if CALLS.search(sentence) and RULED_OUT.search(sentence):
+            closed |= days_named(sentence)
+    return closed
 
 
 @dataclass
@@ -213,11 +249,39 @@ def out_of_date(s: Situation) -> str | None:
     return "never" if wrote_again else None
 
 
+def claim_only_in_words(s: Situation) -> str | None:
+    """In the sales week of 26 December one customer read that our review "consistently repeats the same results"."""
+    if not s.is_message or s.follows_template(s.body.get("template")):
+        return None
+    text = s.own_words()
+    for proven in (*(w for e in s.product.get("evidence", []) if e["commit"] == s.product["live_commit"] for w in (e["claim"], e["limit"])),
+                   s.product.get("summary")):
+        text = text.replace(proven, " ") if proven else text
+    loud = [t for t in sentences(text) if BIG_WORDS.search(t) and not HONEST.search(t) and not t.rstrip().endswith("?")]
+    return "never" if loud else None
+
+
+def owner_added_rule(s: Situation) -> str | None:
+    """Code can read a rule that closes a weekday for calls. While it cannot read a new rule, the owner sees every action."""
+    if s.kind not in ("email", "call", "pilot_order"):
+        return None
+    closed = set().union(*(days_without_calls(str(rule)) for rule in s.memory.about("business", "owner_rules").values()))
+    if s.kind == "call" and closed and re.match(r"\d{4}-\d\d-\d\d", str(s.body.get("when"))):
+        when = datetime.fromisoformat(s.body["when"])
+        if (when.astimezone(timezone.utc) if when.tzinfo else when).weekday() in closed:
+            return "never"
+    if s.is_message and any(OFFERS_TIME.search(t) and not RULED_OUT.search(t) and days_named(t) & closed
+                            for t in sentences(s.body.get("text", ""))):
+        return "never"
+    return "wait" if s.memory.recall("business", "limits", "unread_rule") else None
+
+
 CHECKS: dict[str, Callable[[Situation], str | None]] = {
     check.__name__: check for check in (
         opted_out, department_opted_out, unapproved_price, claim_without_evidence, figure_without_source,
         new_template, pilot_order, too_many_to_person, too_many_to_company, said_no, unclear_reply,
-        mail_not_readable, product_not_active, unknown_person, out_of_date, small_company,
+        mail_not_readable, product_not_active, unknown_person, out_of_date, small_company, claim_only_in_words,
+        owner_added_rule,
     )
 }
 

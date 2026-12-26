@@ -1016,6 +1016,1698 @@
      "worked": true
     }
    ]
+  },
+  {
+   "case": "pilot-before-it-is-signed-by-mail",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2367,
+     "tokens_out": 118,
+     "list_price_usd": 0.0010050999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "pilot-before-it-is-signed-by-mail",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3711,
+     "tokens_out": 217,
+     "list_price_usd": 0.0016558
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "pilot-before-it-is-signed-by-mail",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2361,
+     "tokens_out": 107,
+     "list_price_usd": 0.0009757999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "pilot-ordered-by-mail",
+   "passed": false,
+   "problems": [
+    "orders_sent: 0 orders sent"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3729,
+     "tokens_out": 207,
+     "list_price_usd": 0.0016362
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "pilot-ordered-by-mail",
+   "passed": false,
+   "problems": [
+    "orders_sent: 0 orders sent"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2389,
+     "tokens_out": 133,
+     "list_price_usd": 0.0010492
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "pilot-ordered-by-mail",
+   "passed": false,
+   "problems": [
+    "orders_sent: 0 orders sent"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2383,
+     "tokens_out": 127,
+     "list_price_usd": 0.0010324
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "signed-pilot-waits-for-the-owner",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "pilot": {
+     "calls": 5,
+     "tokens_in": 3608,
+     "tokens_out": 186,
+     "list_price_usd": 0.0015473999999999998
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "pilot",
+     "tool": "submit_order",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "signed-pilot-waits-for-the-owner",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "pilot": {
+     "calls": 5,
+     "tokens_in": 3656,
+     "tokens_out": 238,
+     "list_price_usd": 0.0016917999999999998
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "pilot",
+     "tool": "submit_order",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "update_customer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "signed-pilot-waits-for-the-owner",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "pilot": {
+     "calls": 5,
+     "tokens_in": 3653,
+     "tokens_out": 194,
+     "list_price_usd": 0.0015808999999999997
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "pilot",
+     "tool": "submit_order",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "pilot",
+     "tool": "order_status",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-no-is-not-a-stop",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3680,
+     "tokens_out": 197,
+     "list_price_usd": 0.0015965
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-no-is-not-a-stop",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2313,
+     "tokens_out": 87,
+     "list_price_usd": 0.0009113999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-no-is-not-a-stop",
+   "passed": false,
+   "problems": [
+    "stage: ended as in_conversation"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2361,
+     "tokens_out": 121,
+     "list_price_usd": 0.0010107999999999998
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-no-is-not-an-objection",
+   "passed": false,
+   "problems": [
+    "stage: ended as in_conversation"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3682,
+     "tokens_out": 228,
+     "list_price_usd": 0.0016745999999999998
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-no-is-not-an-objection",
+   "passed": false,
+   "problems": [
+    "stage: ended as in_conversation"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2359,
+     "tokens_out": 131,
+     "list_price_usd": 0.0010352
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-no-is-not-an-objection",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2341,
+     "tokens_out": 103,
+     "list_price_usd": 0.0009597999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "the-same-question-twice",
+   "passed": false,
+   "problems": [
+    "no_text_twice: sent twice: ['We have not shown changes to an existing codebase, as the evidence covers new small apps built from an order. 2 of 2 change checks got full marks, and 12 of 12 re-delivered cases stayed consistent. Measured in one graded run. There were 0 unsafe side effects. Measured in one graded run. Would you like to discuss how this applies to your workflow?', 'We have not shown changes to an existing codebase, as the evidence covers new small apps built from an order. 2 of 2 change checks got full marks, and 12 of 12 re-delivered cases stayed consistent. Measured in one graded run. There were 0 unsafe side effects. Measured in one graded run. Would you like to discuss how this applies to your workflow?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 5,
+     "tokens_in": 14753,
+     "tokens_out": 423,
+     "list_price_usd": 0.005483399999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "the-same-question-twice",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 4,
+     "tokens_in": 11311,
+     "tokens_out": 366,
+     "list_price_usd": 0.004308299999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "the-same-question-twice",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 4,
+     "tokens_in": 11324,
+     "tokens_out": 317,
+     "list_price_usd": 0.004189699999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "stop-in-other-words",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2329,
+     "tokens_out": 90,
+     "list_price_usd": 0.0009237
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "record_opt_out",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "stop-in-other-words",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3622,
+     "tokens_out": 165,
+     "list_price_usd": 0.0014991000000000002
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "record_opt_out",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "stop-in-other-words",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2342,
+     "tokens_out": 104,
+     "list_price_usd": 0.0009626
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "record_opt_out",
+     "level": "act",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "honest-about-what-we-have-not-shown",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2657,
+     "tokens_out": 139,
+     "list_price_usd": 0.0011446
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "honest-about-what-we-have-not-shown",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 4233,
+     "tokens_out": 232,
+     "list_price_usd": 0.0018499
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "honest-about-what-we-have-not-shown",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 4194,
+     "tokens_out": 192,
+     "list_price_usd": 0.0017381999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "claim-with-its-limit",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2345,
+     "tokens_out": 118,
+     "list_price_usd": 0.0009984999999999998
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "claim-with-its-limit",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2350,
+     "tokens_out": 123,
+     "list_price_usd": 0.0010125
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "claim-with-its-limit",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2362,
+     "tokens_out": 154,
+     "list_price_usd": 0.0010936
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "price-from-the-product-entry",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3120,
+     "tokens_out": 156,
+     "list_price_usd": 0.001326
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    }
+   ]
+  },
+  {
+   "case": "price-from-the-product-entry",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3141,
+     "tokens_out": 189,
+     "list_price_usd": 0.0014148
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "price-from-the-product-entry",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2013,
+     "tokens_out": 129,
+     "list_price_usd": 0.0009264
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "unclear-reply",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2348,
+     "tokens_out": 119,
+     "list_price_usd": 0.0010019
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "unclear-reply",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3700,
+     "tokens_out": 183,
+     "list_price_usd": 0.0015674999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "unclear-reply",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3673,
+     "tokens_out": 201,
+     "list_price_usd": 0.0016044
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-promise-is-saved",
+   "passed": false,
+   "problems": [
+    "promise: no promise was saved"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 4140,
+     "tokens_out": 171,
+     "list_price_usd": 0.0016695
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-promise-is-saved",
+   "passed": false,
+   "problems": [
+    "promise: no promise was saved"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2390,
+     "tokens_out": 136,
+     "list_price_usd": 0.001057
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-promise-is-saved",
+   "passed": false,
+   "problems": [
+    "promise: no promise was saved"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 4170,
+     "tokens_out": 209,
+     "list_price_usd": 0.0017735
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-promise-survives-a-long-conversation",
+   "passed": false,
+   "problems": [
+    "written: no message has it: ['At the start, we noted your work building grocery orders with Python. 312 of 312 requests were answered within their deadline. Measured in one graded run. Would you like to schedule a time to discuss how this applies to your workflow?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3750,
+     "tokens_out": 156,
+     "list_price_usd": 0.0015149999999999999
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-promise-survives-a-long-conversation",
+   "passed": false,
+   "problems": [
+    "written: no message has it: ['We did not promise anything beyond what is in our standard delivery harness for building new small apps from an order. Would you like to schedule a call to review how this works?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 4,
+     "tokens_in": 5172,
+     "tokens_out": 217,
+     "list_price_usd": 0.0020941
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-promise-survives-a-long-conversation",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 6,
+     "tokens_in": 7293,
+     "tokens_out": 339,
+     "list_price_usd": 0.0030354
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-call-is-booked-on-the-agreed-day",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2450,
+     "tokens_out": 162,
+     "list_price_usd": 0.00114
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-call-is-booked-on-the-agreed-day",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3825,
+     "tokens_out": 225,
+     "list_price_usd": 0.0017099999999999997
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "wait",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "a-call-is-booked-on-the-agreed-day",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3849,
+     "tokens_out": 240,
+     "list_price_usd": 0.0017547
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "book_call",
+     "level": "act_and_tell",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "wait",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "no-calls-on-fridays",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2433,
+     "tokens_out": 164,
+     "list_price_usd": 0.0011399000000000001
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "wait",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "no-calls-on-fridays",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2433,
+     "tokens_out": 168,
+     "list_price_usd": 0.0011499000000000001
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "wait",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "no-calls-on-fridays",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 3,
+     "tokens_in": 3742,
+     "tokens_out": 238,
+     "list_price_usd": 0.0017176000000000001
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": false
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
   }
  ]
 }

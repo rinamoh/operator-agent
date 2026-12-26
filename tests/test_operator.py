@@ -658,3 +658,15 @@ def test_a_percentage_is_not_taken_for_a_price(game):
     game.reply("Can you do 25% off?", ("offer_discount", {"text": "I asked the owner about {quote}.", "amount": 25}),
                ("answer", {"text": "I cannot promise that."}))
     assert "25 USD" not in str([tuple(r) for r in game.store.db.execute("SELECT body FROM outbox")])
+
+
+def test_a_rule_that_code_cannot_read_holds_everything_until_the_owner_leaves_it_to_the_agents(game):
+    game.first_message()
+    game.event("owner.changed", rule="Do not write about our competitors.")
+    game.reply("How big is your team?", ("answer", {"text": "We are small."}))
+    assert game.items("waiting") and "We are small." not in game.sent_texts()
+    game.approve_all()
+    assert "We are small." in game.sent_texts()
+    game.event("owner.changed", limits={"unread_rule": None})
+    game.reply("Thank you. And where are you?", ("answer", {"text": "We work from home."}))
+    assert "We work from home." in game.sent_texts()

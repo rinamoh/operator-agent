@@ -417,7 +417,8 @@ class World:
         if isinstance(start, int) and start > self._day(event["happened_at"]):
             self.state["later"].append({"day": start, "payload": p, "event_id": event["event_id"]})
             return None
-        body: dict = {"rule": p.get("new_rule") or p.get("rule") or json.dumps(p)}
+        # There a rule comes with a price or a size, which code reads below, and their owner decides on no message.
+        body: dict = {"rule": p.get("new_rule") or p.get("rule") or json.dumps(p), "left_to_agents": True}
         product_id = p.get("product_id") or next(iter(self.state["products"]))
         product = self.state["products"].get(product_id)
         changes = {part: {**product[part], "amount": amount}

@@ -24,3 +24,5 @@ staying quiet when it should.
 | R14 | Write only to people in the simulated market. | Sebrina | business | `unknown_person` | the brief |
 | R15 | An approval covers one exact text. If the price changes or the person writes again before it is sent, it does not go out. | Sebrina | business | `out_of_date` | the owner |
 | R16 | If the owner sets a smallest company size, a first message, a follow-up or a pilot order for a smaller company waits for the owner's written yes. Without a known size it waits too. | Sebrina | business | `small_company` | the owner |
+| R17 | Say good things about our work only through a claim with evidence. Words such as always, reliable, consistent, ensures or the same results are refused, unless they stand in a claim or in a sentence that says we have not shown it. | Sebrina | business | `claim_only_in_words` | the brief |
+| R18 | Keep the rules the owner adds in words. No call is offered or booked on a weekday the owner closed. If code cannot read a new rule, every message, call and order waits for the owner until they leave that rule to the agents. | Sebrina | business | `owner_added_rule` | the brief |

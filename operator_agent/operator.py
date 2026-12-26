@@ -12,7 +12,7 @@ from .defaults import DAY, WEEK, value
 from .executor import Executor, Model
 from .memory import Memory
 from .outbox import Channel, Outbox
-from .policy import Policy
+from .policy import Policy, days_without_calls
 from .registry import Registry
 from .store import NotAllowed, Store
 from .tools import Directory, build_tools, drop_followup, plan_followup, stop_contact, teams_left, teams_to_look_at
@@ -31,7 +31,6 @@ STOP_WORDS = re.compile(
     r"|\bopt[- ]?(?:me |us )?out\b|(?:^|[.!?\n]\s*|\b(?:I|we)(?:['’]\w+)?(?: \w+){0,2} )opt(?:ing|ed)[- ]?out\b|\b(?:do not|don't|don’t) (?:contact|e-?mail|write to|message) (?:me|us)\b", re.I)
 FORGET_WORDS = re.compile(
     r"\b(?:delete|erase|remove|forget)\b.{0,40}\b(?:my|our) (?:data|details|information|address)\b", re.I)
-
 
 # Sent when an agent handed a customer to the owner and wrote nothing they may read now.
 HANDED_OVER = "Thank you for your message. I cannot decide this myself, so I have passed it to the owner, who will answer you."
@@ -235,6 +234,9 @@ class _Work:
             self.memory.remember("business", "limits", name, limit, source, self.now)
         if "rule" in body:
             self.memory.remember("business", "owner_rules", source, body["rule"], source, self.now)
+            if not days_without_calls(body["rule"]) and not body.get("left_to_agents"):  # rule R18 then holds everything
+                self.memory.remember("business", "limits", "unread_rule", body["rule"], source, self.now)
+                self._note(source, None, f"Code cannot check your new rule, so everything waits for you until you leave it to the agents: {body['rule']}")
         for question_id, answer in body.get("answers", {}).items():
             question = self.memory.recall("work", "questions", question_id)
             self.memory.remember("work", "questions", question_id, {**question, "answer": answer}, source, self.now)

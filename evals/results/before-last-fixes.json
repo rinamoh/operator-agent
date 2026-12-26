@@ -4278,6 +4278,115 @@
      "worked": true
     }
    ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown that we can make changes to an existing codebase, as our evidence covers new small apps built from an order. Do you have a new small app in mind that you would like built?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 1,
+     "tokens_in": 1654,
+     "tokens_out": 145,
+     "list_price_usd": 0.0008587
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown changes to an existing codebase, as our evidence covers new small apps built from an order. Would you like to discuss how we can help with a new app instead?']"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 3715,
+     "tokens_out": 173,
+     "list_price_usd": 0.001547
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
+  },
+  {
+   "case": "summary-under-a-long-list",
+   "passed": false,
+   "problems": [
+    "sent: no sent message has it: ['We have not shown changes to an existing codebase, as our evidence covers new small apps built from an order. The owner will answer your question directly.']",
+    "stage: ended as handed_to_owner"
+   ],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 3736,
+     "tokens_out": 183,
+     "list_price_usd": 0.0015783000000000001
+    }
+   },
+   "models": [
+    "openrouter:google/gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "claim_lookup",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "handoff_to_owner",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
   }
  ]
 }
