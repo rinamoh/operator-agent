@@ -15,6 +15,7 @@ from operator_agent.registry import load_registry
 from operator_agent.share import share
 from operator_agent.store import Store
 from operator_agent.world import WorldHandler
+from operator_agent.tools import ORDER_WAITS
 from tests.practice_market import BRIEF, LEADS, SESSION, PracticeMarket, mail_channel, persona
 from tests.test_operator import Scripted
 
@@ -569,6 +570,13 @@ def small(week, size=8):
     week.model.plan("pilot", ("submit_order", {}))
     week.mail("m1", "p1_cto", "Ready to order the pilot for week-2. Send the quote.")
     return week
+
+
+def test_a_customer_hears_that_an_order_waits_even_if_the_agent_says_it_is_submitted(tmp_path):
+    week = Week(tmp_path)
+    week.model.plan("pilot", ("submit_order", {}), ("update_customer", {"text": "I have submitted your order."}))
+    small(week)
+    assert week.sent()[-1] == ("p1_cto", ORDER_WAITS) and not week.market.done("crm_submit_delivery_order")
 
 
 def test_a_small_company_gets_its_pilot_only_after_the_owners_written_yes(tmp_path):

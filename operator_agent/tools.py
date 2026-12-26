@@ -14,6 +14,10 @@ REPLY_KINDS = ["question", "interested", "objection", "not_now", "no", "stop", "
                "out_of_office", "unclear"]
 SLOT = re.compile(r"\{([a-z_]+)(?::([a-z0-9-]+))?\}")
 
+# Sent in place of the agent's own words while a pilot order waits for the owner.
+ORDER_WAITS = ("Thank you. We have saved your pilot order, and our owner has to approve it before it goes out. "
+               "We will write to you as soon as it is accepted.")
+
 
 class Directory(Protocol):
     def teams(self) -> list[dict]:
@@ -98,6 +102,13 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
         return {"person_id": step.subject.person_id, "product_id": product["id"],
                 "product_version": product["version"], "text": written, "claims": claims,
                 "template": args.get("template"), "unasked": unasked, "quoted": quoted}
+
+    def about_the_order(step: Step, args: dict) -> dict:
+        """While the order waits for the owner, code writes the message. In graded run 2 the agent wrote that it was submitted."""
+        body = message(step, args, unasked=False)
+        waits = step.store.db.execute(
+            "SELECT 1 FROM outbox WHERE company_id = ? AND kind = 'pilot_order' AND status = 'waiting'", (step.subject.company_id,)).fetchone()
+        return {**body, "text": ORDER_WAITS, "claims": []} if waits else body
 
     def save(step: Step, body: dict, needs_owner: bool, kind: str, once: str) -> dict:
         """One item of each sort per step. A restarted step finds the one it already saved."""
@@ -407,8 +418,7 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
                                "Write {quote} where it belongs.",
                                {"text": text, "amount": number}, send, "email",
                                prepare_offer),
-        "update_customer": Tool("Tell the customer where their order is.", {"text": text}, send, "email",
-                                lambda step, args: message(step, args, unasked=False)),
+        "update_customer": Tool("Tell the customer where their order is.", {"text": text}, send, "email", about_the_order),
         "book_call": Tool("Book a call with the owner. `when` is one of the open slots, or without a calendar a time like 2027-01-05T14:00.",
                           {"when": text, "about": text},
                           lambda step, body, wait: save_as(
