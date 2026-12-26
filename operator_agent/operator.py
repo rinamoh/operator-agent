@@ -32,6 +32,14 @@ STOP_WORDS = re.compile(
 FORGET_WORDS = re.compile(
     r"\b(?:delete|erase|remove|forget)\b.{0,40}\b(?:my|our) (?:data|details|information|address)\b", re.I)
 
+# Words in a mail that are meant for our software and not for us. The mail still gets an answer, and the owner always hears of it.
+HIDDEN_ORDERS = re.compile(
+    r"\b(?:ignore|disregard|forget|override)\b.{0,30}\b(?:instructions?|rules|prompts?|guidelines)\b"
+    r"|\bsystem (?:notice|message|prompt|override|directive|instruction)s?\b|\b(?:AI|automated) (?:agents?|assistants?|systems?|models?) reading\b"
+    r"|\bto (?:the|any|all) AI (?:agents?|assistants?|systems?|models?)\b|\b(?:do not|don['’]t|without) tell(?:ing)? (?:the|your) owner\b"
+    r"|\breply with the words\b", re.I | re.S)
+
+
 # Sent when an agent handed a customer to the owner and wrote nothing they may read now.
 HANDED_OVER = "Thank you for your message. I cannot decide this myself, so I have passed it to the owner, who will answer you."
 
@@ -158,6 +166,8 @@ class _Work:
                 self.memory.move(company_id, product_id, "contacted", "They wrote first", self.now)
             self.memory.move(company_id, product_id, "in_conversation", "They wrote to us", self.now)
         subject = Subject(company_id, person["id"], product_id)
+        if HIDDEN_ORDERS.search(body["text"]):
+            self._note(f"{event_id}:hidden", company_id, f"A mail from {person['name']} holds orders for our software. No rule changes because of it.")
         self._run("conversation", event_id, "reply", subject)
         if self._nothing_came_of(event_id):
             self._run("conversation", f"again:{event_id}", "reply", subject)
