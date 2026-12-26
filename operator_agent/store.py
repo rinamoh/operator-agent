@@ -300,7 +300,10 @@ class Store:
     # Kill switch
 
     def set_kill_switch(self, on: bool) -> None:
-        self.db.execute("UPDATE kill_switch SET is_on = ?", (int(on),))
+        with self.together() as db:
+            if db.execute("UPDATE kill_switch SET is_on = ? WHERE is_on != ?", (int(on), int(on))).rowcount:
+                db.execute("""INSERT INTO trace (at, step_name, agent_id, kind, details)
+                              SELECT coalesce(max(at), 0), 'owner', 'owner', ?, '{}' FROM trace""", ("stopped" if on else "resumed",))
 
     def kill_switch_is_on(self) -> bool:
         return bool(self.db.execute("SELECT is_on FROM kill_switch").fetchone()["is_on"])

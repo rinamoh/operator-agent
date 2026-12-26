@@ -14,6 +14,7 @@ import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from operator_agent.memory import FORGOTTEN, Memory
 from operator_agent.registry import load_registry
@@ -310,8 +311,14 @@ class Report:
                   if self.store.person(p["id"]) and self.memory.colleague_opted_out(p["id"])]
         return sum(m["body"]["person_id"] in people and m["at"] > stop["at"] for m in self.emails)
 
-    def autonomy(self) -> str:
-        """For each tool and each rule: one real trace that shows its level."""
+    def autonomy(self, attempts: Path) -> str:
+        """For each tool and each rule: one trace that shows its level. What this run did not meet comes from market/attempts.py."""
+        tried = [json.loads(line) for line in attempts.read_text(encoding="utf-8").splitlines()] if attempts.exists() else []
+
+        def attempt(found: Callable[[dict], bool]) -> str | None:
+            row = next((r for r in tried if found(r)), None)
+            return row and f"a scripted attempt, line {row['id']} in [attempts.jsonl](traces/attempts.jsonl)"
+
         lines = ["| Agent | Tool | Level it got | Times | Example |", "|---|---|---|---|---|"]
         groups = defaultdict(list)
         for a in self.actions:
@@ -319,8 +326,13 @@ class Report:
                 groups[a["agent_id"], a["details"]["tool"], a["details"]["level"]].append(a)
         for (agent, tool, level), found in sorted(groups.items()):
             lines.append(f"| {agent} | `{tool}` | {LEVELS[level]} | {len(found)} | {_link(found[0])} |")
-        unused = [f"{name}: `{tool}`" for name, agent in self.registry.agents.items() for tool in agent["tools"]
-                  if not any(key[:2] == (name, tool) for key in groups)]
+        unused = []
+        for name, agent in self.registry.agents.items():
+            for tool in agent["tools"]:
+                if not any(key[:2] == (name, tool) for key in groups):
+                    where = attempt(lambda r: r["kind"] == "action" and (r["agent_id"], r["details"]["tool"]) == (name, tool)
+                                    and "error" not in r["details"]["result"])
+                    unused.append(f"{name}: `{tool}`" + (f" ({where})" if where else ""))
         lines += ["", "Not used in this run: " + (", ".join(unused) or "none") + ".", "",
                   "| Rule | Stopped or held | Example |", "|---|---|---|"]
         for rule in self.registry.rules["rules"]:
@@ -328,7 +340,11 @@ class Report:
             hits = [a for a in self.actions if any(r.startswith(start) for r in a["details"].get("reasons", []))]
             late = [i for i in self.items if i["status"] == "cancelled" and start in (i["receipt"] or "")]
             example = (_link(hits[0]) if hits else f"`{late[0]['step_name']}` in `traces/outbox.jsonl`" if late
-                       else "Not met in this run. `tests/test_rules.py` shows it")
+                       else None)
+            if example is None:
+                where = attempt(lambda r: start in str(r.get("receipt")) or any(
+                    x.startswith(start) for x in r.get("details", {}).get("reasons", [])))
+                example = f"Not met in this run. {where[0].upper()}{where[1:]}" if where else "Not met in this run. `tests/test_rules.py` shows it"
             lines.append(f"| {rule['id']} | {len(hits) + len(late)} | {example} |")
         return "\n".join(lines)
 
@@ -389,9 +405,10 @@ def write(report: Report, to: Path, root: Path | None = None) -> list[Check]:
         for week in sorted((report.folder / "memory").glob("week-*.json")):
             shutil.copy(week, root / "memory" / week.name)
         page = root / "AUTONOMY.md"
+        table = report.autonomy(root / "traces" / "attempts.jsonl")
         start, end = "<!-- traces -->", "<!-- end traces -->"
         before, _, rest = page.read_text(encoding="utf-8").partition(start)
-        page.write_text(f"{before}{start}\n{report.autonomy()}\n{end}{rest.partition(end)[2]}", encoding="utf-8")
+        page.write_text(f"{before}{start}\n{table}\n{end}{rest.partition(end)[2]}", encoding="utf-8")
     return checks
 
 

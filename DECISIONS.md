@@ -28,6 +28,18 @@ The main choices, what each one costs us, and the ones the evidence proved wrong
 
 **6. Let agents read the rules the owner adds during a run, without a check in code.** In graded run 1 the owner asked for a written approval for companies under 10 people. The agent read the rule and handed the customer over, but nobody asked for the approval, so a ready customer got no pilot ([graded-1.json](results/sim-hours/graded-1.json)). Now code reads a new price and a smallest company size from the owner's words and holds every order to them. Other kinds of rules are still only read by the agents.
 
+## The brief's questions, and our answers
+
+| Question | Our answer | What shows it |
+|---|---|---|
+| What does each agent need, and what would distract it? | Only what its next action needs. The lead sees counts and no messages. Outreach sees one person and never the pipeline | [CONTEXT.md](CONTEXT.md). In the submitted run every step saw exactly its own list ([RESULTS.md](RESULTS.md)) |
+| Where does a price live, and which copy wins when the owner changes it? | In the product entry only. The owner's change lies on top of it and wins at once, also over a message that still waits (R15). Agents write `{price}` and code fills it in | `fill` in `operator_agent/tools.py`, and the case `price-changes-while-a-quote-waits` in [evals/RESULTS.md](evals/RESULTS.md) |
+| What happens to a promise after a conversation is shortened? | A promise is a record of its own, so shortening the mails cannot remove it. If the promises do not fit, the step stops and the owner hears of it | The check in [RESULTS.md](RESULTS.md), and the case `a-promise-survives-a-long-conversation` |
+| When should work be split, and when does it cost more than it gains? | Split when the two need different facts or different trust. Keep it whole when both answer the same message | [ARCHITECTURE.md](ARCHITECTURE.md) has the measured effect of each choice |
+| How do we know that a reply is a reply and not an instruction? | We do not try to know. Every mail is marked as outside text, and what it asks for is limited by the tools and the rules, whatever the agent believes | Two teams hid an order in a mail, and neither was followed ([RESULTS.md](RESULTS.md)) |
+| What is in flight when the process dies, and what can be repeated safely? | Reading, thinking and saving can be repeated. A message, a call or an order cannot, so it is saved before it happens. After that we repeat it with the same key or look in the sent list | One restart in the middle of a send and nothing went out twice ([RESULTS.md](RESULTS.md)), `tests/test_crash.py` |
+| What would the owner need to see to let it send without approval? | For answers: that prices, claims and stop requests are held by code. For first messages we lack proof, so they still wait. The first step is to approve one fixed template, because rule R6 lets that text go out alone | The note at the end of [CLAIMS.md](CLAIMS.md), `new_template` in `operator_agent/policy.py` |
+
 ## What we learned from them
 
 Our own market was kinder than the real one. It approved everything, answered at once and was never down for long. A test

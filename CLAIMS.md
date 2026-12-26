@@ -13,7 +13,7 @@ What we say about the system, and the file that shows it. Figures from the submi
 | Four practice runs in a row in Sim Hours scored 100, and then the four graded runs scored 83, 99, 100 and 100 | [results/sim-hours/README.md](results/sim-hours/README.md) |
 | The first graded run cost $0.054 for its models, for six companies and four simulated weeks | [graded-1.json](results/sim-hours/graded-1.json) |
 | Pilots of the delivery harness are ordered at our Week 2 harness, once each | `operator_agent/harness.py`, `tests/test_harness.py`, [RESULTS.md](RESULTS.md) |
-| The owner can stop the agents and let them go on, and no work is lost | `operator_agent/stop.py`, `tests/test_stop.py` |
+| The owner can stop the agents and let them go on, and no work is lost | `operator_agent/stop.py`, `tests/test_stop.py`, and "stop button" in [attempts.jsonl](traces/attempts.jsonl) |
 | Fixes have results from before and after | [FAILURES.md](FAILURES.md), [evals/RESULTS.md](evals/RESULTS.md) |
 
 ## Known gaps
@@ -69,6 +69,11 @@ What we say about the system, and the file that shows it. Figures from the submi
 **What we have not tested**
 - First messages in Sim Hours. In our four graded runs the owner refused to decide on them, so none went out. We do not know how a
   prospect there reacts to one ([graded-4.json](results/sim-hours/graded-4.json)).
+- Ten of the 16 rules in the submitted run ([AUTONOMY.md](AUTONOMY.md)). Nothing in it tried to break R1, R2, R4, R8, R9, R10, R13, R14, R15 or
+  R16. A script tried each of them, and code stopped it. The owner did not use the stop button in that run either.
+- Every fix on repeated runs. Some have only one Sim Hours run or a test as their "after" ([FAILURES.md](FAILURES.md)).
+- Edits by the owner. The owner can approve or refuse a text, change a price, a rule or a template, but cannot correct a text. The
+  agents that write see only the last refusal and its reason, not the earlier ones.
 - A crash in the middle of a send in Sim Hours. We tested it only in our own market.
 - Real people. Our simulated customers follow a script and look for certain words, so results here say little about real sales.
 - High volume. Runs use free keys first and a small paid backup, and a busy model makes a run slower.

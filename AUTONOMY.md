@@ -40,6 +40,10 @@ Feng et al. (2025, *Levels of Autonomy for AI Agents*, arXiv 2506.12469) describ
 treat it as a design choice, separate from what the system is able to do. We read our levels their way: the owner is an
 approver where a tool waits, and an observer where it acts and tells.
 
+Some lines were not met in the submitted run. They link to a scripted attempt instead: a fixed script in place of the model
+tries to break that rule, in the same code (`python -m market.attempts`). The stop button is there too: look for
+`"stop button"` in [attempts.jsonl](traces/attempts.jsonl).
+
 ## The traces that show it
 
 Written by `python -m market.report --final` from the submitted run.
