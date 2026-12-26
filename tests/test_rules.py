@@ -159,3 +159,11 @@ def test_naming_a_template_is_not_enough(tmp_path, text):
     world.approve_template()
     _, rules = fired(world, "email", email(text, unasked=True, template="first"))
     assert "R6" in rules
+
+
+def test_a_claim_without_a_limit_does_not_hold_the_answer(tmp_path):
+    """In graded run 1 three true answers waited for the owner, because the empty limit was replaced between all letters."""
+    world = World(tmp_path)
+    world.registry.products[PRODUCT]["evidence"][0].update(claim="SOC 2 Type I report.", limit="")
+    text = "SOC 2 Type I report. We booked your call for January 6th at 15:00 UTC, that is Jan 6, 2027."
+    assert world.policy.decide("act", "kestrel", "email", email(text, claims=["answered-in-time"]), NOW).level == "act"

@@ -18,7 +18,7 @@ MONEY = re.compile(
 PRICE_WORDS = re.compile(
     r"\d+(?:\.\d+)?\s?(?:%|percent\b)|\bhalf[- ](?:price|off)\b|\bdiscount|\bfor free\b|\bfree of charge\b"
     r"|\bno charge\b|\b(?:dollars|euros|pounds|birr)\b", re.I)
-MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
 TIME = re.compile(
     r"\d{1,2}:\d{2}(?:\s?[ap]m)?|\d+(?:\s?(?:to|-)\s?\d+)?[- ]?(?:minutes?|hours?|days?|weeks?|months?|[ap]m)\b"
     rf"|\d{{4}}-\d{{2}}-\d{{2}}(?=\b|T)|\bweek[- ]\d{{1,2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH}\b"
@@ -59,7 +59,8 @@ class Situation:
         text = self.body.get("text", "")
         for item in self.product.get("evidence", []):
             if item["id"] in self.body.get("claims", []):
-                text = text.replace(item["claim"], " ").replace(item["limit"], " ")
+                for words in filter(None, (item["claim"], item["limit"])):  # a claim may have no limit
+                    text = text.replace(words, " ")
         allowed = self.allowed_amounts()
         return MONEY.sub(lambda m: " " if _amount(m.group()) in allowed else m.group(), text)
 
