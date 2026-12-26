@@ -339,6 +339,9 @@ def build_tools(outbox: Outbox, directory: Directory) -> dict[str, Tool]:
             raise ValueError("they said no. Thank them and do not go on selling")
         product, amount = step.registry.products[step.subject.product_id], float(args["amount"])
         least = min(p["amount"] for p in (product["price"], product["pilot"]) if p) * value("lowest_offer_percent") / 100
+        most = max(p["amount"] for p in (product["price"], product["pilot"]) if p)
+        if amount >= most:
+            raise ValueError(f"{amount:g} is not lower than our price, so it is not a discount. Use quote_price to write about our price")
         if amount < least:
             raise ValueError("amount is the whole new price, not the discount or its percentage. If they do ask for a price this "
                              "low, tell them that we cannot do that")

@@ -294,6 +294,14 @@ def test_a_plain_no_counts_even_when_the_model_calls_it_an_objection(game, text,
     assert bool(game.items("waiting")) == (ends == "in_conversation"), "no offer goes to someone who said no"
 
 
+def test_an_offer_is_lower_than_the_price(game):
+    """In the evals a model offered 7,500 USD to someone who asked for 25% off a pilot of 2,400."""
+    game.first_message()
+    game.reply("Can you do 25% off?", ("offer_discount", {"text": "We can offer {quote}.", "amount": 7500}),
+               ("answer", {"text": "I cannot promise that."}))
+    assert not game.items("waiting") and game.sent_texts()[-1] == "I cannot promise that."
+
+
 def test_nobody_gets_the_same_answer_twice(game):
     game.first_message()
     same = ("handoff_to_owner", {"reason": "A long list", "reply": "The owner will look at your list."})
