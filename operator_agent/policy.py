@@ -22,7 +22,7 @@ MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Au
 TIME = re.compile(
     r"\d{1,2}:\d{2}(?:\s?[ap]m)?|\d+(?:\s?(?:to|-)\s?\d+)?[- ]?(?:minutes?|hours?|days?|weeks?|months?|[ap]m)\b"
     rf"|\d{{4}}-\d{{2}}-\d{{2}}(?=\b|T)|\bweek[- ]\d{{1,2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH}\b"
-    rf"|\b{MONTH} \d{{1,2}}(?:st|nd|rd|th)?\b(?:,? \d{{4}}\b)?", re.I)
+    rf"|\b{MONTH} \d{{1,2}}(?:st|nd|rd|th)?\b(?:,? \d{{4}}\b)?|\bQ[1-4]\b", re.I)
 
 
 @dataclass
