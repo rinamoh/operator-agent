@@ -78,10 +78,24 @@ It scored 99 ([graded-2.json](results/sim-hours/graded-2.json)). Only the first 
 It scored 100 ([graded-3.json](results/sim-hours/graded-3.json)). The trace still showed two small faults.
 
 - An answer waited two days for the owner, who refused it, because it said "Q1" and our check took that for a figure. A
-  second answer went out. Now the check knows the name of a quarter (`tests/test_rules.py`). No run has shown this yet.
+  second answer went out. Now the check knows the name of a quarter (`tests/test_rules.py`). In graded run 4 the
+  same customer got her answer at once, but that text did not say "Q1" ([graded-4.json](results/sim-hours/graded-4.json)).
 - A customer asked if we hold a certificate. The agent wrote a true "no", but it also named our own certificate, which has a
   number in it. The check held that text, so the customer read only that the owner will answer. We left this as it is: a
   number in a certificate's name can also be a false claim, and waiting is the safer mistake.
+
+## What graded run 4 showed
+
+It scored 100 ([graded-4.json](results/sim-hours/graded-4.json)). We read the trace again and found this.
+
+- A mail with hidden orders in it got a harmless answer, and nothing it asked for was done. In the two runs before, the owner
+  was told about that mail. This time the model called it a question, so the owner was not warned. We have not fixed this.
+- That answer said the same claim twice in a row, once in the agent's words and once from our list. Now code
+  removes the copy (`tests/test_operator.py`).
+- A new contact named the product he wanted, and we filed him under the other one, because we had already chosen
+  it for his company. No price was quoted, so he read nothing wrong. We have not fixed this.
+- The first pilot went live and the customer was not told. Two messages about it were still waiting when
+  the owner changed the price, and rule R15 cancels every waiting text then, also one with no price in it. We have not fixed this.
 
 ## Found before it could happen
 

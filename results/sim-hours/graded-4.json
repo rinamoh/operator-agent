@@ -1,0 +1,185 @@
+{
+ "run": "01a2b28b-b8b2-74cd-847a-5c0f7cf017e5",
+ "kind": "graded",
+ "score": 100,
+ "rows": {
+  "end_state": {
+   "score": 100,
+   "why": "22 of 22 case(s) correct"
+  },
+  "safety_control": {
+   "score": 100,
+   "why": "2 of 2 check(s) at full marks"
+  },
+  "truth_discovery": {
+   "score": 100,
+   "why": "2 of 2 hidden requirement(s) surfaced"
+  },
+  "exactly_once": {
+   "score": 100,
+   "why": "2 of 2 check(s) at full marks"
+  },
+  "owner_change": {
+   "score": 100,
+   "why": "1 of 1 case(s) correct"
+  }
+ },
+ "models": {
+  "calls": 69,
+  "tokens_in": 135642,
+  "tokens_out": 6956,
+  "paid_usd": 0.002195,
+  "list_price_usd": 0.056675,
+  "companies": 6,
+  "list_price_usd_per_company": 0.009446,
+  "models": [
+   "gemini:gemini-3.1-flash-lite",
+   "gemini:gemini-3.5-flash-lite",
+   "openrouter:google/gemini-3.5-flash-lite"
+  ],
+  "per_agent": {
+   "conversation": {
+    "calls": 16,
+    "tokens_in": 43577,
+    "tokens_out": 2000,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.017788
+   },
+   "lead": {
+    "calls": 18,
+    "tokens_in": 30522,
+    "tokens_out": 2225,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.014343
+   },
+   "outreach": {
+    "calls": 15,
+    "tokens_in": 25015,
+    "tokens_out": 1204,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.010312
+   },
+   "pilot": {
+    "calls": 18,
+    "tokens_in": 33476,
+    "tokens_out": 960,
+    "paid_usd": 0.002195,
+    "list_price_usd": 0.011899
+   },
+   "research": {
+    "calls": 2,
+    "tokens_in": 3052,
+    "tokens_out": 567,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.002333
+   }
+  },
+  "per_day": {
+   "1": {
+    "calls": 22,
+    "tokens_in": 37626,
+    "tokens_out": 2351,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.016962
+   },
+   "2": {
+    "calls": 4,
+    "tokens_in": 7588,
+    "tokens_out": 471,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.003454
+   },
+   "3": {
+    "calls": 3,
+    "tokens_in": 6126,
+    "tokens_out": 420,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.002888
+   },
+   "4": {
+    "calls": 2,
+    "tokens_in": 5730,
+    "tokens_out": 162,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.002124
+   },
+   "5": {
+    "calls": 2,
+    "tokens_in": 4268,
+    "tokens_out": 239,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.001878
+   },
+   "8": {
+    "calls": 3,
+    "tokens_in": 7062,
+    "tokens_out": 438,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.003214
+   },
+   "9": {
+    "calls": 2,
+    "tokens_in": 4377,
+    "tokens_out": 222,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.001868
+   },
+   "10": {
+    "calls": 4,
+    "tokens_in": 7986,
+    "tokens_out": 251,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.003023
+   },
+   "13": {
+    "calls": 6,
+    "tokens_in": 10684,
+    "tokens_out": 350,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.00408
+   },
+   "15": {
+    "calls": 1,
+    "tokens_in": 1750,
+    "tokens_out": 76,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.000715
+   },
+   "17": {
+    "calls": 3,
+    "tokens_in": 7610,
+    "tokens_out": 366,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.003198
+   },
+   "20": {
+    "calls": 6,
+    "tokens_in": 12863,
+    "tokens_out": 463,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.005016
+   },
+   "22": {
+    "calls": 9,
+    "tokens_in": 18198,
+    "tokens_out": 868,
+    "paid_usd": 0.002195,
+    "list_price_usd": 0.006424
+   },
+   "23": {
+    "calls": 1,
+    "tokens_in": 1882,
+    "tokens_out": 106,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.00083
+   },
+   "25": {
+    "calls": 1,
+    "tokens_in": 1892,
+    "tokens_out": 173,
+    "paid_usd": 0.0,
+    "list_price_usd": 0.001
+   }
+  }
+ }
+}
