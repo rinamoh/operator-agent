@@ -75,7 +75,7 @@ def test_no_model_at_all_is_an_error_not_an_empty_answer(ask):
 
 
 def test_every_model_we_may_use_has_a_price():
-    assert all(choice.partition(":")[2] in LIST_PRICES for choices in CHOICES.values() for choice in choices)
+    assert all(choice.partition(":")[2].removeprefix("google/") in LIST_PRICES for choices in CHOICES.values() for choice in choices)
 
 
 def test_a_busy_model_is_not_waited_for(ask):

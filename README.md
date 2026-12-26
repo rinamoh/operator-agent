@@ -97,10 +97,13 @@ in an unusual way can also get past the text check.
 ## The agents and the model
 
 - `operator_agent/operator.py`: what each event wakes, and what code does itself, such as a stop request.
+- `operator_agent/harness.py`: places pilot orders at our Week 2 harness, through its Factory contract v1 front door.
+- `operator_agent/stop.py`: the owner's stop button.
 - `operator_agent/tools.py`: every tool the agents can use. Prices and claims are filled in by code from the registry.
 - `operator_agent/models.py`: the model providers. When one is used up, the next one takes over.
 
-Put `GEMINI_API_KEY` and `GROQ_API_KEY` in the environment, never in the repository. Then test the keys:
+Put `GEMINI_API_KEY`, `GROQ_API_KEY` and, for the paid backup, `OPENROUTER_API_KEY` in the environment, never in the
+repository. Then test the keys:
 
     python -m operator_agent.try_model
 
@@ -117,6 +120,16 @@ Four simulated weeks with fixed rules in place of a model. It costs nothing and 
 The same with real models:
 
     python -m market.run --folder data/first-run
+
+To order the pilots at our real Week 2 harness, start it in another window with a secret of your choice, then add its address.
+`HARNESS_SECRET` here must hold the same secret as `SIMHOURS_ENDPOINT_SECRET` there:
+
+    python -m market.run --folder data/first-run --harness http://127.0.0.1:8080/mcp
+
+The owner's stop button works from another window while the agents run. Only `--resume` lets them go on:
+
+    python -m operator_agent.stop --folder data/first-run
+    python -m operator_agent.stop --folder data/first-run --resume
 
 To stop it in the middle of a send, as a crash would, add `--stop-at sent_not_recorded:10`. Then run it again without that.
 
@@ -153,5 +166,5 @@ fixed rules were written for this market, so a stand-in run tests the system and
 - Our own executor in Python. No agent framework.
 - Adapted from our Week 2 delivery harness: `operator_agent/mcp_client.py` and `operator_agent/models.py`.
 - Models: gemini-3.5-flash-lite and gemini-3.1-flash-lite (Google), gpt-oss-120b and gpt-oss-20b (through Groq), and
-  gemma-4-31b-it (Google) as a backup, all on free keys.
+  gemma-4-31b-it (Google) as a backup, all on free keys. OpenRouter gives gemini-3.5-flash-lite as a paid backup.
 - Libraries: PyYAML, jsonschema, httpx and pytest.

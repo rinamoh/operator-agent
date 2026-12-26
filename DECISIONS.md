@@ -12,7 +12,7 @@ The main choices, what each one costs us, and the ones the evidence proved wrong
 | Everything we send is saved first | After a crash we know what may have gone out | A send takes one more step |
 | With no key and no sent list, stop and ask the owner | Writing twice looks careless to a customer | That customer waits for a person |
 | A stop request covers the department, and the whole company if its leader writes | The owner chose it. Writing to a colleague after a stop feels like ignoring it | We lose some people who might have bought |
-| Models on free keys, with four as backup | The budget is zero | Slower at busy times, and a long run can pause until the next day |
+| Models on free keys first, with a paid copy of the same model as backup | The budget is a few dollars a week | Slower at busy times. When the free quota is gone, each call costs a little |
 
 ## Decisions the evidence proved wrong
 

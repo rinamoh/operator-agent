@@ -32,11 +32,13 @@ LIST_PRICES = {
     "openai/gpt-oss-20b": (0.17, 0.36),
 }
 
-# The models for each size, in the order we try them. All of these run on free keys.
+# The models for each size, in the order we try them. Only OpenRouter costs money, so it is used once the free Gemini
+# quota is gone. It has the same model.
+PAID = "openrouter:google/gemini-3.5-flash-lite"
 CHOICES = {
-    "main": ["gemini:gemini-3.5-flash-lite", "gemini:gemini-3.1-flash-lite", "groq:openai/gpt-oss-120b",
+    "main": ["gemini:gemini-3.5-flash-lite", "gemini:gemini-3.1-flash-lite", PAID, "groq:openai/gpt-oss-120b",
              "gemini:gemma-4-31b-it"],
-    "small": ["gemini:gemini-3.1-flash-lite", "groq:openai/gpt-oss-20b", "gemini:gemma-4-31b-it"],
+    "small": ["gemini:gemini-3.1-flash-lite", PAID, "groq:openai/gpt-oss-20b", "gemini:gemma-4-31b-it"],
 }
 
 # Gemma thinks in its answer before the JSON, so it gets no JSON setting and more room. Its free limit is on tokens
