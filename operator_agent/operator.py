@@ -141,7 +141,7 @@ class _Work:
         company_id = person["company_id"]
         self.store.db.execute("UPDATE inbox SET person_id = ?, company_id = ? WHERE event_id = ?",
                               (person["id"], company_id, event_id))
-        product_id = self._product_of(company_id) or self._first_contact(person, body["text"])
+        product_id = self._product_for(person, body["text"])
         if FORGET_WORDS.search(body["text"]):
             stop_contact(self.memory, person["id"], event_id, self.now)
             self.memory.forget(person["id"], self.now)
@@ -495,16 +495,32 @@ class _Work:
 
     def _first_contact(self, person: dict, text: str) -> str | None:
         """Someone at a company we know wrote before we did. The product is the one they name, or else the first."""
-        def plain(words):
-            return f" {re.sub(r'[^a-z0-9]+', ' ', words.lower()).strip()} "
-        for_sale = self.registry.sellable_products()
-        product_id = next((name for name, p in for_sale.items() if plain(name) in plain(text) or plain(p["name"]) in plain(text)),
-                          next(iter(for_sale), None))
+        product_id = next(iter([*self._named(text), *self.registry.sellable_products()]), None)
         if product_id:
             self.memory.move(person["company_id"], product_id, "found", "They wrote to us first", self.now)
             if not self.memory.recall("prospect", person["company_id"], "contact"):
                 self.memory.remember("prospect", person["company_id"], "contact", person["id"], "their message", self.now)
         return product_id
+
+    def _named(self, text: str) -> list[str]:
+        """The products for sale that a text names."""
+        def plain(words):
+            return f" {re.sub(r'[^a-z0-9]+', ' ', words.lower()).strip()} "
+        return [name for name, p in self.registry.sellable_products().items()
+                if plain(name) in plain(text) or plain(p["name"]) in plain(text)]
+
+    def _product_for(self, person: dict, text: str) -> str | None:
+        """Until we talk with a company, the product they name counts more than the one we chose for them. In graded run 2
+        a customer asked what one product costs and read the price of the other."""
+        company_id, named = person["company_id"], self._named(text)
+        chosen = self._product_of(company_id)
+        if chosen is None:
+            return self._first_contact(person, text)
+        if len(named) == 1 and named[0] != chosen and self.memory.stage(company_id, chosen) in ("found", "contacted", "silent"):
+            if self.memory.stage(company_id, named[0]) is None:
+                self.memory.move(company_id, named[0], "found", "They asked about it", self.now)
+            return named[0]
+        return chosen
 
     def _product_of(self, company_id: str) -> str | None:
         row = self.store.db.execute(

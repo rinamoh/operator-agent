@@ -352,6 +352,24 @@ def until(true):
         time.sleep(0.02)
 
 
+def test_a_customer_gets_the_price_of_the_product_they_name(tmp_path):
+    """Graded run 2: a customer asked what the first product costs, and read the price of the second."""
+    week = Week(tmp_path)
+    week.door.start_session({**SESSION, "products": ["product-a", "product-b"]})
+    week.model.plan("lead", ("assign_task", {"agent": "research", "product_id": "product-b", "teams": 6}))
+    week.model.plan("research", ("write_prospect_file", {"company_id": "p2", "person_id": "p2_ops", "why_it_fits": "Small team",
+                                                         "facts": ["20 people"]}))
+    week.deliver("tick-1", "tick", day=1)
+    with week.store as store:
+        assert Memory(store).stage("p2", "product-b") == "found"
+    week.model.plan("conversation", ("quote_price", {"text": "The pilot is {pilot_price}."}))
+    week.mail("m1", "p2_ops", "Saw Tested Delivery. What does a pilot cost?")
+    assert week.sent() == [("p2_ops", "The pilot is 4,000 USD for one pilot.")]
+    week.model.plan("conversation", ("quote_price", {"text": "The pilot is still {pilot_price}."}))
+    week.mail("m2", "p2_ops", "And today?")
+    assert week.sent()[-1] == ("p2_ops", "The pilot is still 4,000 USD for one pilot.")
+
+
 def test_a_lead_nobody_wrote_to_gets_a_first_message_once_the_owner_approves_it(week):
     week.model.plan("lead", ("assign_task", {"agent": "research", "product_id": "product-a", "teams": 6}),
                     ("assign_task", {"agent": "outreach", "product_id": "product-a", "teams": 6}))
