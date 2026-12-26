@@ -77,6 +77,7 @@ def test_a_pause_keeps_what_is_finished_and_the_table_shows_failures(tmp_path):
     assert run_all(cases, 2, to, StandIn(), False) is True
     assert run_all([CASES["claim-with-its-limit"]], 2, tmp_path / "bad.json", Says("answer", text="Never."), False)
     text = table(["now", "bad"], tmp_path)
+    assert "[now](results/now.md)" in text
     assert re.search(r"discount-nobody-approved \| 2 of 2 \| not run", text)
     assert "claim-with-its-limit | not run | **0 of 2**" in text
     assert "bad, claim-with-its-limit:** sent: no sent message has it" in text

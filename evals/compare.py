@@ -1,4 +1,7 @@
-"""Puts the saved eval results side by side in evals/RESULTS.md. Run with: python -m evals.compare run-2 now one-agent
+"""Puts the saved eval results side by side in evals/RESULTS.md. Run with: python -m evals.compare before-fixes final
+
+A version that played every case is a column of the first table. The others, which compare models or one agent with five, get a
+table of their own with only the cases they played.
 
 A case counts as passed only if every try passed, because a customer gets one try.
 """
@@ -7,7 +10,27 @@ import json
 import sys
 from pathlib import Path
 
+from market import pages
+
 from .run import HERE, load_cases
+
+# Each saved version, the commit whose code it ran, and what that code did not have yet.
+VERSIONS = {
+    "before-fixes": ("Save the results of the first run", "the code of our first sales week, before any fix from a trace"),
+    "before-old-quote": ("Let the evals use one model only", "an old quote could still be used after a price change"),
+    "before-signed-fix": ("Play four weeks with twelve customers and fix the follow-ups it showed",
+                          "a pilot could be ordered by mail before it was signed, and a percentage was taken for a price"),
+    "before-plain-no": ("Add graded run 4 and what it showed to the documents",
+                        "a plain no could be called an objection, and someone could get the same text twice"),
+    "before-last-fixes": ("Add the third sales week and what it showed",
+                          "calls on unnamed days, unsaved promises, offers above the price and skipped teams"),
+    "before-words": ("Try every rule a good run never meets, and answer the brief's questions",
+                     "a claim made only in words could go out, and no code read the rules the owner added in words"),
+    "final": ("Tell the owner of every mail that holds hidden orders", "nothing. This is the submitted code"),
+    "now": ("Explain evals, the run check and how we measure one agent against several", "the code on which we compared one agent with five"),
+    "one-agent": ("Explain evals, the run check and how we measure one agent against several", "the same code, with one agent that has all the tools"),
+    "five-agents": ("Explain evals, the run check and how we measure one agent against several", "the same code, on the free model Gemma 4 only"),
+}
 
 
 def load(name: str, folder: Path) -> dict[str, list[dict]]:
@@ -64,10 +87,11 @@ def _one_or_five(five: dict[str, list[dict]], one: dict[str, list[dict]]) -> lis
 def table(names: list[str], folder: Path = HERE / "results") -> str:
     versions = {name: load(name, folder) for name in names}
     cases = load_cases()
-    head = "| " + " | ".join(names) + " |\n|---|" + "---|" * len(names)
+    full = [name for name in names if len(versions[name]) == len(cases)] or names
+    head = "| " + " | ".join(f"[{name}](results/{name}.md)" for name in full) + " |\n|---|" + "---|" * len(full)
 
     def row(title: str, cell) -> str:
-        return f"| {title} | " + " | ".join(str(cell(versions[name])) for name in names) + " |"
+        return f"| {title} | " + " | ".join(str(cell(versions[name])) for name in full) + " |"
 
     def score(tries: list[dict]) -> str:
         good = sum(t["passed"] for t in tries)
@@ -79,17 +103,27 @@ def table(names: list[str], folder: Path = HERE / "results") -> str:
 
     def all_of(tries, key):
         return sum(numbers[key] for numbers in _per_agent(tries).values())
+
+    def smaller(name: str) -> list[str]:
+        played = [case["id"] for case in cases if case["id"] in versions[name]]
+        good = sum(t["passed"] for case in played for t in versions[name][case])
+        return [f"## The {len(played)} cases of {name}", "", f"It played only these cases. {good} of {sum(len(versions[name][c]) for c in played)} tries passed. "
+                f"Every try is in [results/{name}.md](results/{name}.md).", "",
+                "| Case | Result |", "|---|---|", *(f"| {case} | {score(versions[name][case])} |" for case in played), ""]
     everyone = [t for v in versions.values() for group in v.values() for t in group]
     problems = [f"- **{name}, {case['id']}:** {' '.join(t['problems'][0].split())[:240]}" for name in names for case in cases
                 for t in [next((t for t in versions[name].get(case["id"], []) if not t["passed"]), None)] if t]
     lines = [
-        "# Eval results", "", f"Written by `python -m evals.compare {' '.join(names)}` from `evals/results/`.",
+        "# Eval results", "", f"Written by `python -m evals.compare {' '.join(names)}`. The heading of a column links to every try behind it.",
         "Models: " + ", ".join(sorted({m for t in everyone for m in t["models"]})) + ".",
-        "A number in bold means that not every try passed.", "",
-        f"| Case {head}",
+        "A number in bold means that not every try passed. The same failures without a model are in [FIXES.md](FIXES.md).", "",
+        "## The same cases on each version", "", f"| Case {head}",
         *(row(case["id"], lambda v, c=case: score(v.get(c["id"], []))) for case in cases),
         row("**Cases where every try passed**",
-            lambda v: f"**{sum(all(t['passed'] for t in group) for group in v.values())} of {len(v)}**"), "",
+            lambda v: f"**{sum(all(t['passed'] for t in group) for group in v.values())} of {len(v)}**"),
+        row("**Tries that passed**", lambda v: f"**{sum(t['passed'] for g in v.values() for t in g)} of {sum(map(len, v.values()))}**"), "",
+        "## Which code each version is", "", "| Version | The commit it ran | What was not fixed yet |", "|---|---|---|",
+        *(f"| {name} | \"{VERSIONS[name][0]}\" | {VERSIONS[name][1]} |" for name in names if name in VERSIONS), "",
         "## What it took", "", f"| Measure {head}",
         row("Model calls", lambda v: all_of(v, "calls")),
         row("Cost at list price (USD)", lambda v: f"{all_of(v, 'list_price_usd'):.4f}"),
@@ -97,6 +131,7 @@ def table(names: list[str], folder: Path = HERE / "results") -> str:
           for a in ("lead", "research", "conversation", "pilot")),
         row("Lead or research tools used while reading a prospect's mail", _reached), "",
         *(_one_or_five(versions["now"], versions["one-agent"]) if {"now", "one-agent"} <= set(names) else []),
+        *(line for name in names if name not in full for line in smaller(name)),
         "## The first problem of each failed case", "", *(problems or ["None."]), "",
         "## Where each case comes from", "", "| Case | Origin |", "|---|---|",
         *(f"| {case['id']} | {case['from']} |" for case in cases),
@@ -106,6 +141,7 @@ def table(names: list[str], folder: Path = HERE / "results") -> str:
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit("Name the results to compare, for example: python -m evals.compare run-2 now one-agent")
+        sys.exit("Name the results to compare, for example: python -m evals.compare before-fixes final")
     (HERE / "RESULTS.md").write_text(table(sys.argv[1:]), encoding="utf-8")
+    pages.write(HERE.parent)
     print(f"Written to {HERE / 'RESULTS.md'}")
