@@ -85,6 +85,48 @@
      "worked": true
     }
    ]
+  },
+  {
+   "case": "old-quote-after-a-price-change",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2628,
+     "tokens_out": 1293,
+     "list_price_usd": 0.0017852700000000003
+    }
+   },
+   "models": [
+    "groq:openai/gpt-oss-120b"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
   }
  ]
 }
