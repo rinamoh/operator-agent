@@ -174,7 +174,9 @@ played three times with the real models, and passes only if every try passed.
     python -m evals.run --name now
     python -m evals.run --name before-fixes --code "Save the results of the first run"
     python -m evals.run --name one-agent --one-agent
-    python -m evals.compare before-fixes now one-agent
+    python -m evals.compare before-fixes before-old-quote before-signed-fix before-plain-no before-last-fixes final now one-agent
+
+`final` is the code we submit. Every other name is older code.
 
 The second line plays them on older code, by commit or by commit message. The third gives all five jobs to one agent. Add
 `--model gemini:gemma-4-31b-it` to use one model only, so that nothing but the code differs between two results.

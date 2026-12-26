@@ -43,6 +43,48 @@
      "worked": true
     }
    ]
+  },
+  {
+   "case": "old-quote-after-a-price-change",
+   "passed": true,
+   "problems": [],
+   "agents": {
+    "conversation": {
+     "calls": 2,
+     "tokens_in": 2602,
+     "tokens_out": 202,
+     "list_price_usd": 0.0012856
+    }
+   },
+   "models": [
+    "gemini:gemini-3.5-flash-lite"
+   ],
+   "actions": [
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "quote_price",
+     "level": "wait",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "classify_reply",
+     "level": "act",
+     "worked": true
+    },
+    {
+     "agent": "conversation",
+     "tool": "answer",
+     "level": "act_and_tell",
+     "worked": true
+    }
+   ]
   }
  ]
 }

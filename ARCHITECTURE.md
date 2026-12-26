@@ -37,7 +37,7 @@ more handoffs, and more files to keep right.
 | The lead is separate and sees counts, not messages | Planning does not need them, and a prospect's words cannot mislead it | One agent used the lead's or research's tools 7 times while it read a prospect's mail. Five agents did so 0 times, because they cannot |
 | Research is separate from conversation | One reads many companies, the other one conversation, so each context stays small | For a reply, one agent read 2959 tokens per call and ours 1751. For research it was 3284 and 1064 |
 | Pilot is separate from conversation | An order needs the signed terms, not the sales talk | Both passed the two cases with a signed pilot. One agent read 2584 tokens per call and ours 955 |
-| One agent handles a whole reply | Splitting "answer" from "book a call" could give one person two different messages | To be measured: replies that got more than one message in the run |
+| One agent handles a whole reply | Splitting "answer" from "book a call" could give one person two different messages | 69 replies in the submitted run, and none got more than one message back ([RESULTS.md](RESULTS.md)) |
 
 A signed pilot is ordered through the delivery channel that its product entry names. For the delivery harness, that is the
 front door of our running Week 2 harness (`submit_order`, then `order_status` once a day). A simulated customer has no people

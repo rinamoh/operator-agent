@@ -66,5 +66,13 @@ What went wrong, read from the trace:
    checked. We have no evidence for either sentence. They have no figure in them, so rule R5 did not stop them.
 5. Maplegate asked for a summary of what we have tested, above a list of 90 tickets, and was handed to the owner.
 
-We changed 1, 2, 3 and 5 ([FAILURES.md](../FAILURES.md)) and ran the four weeks once more. That is the run in
-[RESULTS.md](../RESULTS.md). A claim without a figure, as in 4, can still go out.
+We changed 1, 2, 3 and 5 ([FAILURES.md](../FAILURES.md)) and ran the four weeks once more. A claim without a figure, as
+in 4, can still go out.
+
+## sales-week: 26 December 2026, the run we submit
+
+Same market and model, and the same code as the evals named `final`. 14 calls booked (goal 6), 4 pilots ordered, 109 emails, all 32
+teams written to and 29 ended right. 288 model calls for 0.18 USD. The checks and figures are in [RESULTS.md](../RESULTS.md).
+
+The change for 3 did not work: Birchway and Willowbank were offered the review again, and Moorland too. An instruction was
+not enough. [CLAIMS.md](../CLAIMS.md) says what that cost.
